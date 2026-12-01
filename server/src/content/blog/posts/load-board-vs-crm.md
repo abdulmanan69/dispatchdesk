@@ -8,7 +8,7 @@ tags: [load board, dispatch CRM, carrier pipeline, broker management]
 author: dispatchdesk-team
 datePublished: 2027-01-12
 dateModified: 2027-01-12
-status: draft
+status: published
 features: [pipeline, loads-and-brokers, follow-ups]
 imageAlt: Two screens side by side, one with a list of freight postings and one with a board of carriers moving from new lead to signed customer.
 reviewNotes: General claim that load boards are built to match freight with trucks and do not keep a dispatcher's business history (no load board named) | general claim that signing a carrier usually takes several calls, emails and texts | pipeline is a board from new lead to signed customer, one column per stage, drag a carrier to the next stage | customer page keeps documents, fees and lanes, with expiry dates for agreement, W-9, COI and permits | follow-ups use the carrier's local time, show under Today when due and under Overdue when missed | rate calculator fills in a load from a pasted load board row | rate per mile on loaded miles and all-in with deadhead | fuel fills in at the weekly EIA average, carrier net from truck MPG and dispatch fee | Save as load with a broker, board from booked to delivered to paid | reminder when the rate confirmation is missing | broker page shows FMCSA check, terms, how fast they pay your invoices, and totals loads, revenue and average rate per mile | brokers can be looked up on SAFER | SAFER link https://safer.fmcsa.dot.gov/ resolves

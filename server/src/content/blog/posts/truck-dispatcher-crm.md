@@ -8,7 +8,7 @@ tags: [truck dispatcher CRM, dispatch software, carrier pipeline, power dialer]
 author: dispatchdesk-team
 datePublished: 2026-12-15
 dateModified: 2026-12-15
-status: draft
+status: published
 features: [pipeline, power-dialer, carrier-onboarding]
 imageAlt: A board of carrier cards moving from new lead to signed customer, next to a phone showing a call queue sorted by local time.
 reviewNotes: Carriers are identified by a USDOT number and usually an MC number | Dispatchers mostly find prospects in public FMCSA data | Generalizations about general-purpose CRMs (custom fields not used for duplicates, no FMCSA lookup, calling as an add-on, pipeline ends at closed won) are framed as typical, not about any named product | Pipeline board from new lead to signed customer, drag or card menu, fees, lanes, brokers, load history, agreement, W-9, COI and permits with expiry dates | CSV import skips or updates duplicates by USDOT, MC or phone | Power dialer queue ordered by priority and local time, works today's queue, a sequence or a prospect list, dial services Google Voice, 8x8, RingCentral, Dialpad, Teams, Zoom Phone, Twilio or phone app, C to call, outcome keys 1 to 8, calling-hours and do-not-call guards, no automatic dialing | Carrier onboarding Send agreement with dispatch fee, link by text, e-signature with full record, W-9, insurance certificate and MC authority letter uploads, private portal with weekly statements and load documents only | Eastern 9 a.m. equals Pacific 6 a.m.

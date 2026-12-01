@@ -8,7 +8,7 @@ tags: [dispatch follow-up, carrier onboarding, sales sequences, cold calling car
 author: dispatchdesk-team
 datePublished: 2026-12-22
 dateModified: 2026-12-22
-status: draft
+status: published
 features: [sequences, follow-ups]
 imageAlt: A week planner with call, email and text steps laid out for a carrier follow-up sequence beside a phone and a coffee mug.
 reviewNotes: Sequences keep to business hours in each carrier's time zone and skip weekends | Sequence emails send from the connected mailbox on schedule with merge fields for company and first name | Calls and texts wait in the queue and are never sent or dialed automatically | Start on a sequence opens today's calls in the power dialer, showing local time and step, one key logs the outcome | Daily limits and cooldown per sequence | Follow-ups use the carrier's local time, show under Today when due and Overdue when missed, repeat and snooze | Send agreement link by text, carrier e-signs and uploads W-9, insurance certificate and MC authority letter from the phone | Do-not-call guards in the dialer, unsubscribe links and suppression list for email | General pointer to check consent rules before texting carriers, no legal claim made | SAFER shows a carrier's current FMCSA record | Linked cornerstone post slug carrier-follow-up-system exists

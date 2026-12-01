@@ -1,5 +1,5 @@
 ---
-title: How to start a truck dispatching business in 2026
+title: How to start a truck dispatching business in 2027
 metaDescription: A practical guide to starting a truck dispatching business, from what dispatchers do and where brokering begins to finding, signing and invoicing carriers.
 excerpt: What a truck dispatcher does, where the line with brokering sits, and the practical steps from your first carrier list to your first paid invoice.
 category: starting-a-dispatch-business
@@ -7,7 +7,7 @@ tags: [truck dispatching, start a dispatch business, new dispatchers, carrier on
 author: dispatchdesk-team
 datePublished: 2027-01-05
 dateModified: 2027-01-05
-status: draft
+status: published
 features: [lead-generator, carrier-onboarding, invoices]
 imageAlt: A home office with a laptop showing a map of US freight lanes, a notebook with a carrier checklist and a phone headset beside it.
 reviewNotes: Title says 2026 but datePublished is 2027-01-05, confirm the year | list of typical independent dispatcher duties | many dispatchers charge a percentage of each load's gross and some a flat fee per truck | a dispatcher acts for the carrier, a broker arranges transportation for others and needs FMCSA broker authority | arranging freight in ways that amount to brokering can require broker authority even under the dispatcher name | general setup steps (state business registration, accountant on structure and taxes, separate bank account, lawyer review of dispatch agreement, insurance agent on coverage) are not presented as legal or tax advice | many small carriers use factoring | definitions of rate per mile, deadhead, rate confirmation, bill of lading, proof of delivery and detention | FMCSA publishes the company census, SAFER looks up carriers by USDOT or MC, census data is on data.transportation.gov | lead generator searches the FMCSA census by state, city, fleet size, cargo and authority age, scores leads 0 to 100 with reasons | New MC launch playbook targets MCs one to four months old | lead generator leaves out carriers without active authority and insurance and carriers sharing a phone or email with many others | onboarding link sent by text or copied, carrier e-signs and uploads W-9, insurance certificate and MC authority letter, signed record kept | private carrier portal with weekly statements | invoice draft fills line haul, detention, broker terms and remit-to from the load, emailed from own mailbox with POD and BOL attached, Record payment | reports show gross, dispatch fees, estimated profit by carrier, broker and lane and how fast each broker pays | when a carrier factors, the invoice usually goes through the factoring company | links https://www.fmcsa.dot.gov/registration, https://safer.fmcsa.dot.gov/ and https://data.transportation.gov/ resolve
@@ -109,7 +109,7 @@ Getting paid is part of the job, for the carrier and for you. When a load delive
 4. Record the payment when it arrives, and follow up when it does not.
 5. Collect your dispatch fee as your agreement says.
 
-With [DispatchDesk invoices](/features/invoices), a draft fills in from the delivered load: line haul, detention, the broker's terms and the remit-to. You email it from your own mailbox with the POD and BOL attached, and record the payment when the broker pays. Reports then show your gross, dispatch fees and estimated profit by carrier, broker and lane, and how fast each broker pays.
+With [DispatchDesk invoices](/features/invoices), a draft fills in from the delivered load: line haul, detention, the broker's terms and the remit-to. You email it from your own connected mailbox and record the payment when the broker pays. Reports then show your gross, dispatch fees and estimated profit by carrier, broker and lane, and how fast each broker pays.
 
 ## A simple first-month plan
 

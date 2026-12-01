@@ -7,7 +7,7 @@ tags: [FMCSA carrier leads, finding carriers, new authority, carrier vetting]
 author: dispatchdesk-team
 datePublished: 2026-12-08
 dateModified: 2026-12-08
-status: draft
+status: published
 features: [lead-generator, carrier-check]
 imageAlt: A dispatcher's desk with a laptop showing a filtered list of small trucking carriers beside a paper map of the United States.
 reviewNotes: Interstate motor carriers register with FMCSA and get a USDOT number | For-hire interstate carriers generally need operating authority, usually identified by an MC number (check status of FMCSA plans to retire MC numbers) | Authority is active only with the required insurance on file with FMCSA | The FMCSA Company Census file is published free on data.transportation.gov with legal name, physical address, phone, power units and cargo carried | SAFER Company Snapshot shows registration details, operating status and inspection summaries | Out-of-service rates can be compared with a national average | Some brokers will not book a carrier until its authority has been active for a set period | Larger fleets often have their own dispatchers | Many carriers sharing one phone or email often points to a dispatch service or agent | Lead generator filters (state, city, fleet size, equipment, cargo, authority age), New MC launch playbook for MCs one to four months old, skips CRM duplicates, active authority with insurance only, drops shared phone or email, score 0 to 100 with reasons, tier A at 75 and up, score groups need, fit, reach and quality, scheduled daily or weekly runs on paid plans | Carrier check five checks, three verdicts, bulk check up to 25 numbers | Dialing services named and no automatic dialing
