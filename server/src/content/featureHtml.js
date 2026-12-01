@@ -28,7 +28,7 @@ ${list}
 </main>`;
 }
 
-export function featurePageHtml(slug, { appName = 'DispatchDesk', appUrl = '' } = {}) {
+export function featurePageHtml(slug, { appName = 'DispatchDesk', appUrl = '', posts = [] } = {}) {
   const f = FEATURE_BY_SLUG[slug];
   if (!f) return null;
   const n = esc(appName);
@@ -44,6 +44,7 @@ ${f.steps.length ? `<h2>How it works</h2>\n<ol>${li(f.steps)}</ol>` : ''}
 ${f.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}
 <h2>Related features</h2>
 <ul>${related}</ul>
+${posts.length ? `<h2>From the blog</h2>\n<ul>${posts.slice(0, 3).map((p) => `<li><a href="${esc(appUrl)}/blog/${esc(p.slug)}">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}
 <p>Try ${n} free for 14 days, no card needed. <a href="${esc(appUrl)}/register">Create an account</a> · <a href="${esc(appUrl)}/features">All features</a></p>
 </main>`;
 }

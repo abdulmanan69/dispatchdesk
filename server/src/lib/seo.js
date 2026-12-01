@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { FEATURE_PAGES, breadcrumbsFor } from '../content/featurePages.js';
+import { resolveBlog, blogSitemapEntries } from './blog.js';
 
 /**
  * Server-side SEO for the single-page app: per-route <title>, description, canonical URL, Open Graph and
@@ -39,7 +40,11 @@ const PAGES = [
 
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export function metaFor(pathname) {
+export function metaFor(pathname, now = new Date()) {
+  if (pathname === '/blog' || pathname.startsWith('/blog/')) {
+    const b = resolveBlog(pathname, now);
+    if (b) return { ...b.meta, status: b.status === 301 ? 200 : b.status, blog: true };
+  }
   const page = PAGES.find((p) => p.match.test(pathname));
   if (!page) return { title: `Page not found · ${SITE}`, description: DEFAULT_DESC, image: IMG.default, noindex: true, status: 404 };
   return { image: IMG.default, ...page };
@@ -53,6 +58,7 @@ const abs = (p) => `${config.appUrl}${p === '/' ? '/' : p}`;
  */
 export function structuredData(pathname, m) {
   if (m.noindex) return [];
+  if (m.ld) return m.ld;
   if (m.home) {
     return [
       { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, url: abs('/') },
@@ -81,8 +87,8 @@ export function structuredData(pathname, m) {
 const ldTag = (data) => `<script type="application/ld+json">${JSON.stringify(data.length === 1 ? data[0] : data).replace(/</g, '\\u003c')}</script>`;
 
 /** The <head> block for one request path. */
-export function headTags(pathname) {
-  const m = metaFor(pathname);
+export function headTags(pathname, now = new Date()) {
+  const m = metaFor(pathname, now);
   const url = `${config.appUrl}${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`;
   const img = `${config.appUrl}${m.image}`;
   const tags = [
@@ -90,13 +96,20 @@ export function headTags(pathname) {
     `<meta name="description" content="${escAttr(m.description)}" />`,
     m.noindex ? '<meta name="robots" content="noindex, nofollow" />' : `<link rel="canonical" href="${escAttr(url)}" />`,
     `<meta property="og:site_name" content="${SITE}" />`,
-    '<meta property="og:type" content="website" />',
+    `<meta property="og:type" content="${m.ogType || 'website'}" />`,
+    ...(m.article ? [
+      `<meta property="article:published_time" content="${m.article.published}" />`,
+      `<meta property="article:modified_time" content="${m.article.modified}" />`,
+      `<meta property="article:section" content="${escAttr(m.article.section)}" />`,
+      ...m.article.tags.map((t) => `<meta property="article:tag" content="${escAttr(t)}" />`),
+    ] : []),
+    ...(m.blog ? [`<link rel="alternate" type="application/rss+xml" title="DispatchDesk Blog" href="${config.appUrl}/blog/rss.xml" />`] : []),
     `<meta property="og:title" content="${escAttr(m.title)}" />`,
     `<meta property="og:description" content="${escAttr(m.description)}" />`,
     // Driver/invite links carry a secret token: never echo it into previews; point og:url at the site instead.
     `<meta property="og:url" content="${escAttr(m.noindex && /^\/(track|invite|t|portal|onboard)\//.test(pathname) ? `${config.appUrl}/` : url)}" />`,
     `<meta property="og:image" content="${escAttr(img)}" />`,
-    '<meta property="og:image:type" content="image/png" />',
+    `<meta property="og:image:type" content="${m.imageType || 'image/png'}" />`,
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
     `<meta property="og:image:alt" content="${escAttr(m.alt || 'DispatchDesk: find carriers, call them, keep trucks moving')}" />`,
@@ -114,8 +127,13 @@ const SEO_BLOCK = /<!--seo-->[\s\S]*?<!--\/seo-->/;
 
 /** Render index.html for a path (cached per path pattern result; the HTML is small). */
 const cache = new Map();
-export function renderIndex(template, pathname) {
-  const key = pathname.startsWith('/track/') ? '/track/*' : pathname.startsWith('/t/') ? '/t/*' : pathname.startsWith('/portal/') ? '/portal/*' : pathname.startsWith('/onboard/') ? '/onboard/*' : pathname.startsWith('/invite/') ? '/invite/*' : pathname.startsWith('/app') ? '/app/*' : pathname;
+export function renderIndex(template, pathname, now = new Date()) {
+  // Blog pages change with the date (scheduled posts go live on their day), so they are not cached.
+  if (pathname === '/blog' || pathname.startsWith('/blog/')) {
+    const { html, status } = headTags(pathname, now);
+    return { body: SEO_BLOCK.test(template) ? template.replace(SEO_BLOCK, html) : template.replace('</head>', `    ${html}\n  </head>`), status };
+  }
+  const key =pathname.startsWith('/track/') ? '/track/*' : pathname.startsWith('/t/') ? '/t/*' : pathname.startsWith('/portal/') ? '/portal/*' : pathname.startsWith('/onboard/') ? '/onboard/*' : pathname.startsWith('/invite/') ? '/invite/*' : pathname.startsWith('/app') ? '/app/*' : pathname;
   const hit = cache.get(key);
   if (hit) return hit;
   const { html, status } = headTags(key.endsWith('/*') ? key.replace('*', 'x') : pathname);
@@ -145,10 +163,13 @@ export function robotsTxt() {
   ].join('\n');
 }
 
-export function sitemapXml(lastmod = new Date(), features = { marketplace: true, trainingProgram: true }) {
+export function sitemapXml(lastmod = new Date(), features = { marketplace: true, trainingProgram: true }, now = new Date()) {
   const day = lastmod.toISOString().slice(0, 10);
   const off = new Set([...(features.marketplace ? [] : ['/marketplace']), ...(features.trainingProgram ? [] : ['/training'])]);
-  const urls = PAGES.filter((p) => p.sitemap && !off.has(p.sitemap.path)).map((p) => `  <url><loc>${config.appUrl}${p.sitemap.path}</loc><lastmod>${day}</lastmod><priority>${p.sitemap.priority}</priority></url>`);
+  const row = (p, d, pr) => `  <url><loc>${config.appUrl}${p}</loc><lastmod>${d}</lastmod><priority>${pr}</priority></url>`;
+  const urls = PAGES.filter((p) => p.sitemap && !off.has(p.sitemap.path)).map((p) => row(p.sitemap.path, day, p.sitemap.priority));
+  // Blog: live posts appear on their publish date (the sitemap is built per request).
+  for (const b of blogSitemapEntries(now)) urls.push(row(b.path, b.lastmod, b.priority));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 

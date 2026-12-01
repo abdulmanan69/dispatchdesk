@@ -1995,3 +1995,57 @@ model ManualPayment {
   @@index([userId, createdAt])
   @@index([status, cryptoAmount])
 }
+
+/**
+ * Blog posts at /blog. Markdown body; the server renders the pages (src/lib/blog.js).
+ * source "repo": imported from src/content/blog/posts/<slug>.md and kept in sync with that file until the post is
+ * changed through the blog API, which sets source "api" (the file is then ignored).
+ * Live when status is "published" and datePublished (YYYY-MM-DD, UTC) is today or earlier. "archived" is a soft delete.
+ */
+model BlogPost {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  metaTitle       String   @default("")
+  metaDescription String
+  excerpt         String
+  body            String
+  category        String
+  tags            String   @default("[]") // JSON array of strings
+  features        String   @default("[]") // JSON array of product-area slugs (src/content/featurePages.js)
+  author          String   @default("dispatchdesk-team")
+  status          String   @default("draft") // draft | published | archived
+  datePublished   String // YYYY-MM-DD
+  dateModified    String // YYYY-MM-DD
+  imageAlt        String   @default("")
+  reviewNotes     String   @default("")
+  source          String   @default("api") // repo | api
+  repoHash        String   @default("") // sha256 of the repo file last imported
+  coverWebp       Bytes? // uploaded cover for the page
+  coverJpeg       Bytes? // uploaded cover for link previews (og:image)
+  coverTypes      String   @default("") // "webp,jpeg": which uploaded covers exist
+  coverVersion    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, datePublished])
+}
+
+/** Old slug -> new slug, so a renamed post answers its old URL with a 301. */
+model BlogSlugRedirect {
+  fromSlug  String   @id
+  toSlug    String
+  createdAt DateTime @default(now())
+}
+
+/** Keys for the blog API (Authorization: Bearer ddb_...). They reach /api/blog-admin/posts only. Only the sha256 is stored. */
+model BlogApiKey {
+  id          String    @id @default(cuid())
+  name        String
+  prefix      String // first characters, shown in Admin to identify the key
+  keyHash     String    @unique
+  createdById String?
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+}

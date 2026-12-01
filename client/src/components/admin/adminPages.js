@@ -1,5 +1,5 @@
 import {
-  CreditCard, Flag, GraduationCap, LayoutDashboard, ListChecks, Mail, Megaphone, Package, Plug, Repeat, ScrollText,
+  CreditCard, Flag, GraduationCap, LayoutDashboard, ListChecks, Mail, Megaphone, Newspaper, Package, Plug, Repeat, ScrollText,
   Server, SlidersHorizontal, Sparkles, Ticket, Users, Wallet,
 } from 'lucide-react';
 import { LABELS, HINTS, SETTINGS_PAGES } from './settingsMeta.js';
@@ -24,6 +24,12 @@ export const ADMIN_MENU = [
       { tab: 'users', label: 'Users', icon: Users, perm: 'admin.users', desc: 'Find accounts, change roles, suspend, give plans and email users', keywords: 'accounts suspend role gift grant plan email users password reset delete account' },
       { tab: 'moderation', label: 'Moderation', icon: Flag, perm: 'admin.moderate', count: 'openReports', desc: 'Reports about content on the site', keywords: 'reports abuse content flag hide remove' },
       { to: '/app/admin/training', label: 'Training admin', icon: GraduationCap, perm: 'training.manage', desc: 'Courses, lessons and live training requests', keywords: 'courses lessons trainers course library seat requests' },
+    ],
+  },
+  {
+    group: 'Content',
+    items: [
+      { tab: 'blog', label: 'Blog', icon: Newspaper, perm: 'admin.settings', desc: 'Blog posts, and the keys for the blog API', keywords: 'blog posts articles seo publish draft schedule api key content writer' },
     ],
   },
   {

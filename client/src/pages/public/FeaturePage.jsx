@@ -1,4 +1,6 @@
 import { Link, useParams } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../lib/api.js';
 import { Check, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/ui.jsx';
@@ -13,6 +15,7 @@ export default function FeaturePage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const f = areaBySlug(slug);
+  const posts = useQuery({ queryKey: ['blog-for-feature', slug], queryFn: () => api.get(`/api/public/blog/for-feature/${slug}`), enabled: !!f, staleTime: 5 * 60_000 });
   if (!f) return <NotFound />;
   const Visual = f.visual ? VISUALS[f.visual] : null;
   const related = f.related.map(areaBySlug).filter(Boolean);
@@ -72,6 +75,25 @@ export default function FeaturePage() {
           </div>
           <p className="mt-6 text-sm"><Link to="/features" className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">See all features</Link></p>
         </section>
+
+        {posts.data?.items?.length > 0 && (
+          <section aria-labelledby="from-the-blog" className="mt-16">
+            <h2 id="from-the-blog" className="text-[24px] font-semibold tracking-[-0.02em] text-fg">From the blog</h2>
+            <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+              {posts.data.items.map((p) => (
+                <li key={p.slug}>
+                  <Link to={`/blog/${p.slug}`} className="group flex items-start justify-between gap-4 px-5 py-4 transition-ui hover:bg-surface-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold text-fg group-hover:underline group-hover:underline-offset-2">{p.title}</span>
+                      <span className="mt-1 block text-sm leading-6 text-fg-2">{p.excerpt}</span>
+                    </span>
+                    <span className="shrink-0 pt-0.5 text-xs text-muted">{p.readMinutes} min read</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
       <CtaBand user={user} />
     </>

@@ -34,7 +34,8 @@ export function csrf(req, res, next) {
   const p = normalizedPath(req); // case/slash variants must not skip the check
   if (SAFE.has(req.method) || !p.startsWith('/api/') || EXEMPT.some((r) => r.test(p))) return next();
   // Bearer-token requests carry no ambient credentials (no cookies), so CSRF does not apply.
-  if ((req.get('authorization') || '').startsWith('Bearer ddk_') && !req.cookies?.dd_session) return next();
+  // Same for blog API keys (Bearer ddb_), which only the blog API accepts.
+  if (/^Bearer dd[kb]_/.test(req.get('authorization') || '') && !req.cookies?.dd_session) return next();
   const header = req.get('x-csrf-token');
   if (!header || !safeEqual(header, token)) return next(new HttpError(403, 'Invalid or missing CSRF token. Refresh the page and try again.'));
   next();

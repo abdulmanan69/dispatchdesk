@@ -19,6 +19,7 @@ import { pendingHref } from './context/routes.jsx';
 import { setSharedSink } from './context/tabSync.js';
 import { initInstallPrompt, registerServiceWorkerWhenIdle } from './context/pwa.js';
 import './index.css';
+import './blog.css';
 
 applyTheme();
 watchSystemTheme();
@@ -53,6 +54,9 @@ setSharedSink((queryKey, data) => {
 
 // The server writes the privacy policy / terms text into #root (for crawlers); keep it so those pages render instantly.
 window.__SSR_LEGAL__ = document.querySelector('#root [data-legal]')?.outerHTML || null;
+// Blog pages are server-rendered the same way (server/src/lib/blog.js).
+const ssrBlog = document.querySelector('#root [data-blog-path]');
+window.__SSR_BLOG__ = ssrBlog ? { path: ssrBlog.getAttribute('data-blog-path'), html: ssrBlog.outerHTML } : null;
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

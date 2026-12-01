@@ -13,6 +13,7 @@ import { AREAS, breadcrumbsFor } from '../pages/public/featureIcons.js';
 const NAV = [
   { to: '/features', label: 'Product' },
   { to: '/pricing', label: 'Pricing' },
+  { to: '/blog', label: 'Blog' },
   { to: '/training', label: 'Training' },
   { to: '/marketplace', label: 'Marketplace' },
   { to: '/community', label: 'Community' },
@@ -20,7 +21,7 @@ const NAV = [
 
 const FOOTER = [
   { title: 'Product', links: [['/features/lead-generator', 'Lead generator'], ['/features/carrier-check', 'Carrier check'], ['/features/power-dialer', 'Power dialer'], ['/features/sequences', 'Sequences'], ['/features/fleet-map', 'Fleet map'], ['/features/invoices', 'Invoices'], ['/features/chrome-extension', 'Chrome extension'], ['/features', 'All features'], ['/pricing', 'Pricing']] },
-  { title: 'Learn', links: [['/training', 'Training'], ['/community', 'Community'], ['/marketplace', 'Marketplace']] },
+  { title: 'Learn', links: [['/blog', 'Blog'], ['/blog/carrier-follow-up-system', 'Carrier follow-up guide'], ['/training', 'Training'], ['/community', 'Community'], ['/marketplace', 'Marketplace']] },
   { title: 'Company', links: [['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/refunds', 'Refunds'], ['/login', 'Log in'], ['/register', 'Create account']] },
 ];
 

@@ -3,6 +3,7 @@ import { prisma } from './db.js';
 import { config } from './config.js';
 import { STAGES, ROLES, PERMISSIONS, ROLE_PERMISSIONS } from './lib/constants.js';
 import { seedTraining } from './seedTraining.js';
+import { syncRepoPosts } from './lib/blog.js';
 
 /** Default plans. Created once; admins can edit prices/limits afterwards (never overwritten). -1 = unlimited. */
 export const DEFAULT_PLANS = [
@@ -60,5 +61,8 @@ export async function bootstrap({ quiet = false } = {}) {
   await seedTraining(log);
   // Remove expired sessions and tokens.
   await prisma.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  // Blog: add new Markdown posts from the repo and update the ones the repo still owns.
+  const blogChanged = await syncRepoPosts(prisma).catch((err) => { console.error(`[bootstrap] blog import failed: ${err.message}`); return 0; });
+  if (blogChanged) log(`blog: imported or updated ${blogChanged} post(s) from the repo`);
   log('ready');
 }

@@ -17,9 +17,10 @@ import SystemSettings from '../../components/admin/SystemSettings.jsx';
 import AuditLog from '../../components/admin/AuditLog.jsx';
 import AdminSetup from '../../components/admin/Setup.jsx';
 import AdminSystem from '../../components/admin/System.jsx';
+import AdminBlog from '../../components/admin/Blog.jsx';
 
 /**
- * Admin: a menu of pages in groups (Home, People, Billing, Settings, System) with a search for any page or setting,
+ * Admin: a menu of pages in groups (Home, People, Content, Billing, Settings, System) with a search for any page or setting,
  * and counts of what needs attention. The address keeps the place: ?tab=payments, ?tab=settings&section=billing,
  * and &focus=<setting key> to open a setting from the search.
  */
@@ -62,6 +63,7 @@ export default function Admin() {
           {page === 'setup' && <AdminSetup onTab={openTab} />}
           {page === 'users' && <AdminUsers />}
           {page === 'moderation' && <Moderation />}
+          {page === 'blog' && <AdminBlog />}
           {page === 'payments' && <ManualPayments />}
           {page === 'subscriptions' && <AdminSubscriptions />}
           {page === 'plans' && <AdminPlans />}

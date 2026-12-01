@@ -5,6 +5,7 @@ import { renderIndex, robotsTxt, sitemapXml, webManifest } from './lib/seo.js';
 import { LEGAL_DOCS, homeHtml } from './content/legal.js';
 import { featuresHtml, featurePageHtml } from './content/featureHtml.js';
 import { FEATURE_PAGES } from './content/featurePages.js';
+import { resolveBlog, blogRss, postsForFeature } from './lib/blog.js';
 import { getSettings } from './lib/settings.js';
 import { siteFeatures } from './lib/siteFeatures.js';
 import cookieParser from 'cookie-parser';
@@ -59,6 +60,7 @@ import telephonyRoutes from './routes/telephony.js';
 import trackRoutes from './routes/track.js';
 import callScriptRoutes from './routes/callScripts.js';
 import tokenRoutes from './routes/tokens.js';
+import blogAdminRoutes from './routes/blogAdmin.js';
 import tourRoutes from './routes/tours.js';
 import extensionRoutes from './routes/extension.js';
 import templateRoutes from './routes/templates.js';
@@ -243,6 +245,17 @@ export function createApp() {
       res.set('Cache-Control', 'public, max-age=300').json({ html: fn(await legalArgs()) });
     } catch (err) { next(err); }
   });
+  // Blog pages as HTML for the React app's client-side navigation (the same HTML the server writes into the page).
+  app.get('/api/public/blog', (req, res) => {
+    const r = resolveBlog(String(req.query.path || '/blog').slice(0, 300));
+    if (!r) return res.status(404).json({ error: 'Not found' });
+    if (r.redirect) return res.json({ status: 301, redirect: r.redirect });
+    res.set('Cache-Control', 'public, max-age=300').status(r.status).json({ status: r.status, title: r.meta.title, html: r.html });
+  });
+  // Live blog posts that cover one product area (shown on its feature page).
+  app.get('/api/public/blog/for-feature/:slug', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=300').json({ items: postsForFeature(req.params.slug).slice(0, 3).map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, readMinutes: p.readMinutes })) });
+  });
   app.use('/api/public', publicRoutes);
   app.use('/api/billing', billingRoutes); // /plans is public, the rest checks auth itself
   app.use('/api/training', trainingRoutes); // catalogue + request form are public
@@ -278,6 +291,7 @@ export function createApp() {
   app.use('/api/telephony', telephonyRoutes); // Twilio callbacks are signature-verified; other routes require auth themselves
   app.use('/api/call-scripts', requireAuth, callScriptRoutes);
   app.use('/api/tokens', requireAuth, tokenRoutes);
+  app.use('/api/blog-admin', blogAdminRoutes); // blog API key or administrator session (checked in the router)
   app.use('/api/tours', requireAuth, tourRoutes);
   app.use('/api/extension', requireAuth, extensionRoutes);
   app.use('/api/templates', requireAuth, templateRoutes);
@@ -320,18 +334,37 @@ export function createApp() {
     app.get('/sitemap.xml', async (req, res, next) => {
       try { loadIndex(); res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapXml(builtAt, await siteFeatures())); } catch (err) { next(err); }
     });
+    // Covers uploaded through the blog API, stored in the database. The version in the name changes with every upload.
+    app.get('/img/blog-u/:file', async (req, res, next) => {
+      try {
+        const m = /^([a-z0-9-]+)-(\d+)\.(webp|jpg)$/.exec(req.params.file);
+        if (!m) return res.status(404).type('text/plain').send('Not found');
+        const row = await prisma.blogPost.findUnique({ where: { slug: m[1] }, select: { coverWebp: true, coverJpeg: true, coverVersion: true } });
+        const img = m[3] === 'webp' ? row?.coverWebp : row?.coverJpeg;
+        if (!row || !img || String(row.coverVersion) !== m[2]) return res.status(404).type('text/plain').set('Cache-Control', 'no-store').send('Not found');
+        res.type(m[3] === 'webp' ? 'image/webp' : 'image/jpeg').set('Cache-Control', 'public, max-age=31536000, immutable').send(Buffer.from(img));
+      } catch (err) { next(err); }
+    });
+    app.get('/blog/rss.xml', (req, res) => res.type('application/rss+xml').set('Cache-Control', 'public, max-age=3600').send(blogRss()));
     app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').set('Cache-Control', 'public, max-age=86400').send(JSON.stringify(webManifest())));
     // Every other path gets index.html with that page's title, description and link-preview tags.
     // The home page, privacy policy and terms also carry their text in the HTML, for crawlers and reviewers (for example
     // Google's OAuth verification) that do not run JavaScript. React replaces it when the app starts.
     const SSR = { '/': homeHtml, '/privacy': LEGAL_DOCS.privacy, '/terms': LEGAL_DOCS.terms, '/refunds': LEGAL_DOCS.refunds, '/features': featuresHtml };
-    for (const f of FEATURE_PAGES) SSR[`/features/${f.slug}`] = (args) => featurePageHtml(f.slug, args);
+    for (const f of FEATURE_PAGES) SSR[`/features/${f.slug}`] = (args) => featurePageHtml(f.slug, { ...args, posts: postsForFeature(f.slug) });
+    // Blog pages: a plain header bar the same height as the app's (less layout shift when React takes over) and the page.
+    const blogShell = (html) => `<header class="blog-ssr-head"><a href="/">DispatchDesk</a><nav aria-label="Main"><a href="/features">Product</a><a href="/pricing">Pricing</a><a href="/blog">Blog</a></nav></header>${html}`;
     app.get('*', async (req, res, next) => {
       try {
         const template = loadIndex();
         if (!template) return res.status(503).type('text/plain').set('Cache-Control', 'no-store').set('Retry-After', '5').send('The app is being updated. Reload in a moment.');
+        const blog = req.path === '/blog' || req.path.startsWith('/blog/') ? resolveBlog(req.path) : null;
+        if (blog?.redirect) {
+          const q = req.originalUrl.indexOf('?');
+          return res.redirect(301, blog.redirect + (q >= 0 ? req.originalUrl.slice(q) : ''));
+        }
         let { body, status } = renderIndex(template, req.path);
-        const ssr = status === 200 && SSR[req.path.replace(/\/+$/, '') || '/'];
+        const ssr = blog ? () => blogShell(blog.html) : status === 200 && SSR[req.path.replace(/\/+$/, '') || '/'];
         if (ssr) {
           const html = ssr(await legalArgs());
           body = body.replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
