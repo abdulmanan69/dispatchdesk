@@ -47,6 +47,8 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const today = (now = new Date()) => now.toISOString().slice(0, 10);
 const fmtDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const abs = (p) => `${config.appUrl}${p}`;
+/** A post date (a UTC day) as a full timestamp with a time zone, which Google asks for in Article data. */
+const isoTime = (d) => `${d}T12:00:00+00:00`;
 
 /** Frontmatter: one `key: value` per line; `[a, b]` for lists. */
 export function parseFrontmatter(text) {
@@ -451,7 +453,7 @@ export function resolveBlog(rawPath, now = new Date()) {
       alt: post.imageAlt,
       ogType: 'article',
       noindex: !isLive(post, now),
-      article: { published: post.datePublished, modified: post.dateModified, section: CATEGORY_BY_SLUG[post.category].name, tags: post.tags },
+      article: { published: isoTime(post.datePublished), modified: isoTime(post.dateModified), section: CATEGORY_BY_SLUG[post.category].name, tags: post.tags },
       ld: [
         breadcrumbLd(crumbs),
         {
@@ -460,8 +462,8 @@ export function resolveBlog(rawPath, now = new Date()) {
           headline: post.title,
           description: post.metaDescription,
           image: [abs(post.ogImage)],
-          datePublished: post.datePublished,
-          dateModified: post.dateModified,
+          datePublished: isoTime(post.datePublished),
+          dateModified: isoTime(post.dateModified),
           author: [authorLd(a)],
           publisher: PUBLISHER(),
           mainEntityOfPage: { '@type': 'WebPage', '@id': url },

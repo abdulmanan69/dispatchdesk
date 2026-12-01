@@ -94,7 +94,7 @@ describe('blog pages', () => {
     const types = ld(body).map((d) => d['@type']);
     expect(types).toEqual(['BreadcrumbList', 'BlogPosting']);
     const article = ld(body)[1];
-    expect(article).toMatchObject({ headline: post.title, datePublished: post.datePublished, dateModified: post.dateModified });
+    expect(article).toMatchObject({ headline: post.title, datePublished: `${post.datePublished}T12:00:00+00:00`, dateModified: `${post.dateModified}T12:00:00+00:00` });
     expect(article.publisher.name).toBe('DispatchDesk');
     expect(ld(body)[0].itemListElement.map((i) => i.name)).toEqual(['Home', 'Blog', post.title]);
   });
