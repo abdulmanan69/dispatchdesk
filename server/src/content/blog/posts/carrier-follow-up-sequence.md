@@ -15,7 +15,7 @@ reviewNotes: Sequences keep to business hours in each carrier's time zone and sk
 ---
 Few carriers sign on the first call. They are driving, or busy, or not sure they need a dispatcher yet. Signing usually takes more than one conversation, and the dispatcher who keeps showing up with something useful is often the one who gets the signature.
 
-We covered why that matters in [The carrier list is not the hard part. The follow-up is.](/blog/carrier-follow-up-system) This post is the practical part: three sequences you can build today, what each touch says, and when to stop.
+We covered why that matters in [The carrier list is not the hard part. The follow-up is.](/blog/carrier-follow-up-system) This post is the practical part: three sequences you can build today, what each touch says, and when to stop. For the tools that run them, see [carrier outreach software](/carrier-outreach-software).
 
 ## Before you build, decide three things
 

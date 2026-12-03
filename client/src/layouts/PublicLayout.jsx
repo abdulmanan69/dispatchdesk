@@ -12,6 +12,7 @@ import { AREAS, breadcrumbsFor } from '../pages/public/featureIcons.js';
 
 const NAV = [
   { to: '/features', label: 'Product' },
+  { to: '/truck-dispatcher-software', label: 'Solutions' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/blog', label: 'Blog' },
   { to: '/training', label: 'Training' },
@@ -21,6 +22,7 @@ const NAV = [
 
 const FOOTER = [
   { title: 'Product', links: [['/features/lead-generator', 'Lead generator'], ['/features/carrier-check', 'Carrier check'], ['/features/power-dialer', 'Power dialer'], ['/features/sequences', 'Sequences'], ['/features/fleet-map', 'Fleet map'], ['/features/invoices', 'Invoices'], ['/features/chrome-extension', 'Chrome extension'], ['/features', 'All features'], ['/pricing', 'Pricing']] },
+  { title: 'Solutions', links: [['/truck-dispatcher-software', 'Truck dispatcher software'], ['/truck-dispatcher-crm', 'Truck dispatcher CRM'], ['/fmcsa-carrier-leads', 'FMCSA carrier leads'], ['/carrier-outreach-software', 'Carrier outreach'], ['/truck-dispatch-software-for-small-fleets', 'Small fleets'], ['/dispatch-software-for-owner-operators', 'Owner-operators'], ['/truck-dispatching-software-for-beginners', 'New dispatchers'], ['/rate-confirmation-software', 'Rate confirmations'], ['/trucking-dispatch-invoicing-software', 'Invoicing']] },
   { title: 'Learn', links: [['/blog', 'Blog'], ['/blog/carrier-follow-up-system', 'Carrier follow-up guide'], ['/training', 'Training'], ['/community', 'Community'], ['/marketplace', 'Marketplace']] },
   { title: 'Company', links: [['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/refunds', 'Refunds'], ['/login', 'Log in'], ['/register', 'Create account']] },
 ];
@@ -115,7 +117,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-6 text-fg-2">The sales CRM and dispatch desk for truck dispatchers: carrier leads, calling, sequences, follow-ups and trip planning in one place.</p>

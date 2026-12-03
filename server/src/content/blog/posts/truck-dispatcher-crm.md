@@ -86,7 +86,7 @@ The [power dialer](/features/power-dialer) builds a daily call queue ordered by 
 
 When a carrier says yes, [carrier onboarding](/features/carrier-onboarding) turns it into a signed customer. On the carrier's page you click *Send agreement*, set your dispatch fee and pick the documents you need. The carrier gets one link by text, reads and e-signs the agreement on the phone, and uploads the W-9, insurance certificate and MC authority letter. The signed agreement shows on your side with its full record. After that, a private carrier portal shares weekly statements and load documents with the carrier, and nothing else in your workspace.
 
-The rest of the product, including the lead generator, loads, brokers and invoices, is on the [features page](/features).
+The rest of the product, including the lead generator, loads, brokers and invoices, is on the [features page](/features), and the [truck dispatcher CRM](/truck-dispatcher-crm) page shows the whole workflow on one page.
 
 ## When a generic CRM is enough
 

@@ -1,4 +1,5 @@
 import { FEATURE_PAGES, FEATURE_BY_SLUG, breadcrumbsFor } from './featurePages.js';
+import { SOLUTION_BY_SLUG } from './solutionPages.js';
 
 /**
  * Text of /features and /features/<slug> written into the HTML for crawlers that do not run JavaScript.
@@ -44,6 +45,8 @@ ${f.steps.length ? `<h2>How it works</h2>\n<ol>${li(f.steps)}</ol>` : ''}
 ${f.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}
 <h2>Related features</h2>
 <ul>${related}</ul>
+${f.cluster && SOLUTION_BY_SLUG[f.cluster] ? `<p>Part of <a href="${esc(appUrl)}/${f.cluster}">${esc(SOLUTION_BY_SLUG[f.cluster].label)}</a></p>` : ''}
+${f.faq?.length ? `<h2>Questions</h2>\n${f.faq.map((x) => `<h3>${esc(x.q)}</h3>\n<p>${esc(x.a)}</p>`).join('\n')}` : ''}
 ${posts.length ? `<h2>From the blog</h2>\n<ul>${posts.slice(0, 3).map((p) => `<li><a href="${esc(appUrl)}/blog/${esc(p.slug)}">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}
 <p>Try ${n} free for 14 days, no card needed. <a href="${esc(appUrl)}/register">Create an account</a> · <a href="${esc(appUrl)}/features">All features</a></p>
 </main>`;

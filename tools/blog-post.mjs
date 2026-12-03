@@ -43,7 +43,8 @@ const slug = path.basename(file).replace(/\.md$/, '');
 const fields = {
   slug, title: fm.title, metaTitle: fm.metaTitle || '', metaDescription: fm.metaDescription, excerpt: fm.excerpt, body: raw.slice(m[0].length),
   category: fm.category, tags: fm.tags || [], features: fm.features || [], author: fm.author || 'dispatchdesk-team',
-  status: fm.status === 'published' ? 'published' : 'draft', imageAlt: fm.imageAlt || '', reviewNotes: fm.reviewNotes || '',
+  ...(fm.status ? { status: fm.status === 'published' ? 'published' : 'draft' } : {}), // no status line: an update keeps the current one
+  imageAlt: fm.imageAlt || '', reviewNotes: fm.reviewNotes || '',
   ...(fm.datePublished ? { datePublished: fm.datePublished } : {}), ...(fm.dateModified ? { dateModified: fm.dateModified } : {}),
 };
 

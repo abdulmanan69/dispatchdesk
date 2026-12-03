@@ -5,7 +5,9 @@ import { renderIndex, robotsTxt, sitemapXml, webManifest } from './lib/seo.js';
 import { LEGAL_DOCS, homeHtml } from './content/legal.js';
 import { featuresHtml, featurePageHtml } from './content/featureHtml.js';
 import { FEATURE_PAGES } from './content/featurePages.js';
-import { resolveBlog, blogRss, postsForFeature } from './lib/blog.js';
+import { SOLUTION_PAGES } from './content/solutionPages.js';
+import { solutionPageHtml } from './content/solutionHtml.js';
+import { resolveBlog, blogRss, postsForFeature, livePosts } from './lib/blog.js';
 import { getSettings } from './lib/settings.js';
 import { siteFeatures } from './lib/siteFeatures.js';
 import cookieParser from 'cookie-parser';
@@ -252,6 +254,11 @@ export function createApp() {
     if (r.redirect) return res.json({ status: 301, redirect: r.redirect });
     res.set('Cache-Control', 'public, max-age=300').status(r.status).json({ status: r.status, title: r.meta.title, html: r.html });
   });
+  // Which of these blog posts are live (solution pages link only to live guides): ?slugs=a,b,c
+  app.get('/api/public/blog/live', (req, res) => {
+    const want = new Set(String(req.query.slugs || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20));
+    res.set('Cache-Control', 'public, max-age=300').json({ items: livePosts().filter((p) => want.has(p.slug)).map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, readMinutes: p.readMinutes })) });
+  });
   // Live blog posts that cover one product area (shown on its feature page).
   app.get('/api/public/blog/for-feature/:slug', (req, res) => {
     res.set('Cache-Control', 'public, max-age=300').json({ items: postsForFeature(req.params.slug).slice(0, 3).map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, readMinutes: p.readMinutes })) });
@@ -352,6 +359,7 @@ export function createApp() {
     // Google's OAuth verification) that do not run JavaScript. React replaces it when the app starts.
     const SSR = { '/': homeHtml, '/privacy': LEGAL_DOCS.privacy, '/terms': LEGAL_DOCS.terms, '/refunds': LEGAL_DOCS.refunds, '/features': featuresHtml };
     for (const f of FEATURE_PAGES) SSR[`/features/${f.slug}`] = (args) => featurePageHtml(f.slug, { ...args, posts: postsForFeature(f.slug) });
+    for (const p of SOLUTION_PAGES) SSR[`/${p.slug}`] = (args) => solutionPageHtml(p.slug, { ...args, posts: new Map(livePosts().map((x) => [x.slug, x])) });
     // Blog pages: a plain header bar the same height as the app's (less layout shift when React takes over) and the page.
     const blogShell = (html) => `<header class="blog-ssr-head"><a href="/">DispatchDesk</a><nav aria-label="Main"><a href="/features">Product</a><a href="/pricing">Pricing</a><a href="/blog">Blog</a></nav></header>${html}`;
     app.get('*', async (req, res, next) => {

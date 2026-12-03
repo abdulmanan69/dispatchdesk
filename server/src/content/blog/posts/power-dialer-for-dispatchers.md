@@ -88,7 +88,7 @@ The keys matter more than they look. When logging takes a second, you log every 
 
 ## Let sequences decide who is next
 
-Calling alone rarely reaches every carrier. A [sequence](/features/sequences) mixes call, email, text and task steps, so each carrier hears from you in more than one way.
+Calling alone rarely reaches every carrier, which is why the dialer is one part of [carrier outreach](/carrier-outreach-software) rather than all of it. A [sequence](/features/sequences) mixes call, email, text and task steps, so each carrier hears from you in more than one way.
 
 A simple sequence for new authorities could look like this:
 

@@ -60,7 +60,7 @@ Two weeks later, one of these happens:
 - The carrier says yes, but the agreement and documents take another week of back and forth.
 - The carrier signs, but their insurance certificate expires months later and nobody notices.
 
-None of this is a load board problem. It is a pipeline and follow-up problem.
+None of this is a load board problem. It is a pipeline and follow-up problem, the part a [truck dispatcher CRM](/truck-dispatcher-crm) is for.
 
 In DispatchDesk, the [pipeline](/features/pipeline) is a board from new lead to signed customer, with one column per stage. You drag a carrier to the next stage as things move. Each customer's page keeps their documents, fees and lanes, with expiry dates for the agreement, W-9, COI and permits.
 

@@ -100,7 +100,7 @@ Before a carrier becomes a lead, it has to pass several checks:
 
 Every lead gets a score from 0 to 100, with the reasons written next to it. Tier A is 75 and up. The score weighs need (such as a new MC), fit (a small fleet and your equipment), reach (a real cell phone) and quality (active authority and a clean record).
 
-You choose a minimum score, a prospect list for the leads and a sequence to enroll them in. Save the search as a generator and run it when you like. On paid plans it can also run on a daily or weekly schedule.
+You choose a minimum score, a prospect list for the leads and a sequence to enroll them in. Save the search as a generator and run it when you like. On paid plans it can also run on a daily or weekly schedule. The [FMCSA carrier leads](/fmcsa-carrier-leads) page explains which public records it reads and what it leaves out.
 
 For a carrier you found somewhere else, [Carrier check](/features/carrier-check) takes a USDOT or MC number and runs five checks from FMCSA public records: authority, insurance, safety rating, inspections and identity. It returns one verdict: no red flags, *Review before booking* or *Do not book*. Bulk check takes up to 25 numbers at once.
 

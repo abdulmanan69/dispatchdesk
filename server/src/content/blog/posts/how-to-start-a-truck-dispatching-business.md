@@ -80,7 +80,7 @@ Carrier information is public. FMCSA publishes a company census, and you can loo
 
 Searching that data by hand is slow. The [DispatchDesk lead generator](/features/lead-generator) searches the FMCSA census by state, city, fleet size, cargo and authority age, and scores each lead from 0 to 100 with the reasons. A playbook such as New MC launch looks for carriers whose MC is one to four months old. Carriers without active authority and insurance on file are left out, and so are carriers that share a phone or email with many others, which usually means they already have a dispatch service.
 
-Whatever tool you use, check every carrier before you work with them. Look at authority status, insurance on file, the safety record, and whether the contact details match the company.
+If you are choosing tools for the first time, see [truck dispatching software for beginners](/truck-dispatching-software-for-beginners). Whatever tool you use, check every carrier before you work with them. Look at authority status, insurance on file, the safety record, and whether the contact details match the company.
 
 ## Make the first calls, and follow up
 

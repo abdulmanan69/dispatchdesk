@@ -73,6 +73,12 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <SectionHead eyebrow="Everything in one desk" hue="purple" title="Tools dispatchers use every day" sub="No spreadsheets, sticky notes or ten browser tabs." />
           <div className="mt-10"><FeatureGrid /></div>
+          <nav aria-label="Who it is for" className="mt-10 flex flex-wrap items-center gap-2 text-sm">
+            <span className="mr-1 text-fg-2">Built as <Link to="/truck-dispatcher-software" className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">truck dispatcher software</Link> for</span>
+            {[['/truck-dispatch-software-for-small-fleets', 'small fleets'], ['/dispatch-software-for-owner-operators', 'owner-operators'], ['/truck-dispatching-software-for-beginners', 'new dispatchers'], ['/fmcsa-carrier-leads', 'finding carriers'], ['/carrier-outreach-software', 'carrier outreach']].map(([to, l]) => (
+              <Link key={to} to={to} className="rounded-full border border-line bg-surface px-3 py-1.5 text-fg-2 transition-ui hover:border-line-strong hover:text-fg">{l}</Link>
+            ))}
+          </nav>
         </div>
       </section>
 

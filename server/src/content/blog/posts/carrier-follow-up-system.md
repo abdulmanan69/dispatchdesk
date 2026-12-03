@@ -63,7 +63,7 @@ You do not need an enterprise CRM to run this. You need three pieces working tog
 
 In DispatchDesk this is how [sequences](/features/sequences) work: you add call, email and text steps, enroll carriers, and each one moves through the steps on its own. Emails go out from your own mailbox on schedule, while calls and texts wait in your queue. When you press Start, today's calls open in the [power dialer](/features/power-dialer), and one key logs the outcome. Anything you promise on a call lands in [Follow-ups](/features/follow-ups) and comes back under Today on the day it is due, in the carrier's local time.
 
-The tool matters less than the test it has to pass: can a new carrier go from "send me the packet" to a scheduled set of follow-ups without anyone remembering to make it happen?
+The [carrier outreach](/carrier-outreach-software) page shows how these pieces fit together. The tool matters less than the test it has to pass: can a new carrier go from "send me the packet" to a scheduled set of follow-ups without anyone remembering to make it happen?
 
 ## A simple audit you can run this week
 

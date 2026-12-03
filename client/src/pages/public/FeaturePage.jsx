@@ -7,6 +7,8 @@ import { Button } from '../../components/ui.jsx';
 import { NotFound } from '../../context/routes.jsx';
 import { Chip, CtaBand, HeroPreview, SequencePreview, FleetPreview, ExtensionPreview, MapShowcase } from './sections.jsx';
 import { areaBySlug } from './featureIcons.js';
+import Faq from './Faq.jsx';
+import { SOLUTION_BY_SLUG } from '../../../../server/src/content/solutionPages.js';
 
 const VISUALS = { hero: HeroPreview, sequence: SequencePreview, fleet: FleetPreview, extension: ExtensionPreview, map: MapShowcase };
 
@@ -19,6 +21,7 @@ export default function FeaturePage() {
   if (!f) return <NotFound />;
   const Visual = f.visual ? VISUALS[f.visual] : null;
   const related = f.related.map(areaBySlug).filter(Boolean);
+  const cluster = f.cluster ? SOLUTION_BY_SLUG[f.cluster] : null;
   return (
     <>
       <section className="relative isolate overflow-hidden border-b border-line">
@@ -73,9 +76,13 @@ export default function FeaturePage() {
               </Link>
             ))}
           </div>
-          <p className="mt-6 text-sm"><Link to="/features" className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">See all features</Link></p>
+          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link to="/features" className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">See all features</Link>
+            {cluster && <Link to={`/${cluster.slug}`} className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">Part of {cluster.label.charAt(0).toLowerCase() + cluster.label.slice(1)}</Link>}
+          </p>
         </section>
 
+        <Faq items={f.faq} className="mt-16" />
         {posts.data?.items?.length > 0 && (
           <section aria-labelledby="from-the-blog" className="mt-16">
             <h2 id="from-the-blog" className="text-[24px] font-semibold tracking-[-0.02em] text-fg">From the blog</h2>

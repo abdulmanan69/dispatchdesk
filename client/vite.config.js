@@ -12,8 +12,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: false } },
-    // The product-area text is shared with the server (one file, no imports); the dev server may serve only that file.
-    fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../server/src/content/featurePages.js'] },
+    // The product-area and solution-page text is shared with the server (plain data files); the dev server may serve only those.
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../server/src/content/featurePages.js', '../server/src/content/solutionPages.js'] },
   },
   build: {
     outDir: 'dist',

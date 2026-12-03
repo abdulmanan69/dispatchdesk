@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { Loading } from './components/ui.jsx';
 import { page, layout, requires, feature, area, bindRouter, NotFound, RouteError, PageError } from './context/routes.jsx';
+import { SOLUTION_SLUGS } from './solutionSlugs.js';
 
 /**
  * Routes load lazily with React Router's route-level `lazy`, so a page's chunk downloads in parallel with the
@@ -11,6 +12,7 @@ import { page, layout, requires, feature, area, bindRouter, NotFound, RouteError
  */
 
 const boot = <Loading className="h-full" />;
+
 
 export const router = createBrowserRouter([
   // Driver live-location link: public, no app chrome, opened on the driver's phone.
@@ -29,6 +31,8 @@ export const router = createBrowserRouter([
         { path: '/', lazy: page(() => import('./pages/public/Home.jsx')) },
         { path: '/features', lazy: page(() => import('./pages/public/Features.jsx')) },
         { path: '/features/:slug', lazy: page(() => import('./pages/public/FeaturePage.jsx')) },
+        // Solution pages (server/src/content/solutionPages.js); a test keeps this list in step with that file.
+        ...SOLUTION_SLUGS.map((slug) => ({ path: `/${slug}`, lazy: page(() => import('./pages/public/SolutionPage.jsx')) })),
         { path: '/blog', lazy: page(() => import('./pages/public/BlogPage.jsx')) },
         { path: '/blog/*', lazy: page(() => import('./pages/public/BlogPage.jsx')) },
         { path: '/pricing', lazy: page(() => import('./pages/public/Pricing.jsx')) },

@@ -1,5 +1,7 @@
 import { config } from '../config.js';
-import { FEATURE_PAGES, breadcrumbsFor } from '../content/featurePages.js';
+import { FEATURE_PAGES, FEATURE_BY_SLUG, breadcrumbsFor } from '../content/featurePages.js';
+import { SOLUTION_PAGES, SOLUTION_BY_SLUG } from '../content/solutionPages.js';
+import { solutionCrumbs, faqLd } from '../content/solutionHtml.js';
 import { resolveBlog, blogSitemapEntries } from './blog.js';
 
 /**
@@ -16,6 +18,7 @@ const PAGES = [
   { match: /^\/$/, title: `${SITE} · CRM and dispatch desk for truck dispatchers`, description: DEFAULT_DESC, sitemap: { path: '/', priority: '1.0' }, home: true },
   { match: /^\/features\/?$/, title: `Features · ${SITE}`, description: 'Lead generator from FMCSA data, power dialer with Google Voice and 8x8, sequences with call, email and text steps, follow-ups, fleet map with live driver links, market data and a Chrome extension.', sitemap: { path: '/features', priority: '0.9' } },
   ...FEATURE_PAGES.map((f) => ({ match: new RegExp(`^/features/${f.slug}/?$`), title: `${f.seoTitle} · ${SITE}`, description: f.description, sitemap: { path: `/features/${f.slug}`, priority: '0.8' } })),
+  ...SOLUTION_PAGES.map((p) => ({ match: new RegExp(`^/${p.slug}/?$`), title: `${p.seoTitle} · ${SITE}`, description: p.description, sitemap: { path: `/${p.slug}`, priority: p.parent ? '0.8' : '0.9' }, solution: p.slug })),
   { match: /^\/pricing\/?$/, title: `Pricing · ${SITE}`, description: 'Try every Pro feature free for 14 days, no card needed. Then choose a plan for higher limits, scheduled lead generation, the advanced AI dispatcher or a team.', sitemap: { path: '/pricing', priority: '0.9' } },
   { match: /^\/training\/?$/, title: `Dispatch training · ${SITE}`, description: 'Practical courses for new and growing truck dispatchers: finding carriers, booking loads, negotiating rates and running the desk.', sitemap: { path: '/training', priority: '0.7' } },
   { match: /^\/marketplace\/?$/, title: `Marketplace · ${SITE}`, description: 'Services, trucks and dispatch offers listed by the DispatchDesk community.', sitemap: { path: '/marketplace', priority: '0.6' } },
@@ -75,13 +78,18 @@ export function structuredData(pathname, m) {
       { '@context': 'https://schema.org', '@type': 'Organization', name: SITE, url: abs('/'), logo: abs('/icons/icon-512.png') },
     ];
   }
-  const crumbs = breadcrumbsFor(pathname);
+  const crumbs = m.solution ? solutionCrumbs(m.solution) : breadcrumbsFor(pathname);
   if (!crumbs) return [];
-  return [{
+  const out = [{
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
   }];
+  // Questions shown on the page: solution pages and the feature pages that have them.
+  const feature = /^\/features\/([a-z0-9-]+)\/?$/.exec(pathname);
+  const faq = m.solution ? SOLUTION_BY_SLUG[m.solution]?.faq : feature ? FEATURE_BY_SLUG[feature[1]]?.faq : null;
+  if (faq?.length) out.push(faqLd(faq));
+  return out;
 }
 
 const ldTag = (data) => `<script type="application/ld+json">${JSON.stringify(data.length === 1 ? data[0] : data).replace(/</g, '\\u003c')}</script>`;

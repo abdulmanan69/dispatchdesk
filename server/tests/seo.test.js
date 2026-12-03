@@ -44,9 +44,9 @@ describe('SEO and link previews', () => {
   it('feature pages get their own title, canonical and a 3-level BreadcrumbList', () => {
     const { body, status } = renderIndex(TEMPLATE, '/features/power-dialer');
     expect(status).toBe(200);
-    expect(body).toContain('<title>Power dialer for truck dispatchers · DispatchDesk</title>');
+    expect(body).toContain('<title>Power dialer for truck dispatching · DispatchDesk</title>');
     expect(body).toContain(`<link rel="canonical" href="${config.appUrl}/features/power-dialer" />`);
-    const ld = JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    const ld = [].concat(JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]))[0];
     expect(ld['@type']).toBe('BreadcrumbList');
     expect(ld.itemListElement).toEqual([
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${config.appUrl}/` },

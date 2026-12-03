@@ -9,9 +9,9 @@ export const FEATURE_PAGES = [
   {
     slug: 'lead-generator', anchor: 'leads', hue: 'blue', label: 'Lead generator',
     title: 'Lead generator and carrier discovery',
-    seoTitle: 'Carrier lead generator from FMCSA data',
-    description: 'Find new trucking carriers to dispatch in the FMCSA census. Filter by state, fleet size, cargo and authority age; every lead is scored 0 to 100 with reasons.',
-    text: 'Search the public FMCSA Company Census by state, city, fleet size, cargo and authority age, or save the search as a generator that adds new leads for you.',
+    seoTitle: 'Truck dispatch lead generation from FMCSA data',
+    description: 'Truck dispatch lead generation from FMCSA data: motor carrier leads by state, fleet size, cargo and authority age, each scored 0 to 100 with the reasons.',
+    text: 'Motor carrier leads for truck dispatchers: search the public FMCSA Company Census by state, city, fleet size, cargo and authority age, or save the search as a generator that adds new leads for you.',
     points: ['Skips carriers already in your CRM', 'Scores each lead 0–100 with the reasons', 'Adds leads to a prospect list and a sequence', 'Scheduled daily or weekly runs on paid plans', 'CSV import and export'],
     steps: [
       'Open Lead generator and click New generator. Start from a playbook, like New MC launch for carriers whose MC is one to four months old.',
@@ -24,14 +24,21 @@ export const FEATURE_PAGES = [
       'Carriers that share a phone or email with many others, which usually means they already have a dispatch service, are left out.',
       'Every lead is saved with its score, its tier (A is 75 and up) and each reason, so you know why it is worth a call.',
     ],
+    cluster: 'fmcsa-carrier-leads',
+    faq: [
+      { q: 'Where do the carrier leads come from?', a: 'From public FMCSA records: the Company Census and the authority and insurance data. DispatchDesk does not sell lead lists; it searches the public data for you and checks each carrier.' },
+      { q: 'Will it give me carriers that already have a dispatcher?', a: 'It leaves out carriers that share a phone or email with many others, which usually points to a dispatch service. No filter is perfect, so the reasons are shown next to each lead.' },
+      { q: 'Does it add carriers I already have?', a: 'No. Carriers already in your CRM are skipped, so a new run only brings carriers you have not seen.' },
+      { q: 'How often can it find new leads?', a: 'Run it whenever you like. On paid plans a generator can also run on a daily or weekly schedule.' },
+    ],
     related: ['carrier-check', 'power-dialer', 'sequences'],
   },
   {
     slug: 'carrier-check', anchor: 'check', hue: 'red', label: 'Carrier check',
     title: 'Carrier check',
-    seoTitle: 'Carrier check: vet carriers by USDOT or MC',
-    description: 'Vet any carrier before you call or book: authority, insurance, safety rating, inspections and identity from FMCSA public records, with one clear verdict.',
-    text: 'Type a USDOT or MC number and get five checks from FMCSA public records, the evidence behind each one, and one verdict.',
+    seoTitle: 'Carrier check: verify a carrier by USDOT or MC',
+    description: 'Carrier check and carrier verification by USDOT or MC: authority, insurance, safety rating, inspections and identity from FMCSA records, with one verdict.',
+    text: 'Carrier verification in one step: type a USDOT or MC number and get five checks from FMCSA public records, the evidence behind each one, and one verdict.',
     points: ['Authority, insurance, safety rating, inspections and identity', 'Out-of-service rates next to the national average', 'Related carriers that share a phone, email or address', 'Bulk check up to 25 numbers at once', 'Save as a lead or open the carrier in your list'],
     steps: [
       'Open Carrier check and type a USDOT or MC number, or use Bulk check for up to 25 numbers.',
@@ -42,14 +49,21 @@ export const FEATURE_PAGES = [
     details: [
       'A shared phone, email or street address is shown as a reason to ask, not as proof of anything.',
     ],
+    cluster: 'fmcsa-carrier-leads',
+    faq: [
+      { q: 'What does a carrier check verify?', a: 'Five things: operating authority, insurance on file, safety rating, roadside inspections with out-of-service rates next to the national average, and identity. The verdict is no red flags, Review before booking, or Do not book.' },
+      { q: 'Where does the data come from?', a: 'From FMCSA public records for that USDOT or MC number. Click any check to see the evidence behind it.' },
+      { q: 'Can I check many carriers at once?', a: 'Yes. Bulk check takes up to 25 USDOT or MC numbers at once.' },
+      { q: 'Is a shared phone or address a red flag?', a: 'It is a reason to ask, not proof. Related carriers that share a phone, email or street address are listed so you can ask about them before you book.' },
+    ],
     related: ['lead-generator', 'carrier-onboarding', 'pipeline'],
   },
   {
     slug: 'power-dialer', anchor: 'calling', hue: 'green', label: 'Power dialer', visual: 'hero',
-    title: 'Prospecting and power dialer',
-    seoTitle: 'Power dialer for truck dispatchers',
-    description: 'Call carriers through Google Voice, 8x8, RingCentral or your phone app, in each carrier’s local time, and log the outcome with one key. Nothing dials by itself.',
-    text: 'A daily call queue ordered by priority and each carrier’s local time. Call with your own phone service and log the outcome with one key.',
+    title: 'Power dialer for truck dispatching',
+    seoTitle: 'Power dialer for truck dispatching',
+    description: 'A dialer for truck dispatching: call carriers through Google Voice, 8x8, RingCentral or your phone app, in their local time, and log each call with one key.',
+    text: 'A dialer built for truck dispatching: a daily call queue ordered by priority and each carrier’s local time. Call with your own phone service and log the outcome with one key.',
     points: ['Google Voice, 8x8, RingCentral, Dialpad, Teams, Zoom Phone, Twilio or your phone app', 'Calling-hours and do-not-call guards', 'Call scripts library', 'Outcome keys 1–8, notes and next follow-up', 'Nothing is ever dialed without your click'],
     steps: [
       'Pick who to work: today’s call queue, a sequence or a prospect list.',
@@ -59,6 +73,13 @@ export const FEATURE_PAGES = [
     ],
     details: [
       'Every call starts from your click. DispatchDesk never places a call for you.',
+    ],
+    cluster: 'carrier-outreach-software',
+    faq: [
+      { q: 'Does the dialer call carriers by itself?', a: 'No. Every call starts from your click, through the phone service you choose. The dialer lines up the next carrier and logs the outcome; it never places a call on its own.' },
+      { q: 'Which phone services can I dial through?', a: 'Google Voice, 8x8, RingCentral, Dialpad, Microsoft Teams, Zoom Phone, Twilio, or the phone app on your device.' },
+      { q: 'How do I log a call?', a: 'Press one key: 1 No answer, 2 Busy, 3 Voicemail, 4 Interested, 5 Not interested, 6 Call back, 7 Follow up or 8 Converted. Pick the follow-up date and press Ctrl+Enter for the next carrier.' },
+      { q: 'Can I call a carrier I found on SAFER or a load board?', a: 'Yes. The Chrome extension lists the phone, USDOT and MC numbers on the page you are reading, and calls through the same phone service when you click Call.' },
     ],
     related: ['sequences', 'follow-ups', 'chrome-extension'],
   },
@@ -78,13 +99,14 @@ export const FEATURE_PAGES = [
     details: [
       'Emails go out from your connected mailbox, with merge fields for the company and first name.',
     ],
+    cluster: 'carrier-outreach-software',
     related: ['power-dialer', 'email', 'follow-ups'],
   },
   {
     slug: 'follow-ups', anchor: 'followups', hue: 'pink', label: 'Follow-ups',
-    title: 'Follow-ups',
-    seoTitle: 'Follow-ups for truck dispatchers',
-    description: 'Overdue, today and upcoming follow-ups in one workspace, in each carrier’s local time, with repeats, reminders, snooze and one-click call, email or text.',
+    title: 'Follow-up system for truck dispatchers',
+    seoTitle: 'Follow-up system for truck dispatchers',
+    description: 'A follow-up system for truck dispatchers: overdue, today and upcoming call-backs in each carrier’s local time, with repeats, reminders, snooze and outcomes.',
     text: 'Overdue, today and upcoming in one workspace with live counts, a week view and bulk actions.',
     points: ['Priority, repeat and reminder lead time', 'Snooze to later today, tomorrow or next week', 'Call, email or text from the row', 'Complete with an outcome; repeats schedule themselves'],
     steps: [
@@ -96,13 +118,19 @@ export const FEATURE_PAGES = [
     details: [
       'The Today page puts follow-ups beside appointments, check calls and overdue invoices.',
     ],
+    cluster: 'carrier-outreach-software',
+    faq: [
+      { q: 'What happens when I miss a follow-up?', a: 'It moves to Overdue instead of disappearing, and stays there until you complete it or snooze it.' },
+      { q: 'Are follow-up times in my time zone or the carrier’s?', a: 'In the carrier’s local time. The form shows your time too, so you know when it will come up for you.' },
+      { q: 'Can a follow-up repeat?', a: 'Yes. Set a repeat, and when you complete one with an outcome, the next one is scheduled for you.' },
+    ],
     related: ['power-dialer', 'sequences', 'pipeline'],
   },
   {
     slug: 'email', anchor: 'email', hue: 'blue', label: 'Email',
     title: 'Email from your own mailbox',
-    seoTitle: 'Email carriers from your own mailbox',
-    description: 'Send carrier and broker email from your own Google, Microsoft or SMTP mailbox, with templates, merge fields, scheduling, daily limits and unsubscribe links.',
+    seoTitle: 'Email for truck dispatchers from your own mailbox',
+    description: 'Email for truck dispatchers: send to carriers and brokers from your own Gmail, Outlook or SMTP mailbox, with templates, scheduling, limits and opt-out links.',
     text: 'Connect Google or Microsoft in one click once your administrator enables it, or any SMTP mailbox with an app password.',
     points: ['Templates, drafts and scheduling', 'Daily limits, cooldown and retries', 'Unsubscribe links and suppression list', 'Passwords and tokens stored encrypted'],
     steps: [
@@ -114,13 +142,19 @@ export const FEATURE_PAGES = [
     details: [
       'Emails go out from your own address, within your mailbox’s and your plan’s daily limits.',
     ],
+    cluster: 'carrier-outreach-software',
+    faq: [
+      { q: 'Can I use my Gmail account?', a: 'Yes. A Gmail mailbox sends one-to-one email, such as a reply to a carrier or an invoice. Sequences, bulk email and truck posts use an SMTP or Outlook mailbox.' },
+      { q: 'Do emails come from my own address?', a: 'Yes. Every email goes out from the mailbox you connect, so replies land in your own inbox.' },
+      { q: 'How do opt-outs work?', a: 'Outreach emails carry an unsubscribe link, and anyone who opts out goes on your suppression list so they are not emailed again.' },
+    ],
     related: ['sequences', 'invoices', 'ai-dispatcher'],
   },
   {
     slug: 'pipeline', anchor: 'deals', hue: 'green', label: 'Pipeline',
-    title: 'Pipeline, opportunities and customers',
-    seoTitle: 'Carrier pipeline and customer CRM',
-    description: 'A board from new lead to signed carrier, with fees, lanes, compliance documents and expiry dates, plus CSV import of the carriers you already have.',
+    title: 'Carrier CRM and pipeline',
+    seoTitle: 'Carrier CRM and pipeline for truck dispatchers',
+    description: 'A carrier CRM for truck dispatchers: a pipeline from new lead to signed carrier, with fees, lanes, compliance documents and expiry dates, plus CSV import.',
     text: 'A board from new lead to signed customer, with trials, fees, lanes, compliance checklists and documents.',
     points: ['Drag and drop or keyboard board', 'Agreement, W-9, COI and permits with expiry dates', 'Brokers, loads and lane history', 'Rate calculator and load-text parser', 'CSV import with duplicate checks'],
     steps: [
@@ -130,6 +164,12 @@ export const FEATURE_PAGES = [
       'Keep each customer’s documents, fees and lanes on its page.',
     ],
     details: [],
+    cluster: 'truck-dispatcher-crm',
+    faq: [
+      { q: 'Can I bring my carriers over from a spreadsheet?', a: 'Yes. Import a CSV file; duplicates by USDOT, MC or phone are skipped or updated, your choice, and new carriers go into the stage you pick.' },
+      { q: 'What happens after a carrier signs?', a: 'The carrier becomes a customer with its own page: fees, lanes, brokers, load history and documents such as the agreement, W-9, COI and permits, with their expiry dates.' },
+      { q: 'Can my team work the same pipeline?', a: 'Yes. With a team, sales and dispatcher roles share one CRM, the manager hands signed carriers to dispatch, and the work stays with the team when someone leaves.' },
+    ],
     related: ['carrier-onboarding', 'lead-generator', 'loads-and-brokers'],
   },
   {
@@ -148,6 +188,7 @@ export const FEATURE_PAGES = [
     details: [
       'The carrier portal is a private link. The carrier sees its statements and load documents, and nothing else in your workspace.',
     ],
+    cluster: 'truck-dispatcher-crm',
     related: ['pipeline', 'carrier-check', 'invoices'],
   },
   {
@@ -166,6 +207,7 @@ export const FEATURE_PAGES = [
     details: [
       'Each broker page adds up your loads, revenue and average rate per mile, and how fast they pay your invoices.',
     ],
+    cluster: 'rate-confirmation-software',
     related: ['invoices', 'fleet-map', 'dispatch-tools'],
   },
   {
@@ -182,6 +224,7 @@ export const FEATURE_PAGES = [
       'Open Reports to compare months, carriers, brokers and lanes.',
     ],
     details: [],
+    cluster: 'trucking-dispatch-invoicing-software',
     related: ['loads-and-brokers', 'carrier-onboarding', 'email'],
   },
   {
@@ -200,6 +243,7 @@ export const FEATURE_PAGES = [
     details: [
       'Location is shared only with the driver’s consent, and the driver can stop at any time.',
     ],
+    cluster: 'truck-dispatch-software-for-small-fleets',
     related: ['market-map', 'loads-and-brokers', 'dispatch-tools'],
   },
   {
@@ -216,6 +260,7 @@ export const FEATURE_PAGES = [
       'In the trip fuel planner, pick an origin and a destination and type your rate per mile.',
     ],
     details: [],
+    cluster: 'truck-dispatcher-software',
     related: ['fleet-map', 'lead-generator', 'dispatch-tools'],
   },
   {
@@ -234,14 +279,15 @@ export const FEATURE_PAGES = [
     details: [
       'It reads a page only when you click it, and a call starts only when you click Call.',
     ],
+    cluster: 'carrier-outreach-software',
     related: ['power-dialer', 'lead-generator', 'carrier-check'],
   },
   {
     slug: 'ai-dispatcher', anchor: 'ai', hue: 'purple', label: 'AI dispatcher',
     title: 'AI dispatcher',
-    seoTitle: 'AI dispatcher that cites your documents',
-    description: 'Ask dispatch questions and draft broker emails, call scripts and objection replies from your own training documents, with sources. It never invents rates.',
-    text: 'Answers dispatch questions and drafts emails and scripts using your own training documents and optional web search.',
+    seoTitle: 'AI dispatcher for truck dispatchers',
+    description: 'An AI dispatcher for truck dispatching: answers dispatch questions and drafts broker emails, call scripts and objection replies from your own documents.',
+    text: 'An AI assistant for truck dispatching. It answers dispatch questions and drafts broker emails, call scripts and objection replies, using your own training documents and optional web search.',
     points: ['Objection replies and broker emails', 'Cites the documents it used', 'Says so when it is not configured', 'Never invents rates', 'Use your own AI provider key'],
     steps: [
       'Open AI dispatcher. If AI is off, add your own provider key and click Test.',
@@ -250,6 +296,13 @@ export const FEATURE_PAGES = [
       'Use the Email drafts, Call scripts, Objections and Load analysis tabs.',
     ],
     details: [],
+    cluster: 'truck-dispatcher-software',
+    faq: [
+      { q: 'What can the AI dispatcher help with?', a: 'Dispatch questions, broker emails, call scripts, objection replies and load analysis. Each answer cites the documents it used.' },
+      { q: 'Can I use my own AI provider key?', a: 'Yes. Add your own key under AI dispatcher. Its use is then billed by your provider and does not count against your plan.' },
+      { q: 'Which documents can it learn from?', a: 'PDF, text, Markdown and CSV files you upload to your knowledge base. They are split into passages the AI can cite as numbered sources.' },
+      { q: 'Will it make up rates?', a: 'No. It is built never to invent rates, and it says so when it is not configured or does not know.' },
+    ],
     related: ['email', 'power-dialer', 'teams'],
   },
   {
@@ -266,6 +319,7 @@ export const FEATURE_PAGES = [
       'Follow the work in the manager overview and leaderboard.',
     ],
     details: [],
+    cluster: 'truck-dispatch-software-for-small-fleets',
     related: ['pipeline', 'power-dialer', 'carrier-onboarding'],
   },
   {
@@ -277,11 +331,13 @@ export const FEATURE_PAGES = [
     points: ['Rate per mile and profit', 'Factoring fees and detention', 'Time zones and calling hours', 'Command palette with Ctrl+K'],
     steps: [],
     details: [],
+    cluster: 'dispatch-software-for-owner-operators',
     related: ['loads-and-brokers', 'market-map', 'invoices'],
   },
 ];
 
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURE_PAGES.map((f) => [f.slug, f]));
+// cluster: the solution page (solutionPages.js) a feature belongs to; faq: questions shown on the page (FAQPage data).
 
 const PAGE_NAMES = {
   '/features': 'Features', '/pricing': 'Pricing', '/training': 'Training', '/marketplace': 'Marketplace', '/community': 'Community',
