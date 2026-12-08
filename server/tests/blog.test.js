@@ -37,6 +37,26 @@ describe('blog markdown', () => {
     expect(inline('[bad](javascript:alert(1))')).not.toContain('href');
   });
 
+  it('keeps parentheses inside link targets and prints backslash-escaped characters as text', () => {
+    expect(inline('[dictionary](https://x.gov/f?filename=Dictionary(Rev08)2026.pdf) here'))
+      .toBe('<a href="https://x.gov/f?filename=Dictionary(Rev08)2026.pdf" target="_blank" rel="noopener">dictionary</a> here');
+    expect(inline('**Building materials\\*:** 8,213')).toBe('<strong>Building materials*:</strong> 8,213');
+    expect(inline('\\* Fewer than 100')).toBe('* Fewer than 100');
+    expect(inline('+19.7%* and *soft*')).toBe('+19.7%* and <em>soft</em>');
+  });
+
+  it('renders tables with header cells, alignment and inline formatting, and scrolls them on narrow screens', () => {
+    const { html, words } = renderMarkdown('Before.\n\n| Rank | State | New |\n|---:|---|---:|\n| 1 | **Texas** | 9,353 |\n| 2 | A \\| B | 7,517 |\n\nAfter.');
+    expect(html).toContain('<div class="table-wrap"><table>');
+    expect(html).toContain('<thead><tr><th scope="col" class="ta-right">Rank</th><th scope="col">State</th><th scope="col" class="ta-right">New</th></tr></thead>');
+    expect(html).toContain('<tr><td class="ta-right">1</td><td><strong>Texas</strong></td><td class="ta-right">9,353</td></tr>');
+    expect(html).toContain('<td>A | B</td>');
+    expect(html).toMatch(/<p>Before\.<\/p>\n<div class="table-wrap">[\s\S]*<\/table><\/div>\n<p>After\.<\/p>/);
+    expect(words).toBeGreaterThan(8);
+    // A lone pipe line with no separator row stays a paragraph.
+    expect(renderMarkdown('| not a table |').html).toBe('<p>| not a table |</p>');
+  });
+
   it('parses frontmatter values and lists', () => {
     const { data, body } = parseFrontmatter('---\ntitle: A title, with a comma\ntags: [one, two words]\n---\nBody');
     expect(data).toEqual({ title: 'A title, with a comma', tags: ['one', 'two words'] });

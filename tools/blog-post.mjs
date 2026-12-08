@@ -8,6 +8,7 @@
  * --publish     publish it (today, or on --date; a future date schedules it). Without it the post is saved as a draft
  *               unless the file says status: published.
  * --cover       make a cover with tools/blog-covers.py and upload it (needs Python with Pillow).
+ * --cover-dir D upload your own cover instead: D/<slug>.webp and D/<slug>.jpg, 1200x630, each under 900 KB.
  * The key comes from DD_BLOG_KEY or the file ~/.dispatchdesk/blog-api-key. It is never printed.
  */
 import fs from 'node:fs';
@@ -20,8 +21,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const file = args.find((a, i) => !a.startsWith('--') && !['--date', '--base'].includes(args[i - 1]));
-if (!file) { console.error('Usage: node tools/blog-post.mjs <post.md> [--publish] [--date YYYY-MM-DD] [--cover] [--base URL]'); process.exit(2); }
+const file = args.find((a, i) => !a.startsWith('--') && !['--date', '--base', '--cover-dir'].includes(args[i - 1]));
+if (!file) { console.error('Usage: node tools/blog-post.mjs <post.md> [--publish] [--date YYYY-MM-DD] [--cover | --cover-dir DIR] [--base URL]'); process.exit(2); }
 
 const base = (opt('--base') || process.env.DD_BASE_URL || 'https://dispatchdeskcrm.com').replace(/\/+$/, '');
 const keyFile = path.join(os.homedir(), '.dispatchdesk', 'blog-api-key');
@@ -70,10 +71,14 @@ if (existing.status === 404) {
 }
 warnings.push(...(out.data.warnings || []));
 
-if (flag('--cover')) {
+if (flag('--cover') || opt('--cover-dir')) {
   // Made in a temp folder: the post lives in the database, so its cover does not belong in the repo.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dd-cover-'));
-  execFileSync('python', [path.join(ROOT, 'tools', 'blog-covers.py'), '--title', slug, fields.category, fields.title, dir], { stdio: 'ignore' });
+  // --cover-dir <dir> uploads a cover you made yourself: <dir>/<slug>.webp and <dir>/<slug>.jpg, 1200x630.
+  let dir = opt('--cover-dir');
+  if (!dir) {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dd-cover-'));
+    execFileSync('python', [path.join(ROOT, 'tools', 'blog-covers.py'), '--title', slug, fields.category, fields.title, dir], { stdio: 'ignore' });
+  }
   const b64 = (ext) => fs.readFileSync(path.join(dir, `${slug}.${ext}`)).toString('base64');
   const cov = await call('PUT', `/posts/${slug}/cover`, { webp: b64('webp'), jpeg: b64('jpg') });
   warnings.push(...(cov.data.warnings || []));

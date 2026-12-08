@@ -86,7 +86,7 @@ Run the same checks again before you sign a carrier. Records change.
 
 You can do all of this with a spreadsheet. Download the census, filter by state, power units and cargo, remove the carriers already in your contacts, then look up each remaining carrier on SAFER.
 
-It works for a few dozen carriers. It gets slow when you repeat it every week, and you need to, because new carriers register all the time.
+It works for a few dozen carriers. It gets slow when you repeat it every week, and you need to, because new carriers register all the time. In 2026 that was about 7,200 new interstate for-hire carriers a month. Our [state-by-state count of new carriers in 2026](/blog/fmcsa-new-carrier-data-2026) shows where they are.
 
 ## Doing it with a lead generator
 

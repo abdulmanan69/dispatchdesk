@@ -69,6 +69,8 @@ A post is **live** when its status is `published` and `datePublished` is today o
 - Paragraphs, `-` and `1.` lists (one level), `>` quotes, `**bold**`, `*italic*`, `` `code` ``.
 - Links `[text](url)`. Product links (`/features/...`, `/pricing`, `/register`) count toward the internal-link check. External links are normal followed links.
 - Images `![alt](https://...)`. No raw HTML: it is shown as text.
+- Tables: a `| a | b |` header line, a `|---|---:|` separator line (a colon on the right aligns the column right), then one `| ... |` line per row. Wide tables scroll sideways on phones.
+- A backslash prints the next character as plain text: `\*` is a literal `*`, `\|` a pipe inside a table cell.
 
 `warnings` in each response are SEO advice and do not block saving. Examples: a long title, a description outside 120 to 160 characters, fewer than two product links, or no `features`.
 
@@ -94,6 +96,7 @@ From this repo, one command sends a Markdown file with frontmatter (the same for
 ```bash
 node tools/blog-post.mjs path/to/my-post.md            # create or update, as a draft
 node tools/blog-post.mjs path/to/my-post.md --cover     # also make and upload a cover
+node tools/blog-post.mjs path/to/my-post.md --cover-dir covers/   # upload your own covers/<slug>.webp and .jpg (1200x630)
 node tools/blog-post.mjs path/to/my-post.md --publish   # publish today
 node tools/blog-post.mjs path/to/my-post.md --publish --date 2026-12-15   # schedule
 ```

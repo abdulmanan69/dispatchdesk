@@ -129,7 +129,7 @@ r.get('/meta', (req, res) => {
     categories: CATEGORIES.map(({ slug, name }) => ({ slug, name })),
     authors: Object.values(AUTHORS).map(({ slug, name, role }) => ({ slug, name, role })),
     features: FEATURE_PAGES.map((f) => ({ slug: f.slug, label: f.label, url: `/features/${f.slug}` })),
-    markdown: 'Body: ## and ### headings (no #), paragraphs, - and 1. lists (one level), > quotes, **bold**, *italic*, `code`, [text](url), ![alt](src). No raw HTML.',
+    markdown: 'Body: ## and ### headings (no #), paragraphs, - and 1. lists (one level), > quotes, **bold**, *italic*, `code`, [text](url), ![alt](src), | tables | with a |---|---:| separator line, \\* for a literal *. No raw HTML.',
   });
 });
 
