@@ -206,32 +206,17 @@ body {
 /* Hue classes built from a variable in pages/public/sections.jsx. */
 @source inline("{bg,text}-c-{blue,green,amber,purple,red,teal,pink,orange,gray}{,-soft} border-c-{blue,green,amber,purple,red,teal,pink,orange,gray}/30 bg-c-{blue,green,amber,purple,red,teal,pink,orange,gray}-soft/50");
 
-/* Number cards carry a soft wash of their own color, so a row of them reads as alive, not as grey boxes. */
-.stat-card { background-image: radial-gradient(110% 95% at 100% 0%, color-mix(in oklab, var(--stat-hue, var(--c-teal)) 11%, transparent), transparent 62%); }
-.stat-card-link:hover { border-color: color-mix(in oklab, var(--stat-hue, var(--c-teal)) 45%, var(--line)); transform: translateY(-1px); box-shadow: 0 6px 18px -10px color-mix(in oklab, var(--stat-hue, var(--c-teal)) 55%, transparent); }
-@media (prefers-reduced-motion: reduce) { .stat-card-link:hover { transform: none; } }
+/* Number cards stay neutral; a linked one answers the pointer with a border step. */
+.stat-card-link:hover { border-color: var(--line-strong); }
 
-/* The welcome panel a new account sees on the dashboard. */
-.welcome-hero {
-  background:
-    radial-gradient(55% 80% at 0% 0%, color-mix(in oklab, var(--c-teal) 22%, transparent), transparent 70%),
-    radial-gradient(45% 70% at 100% 0%, color-mix(in oklab, var(--c-blue) 18%, transparent), transparent 70%),
-    radial-gradient(50% 70% at 70% 110%, color-mix(in oklab, var(--c-purple) 14%, transparent), transparent 70%),
-    var(--surface);
-}
+/* Lane map (components/LaneMap.jsx): the country as dots with freight lanes. It is the one rich element
+   on the home hero, the closing band and the dashboard masthead; the edges fade into the surface. */
+.pub-hero-map { mask-image: radial-gradient(ellipse 62% 70% at 58% 50%, #000 55%, transparent 100%); }
+@media (max-width: 1023px) { .pub-hero-map { opacity: 0.55; mask-image: linear-gradient(to bottom, transparent, #000 35%, transparent 95%); } }
+.pub-cta { background: #0f0f10; }
+.pub-cta-map { opacity: 0.6; mask-image: radial-gradient(ellipse 75% 90% at 50% 50%, transparent 30%, #000 100%); }
+.desk-map { mask-image: linear-gradient(to right, transparent, #000 38%); }
 
-.pub-hero-bg {
-  background:
-    radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, var(--c-teal) 18%, transparent), transparent 70%),
-    radial-gradient(45% 45% at 90% 10%, color-mix(in oklab, var(--c-blue) 16%, transparent), transparent 70%),
-    radial-gradient(40% 40% at 60% 100%, color-mix(in oklab, var(--c-purple) 12%, transparent), transparent 70%);
-}
-.pub-cta {
-  background:
-    radial-gradient(50% 80% at 0% 0%, rgba(255, 255, 255, 0.14), transparent 60%),
-    linear-gradient(135deg, #0f7d73 0%, #0b5f8a 55%, #4338ca 100%);
-}
-.pub-float { animation: pub-float 9s ease-in-out infinite; }
-@keyframes pub-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.pub-dots { background-image: radial-gradient(color-mix(in oklab, var(--fg) 12%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
-@media (prefers-reduced-motion: reduce) { .pub-float { animation: none; } }
+/* Signature: a dashed road line joins the stops of a route (the first steps on the dashboard). */
+.route-stops { position: relative; }
+.route-stops::before { content: ""; position: absolute; left: 19px; top: 28px; bottom: 28px; border-left: 2px dashed var(--line-strong); }

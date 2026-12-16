@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Check, ShieldCheck, PhoneOff, Database } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/ui.jsx';
+import LaneMap from '../../components/LaneMap.jsx';
 import {
   Chip, SectionHead, HeroPreview, WorkflowStrip, FeatureGrid, SequencePreview, MapShowcase, FleetPreview, ExtensionPreview,
   SourcesStrip, PricingTeaser, FaqList, CtaBand,
@@ -31,14 +32,11 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="relative isolate overflow-hidden border-b border-line">
-        <div aria-hidden className="pub-hero-bg absolute inset-0 -z-10" />
-        <div aria-hidden className="pub-dots absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:pb-24 lg:pt-20">
+        {/* The country as dots with freight lanes; the dialer window floats over it. */}
+        <LaneMap className="pub-hero-map absolute inset-y-0 right-0 -z-10 h-full w-full lg:w-[62%]" />
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
           <div className="dd-enter min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[13px] font-medium text-fg-2 backdrop-blur">
-              <span className="size-2 rounded-full bg-c-green" />Free trial, no card required
-            </span>
-            <h1 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-fg sm:text-[58px]">
+            <h1 className="text-[40px] font-medium leading-[1.05] tracking-[-0.03em] text-fg sm:text-[54px]">
               Find carriers, call them, and keep their <span className="text-brand-600 dark:text-brand-300">trucks moving</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-fg-2">
@@ -48,12 +46,10 @@ export default function Home() {
               <Button size="lg" to={user ? '/app' : '/register'}>{user ? 'Open your desk' : 'Start free trial'}</Button>
               <Button size="lg" variant="secondary" to="/pricing">See pricing</Button>
             </div>
-            <div className="mt-8">
-              <p className="text-xs font-medium text-muted">Calls go through the service you already use</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {PROVIDERS.map((p) => <li key={p} className="rounded-full border border-line bg-surface/80 px-2.5 py-1 text-xs text-fg-2">{p}</li>)}
-              </ul>
-            </div>
+            <p className="mt-4 text-sm text-fg-2">Free trial, no card required</p>
+            <p className="mt-8 max-w-xl border-t border-line pt-4 text-[13px] leading-6 text-muted">
+              Calls go through the service you already use: <span className="text-fg-2">{PROVIDERS.join(', ')}</span>
+            </p>
           </div>
           <div className="dd-enter min-w-0 [animation-delay:80ms]">
             <HeroPreview />

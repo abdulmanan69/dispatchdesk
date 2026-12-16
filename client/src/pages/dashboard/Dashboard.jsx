@@ -1,12 +1,13 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ListOrdered, CalendarClock, BadgeCheck, Phone, UserPlus, Handshake, ArrowRight, Crosshair, PhoneOutgoing, CalendarCheck } from 'lucide-react';
+import { ListOrdered, CalendarClock, BadgeCheck, Phone, UserPlus, Handshake, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { num, plural, pct, relative, dateTime, date, label } from '../../lib/format.js';
-import { Card, PageHeader, Select, StatCard, Loading, ErrorState, EmptyState, Button, ErrorBoundary, RefreshError, HUE_SOFT, cx } from '../../components/ui.jsx';
+import { Card, Select, StatCard, Loading, ErrorState, EmptyState, Button, ErrorBoundary, RefreshError, cx } from '../../components/ui.jsx';
 import GettingStarted from '../../components/tour/GettingStarted.jsx';
+import LaneMap from '../../components/LaneMap.jsx';
 import { PALETTE, Legend, SERIES } from '../../components/dashboard/palette.jsx';
 import { isChunkError, reloadForNewVersion } from '../../context/reload.js';
 
@@ -33,33 +34,34 @@ export function greeting(name, now = new Date()) {
 
 // The three moves that make the product pay off, in order. Shown to an account with no carriers yet.
 const FIRST_STEPS = [
-  { icon: Crosshair, hue: 'blue', title: 'Find your first carriers', text: 'Pick states, fleet size and equipment. Fresh carriers come from FMCSA data.', to: '/app/lead-generator', cta: 'Open lead generator' },
-  { icon: PhoneOutgoing, hue: 'green', title: 'Call them in one sitting', text: 'The power dialer lines them up by local time. One key logs each call.', to: '/app/dialer', cta: 'See the dialer' },
-  { icon: CalendarCheck, hue: 'purple', title: 'Follow up until they sign', text: 'Sequences and reminders bring every carrier back on the right day.', to: '/app/sequences', cta: 'Set up a sequence' },
+  { title: 'Find your first carriers', text: 'Pick states, fleet size and equipment. Fresh carriers come from FMCSA data.', to: '/app/lead-generator', cta: 'Open lead generator' },
+  { title: 'Call them in one sitting', text: 'The power dialer lines them up by local time. One key logs each call.', to: '/app/dialer', cta: 'See the dialer' },
+  { title: 'Follow up until they sign', text: 'Sequences and reminders bring every carrier back on the right day.', to: '/app/sequences', cta: 'Set up a sequence' },
 ];
 
 function Welcome() {
   return (
-    <section aria-labelledby="welcome-title" className="welcome-hero overflow-hidden rounded-2xl border border-line p-6 sm:p-8">
-      <p className="text-[13px] font-semibold text-c-teal">Welcome to your desk</p>
-      <h2 id="welcome-title" className="mt-2 max-w-2xl text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[30px]">Your first signed carrier starts with three steps</h2>
-      <p className="mt-2 max-w-2xl text-[15px] leading-7 text-fg-2">Everything is set up and waiting. Start with step one; the numbers below fill in as you work.</p>
-      <ol className="mt-6 grid gap-4 md:grid-cols-3">
+    <section aria-labelledby="welcome-title" className="grid gap-8 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
+      <div>
+        <p className="font-mono text-xs text-muted">Three stops to a signed carrier</p>
+        <h2 id="welcome-title" className="mt-3 max-w-md text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-fg sm:text-[30px]">Your desk is set up. Start with the first carrier</h2>
+        <p className="mt-3 max-w-md text-[15px] leading-7 text-fg-2">Work the stops in order. The numbers on this page fill in as you call.</p>
+        <p className="mt-6 text-sm text-fg-2">Already have a list? <Link to="/app/import" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">Import a CSV</Link> or <Link to="/app/discover" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">search for a carrier</Link></p>
+      </div>
+      <ol className="route-stops space-y-2">
         {FIRST_STEPS.map((s, i) => (
           <li key={s.title}>
-            <Link to={s.to} className="group flex h-full flex-col rounded-xl border border-line bg-surface/80 p-5 backdrop-blur transition-ui hover:-translate-y-0.5 hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-              <span className="flex items-center gap-3">
-                <span className={cx('flex size-10 items-center justify-center rounded-xl', HUE_SOFT[s.hue])}><s.icon className="size-5" aria-hidden /></span>
-                <span className="font-mono text-xs text-muted">Step {i + 1}</span>
+            <Link to={s.to} className="group relative flex items-start gap-4 rounded-xl p-2 pr-4 transition-ui hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+              <span className={cx('relative z-10 mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border font-mono text-sm tabular', i === 0 ? 'border-brand-600 bg-brand-600 text-white' : 'border-line-strong bg-surface text-fg-2')}>{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-medium text-fg">{s.title}</span>
+                <span className="mt-1 block text-sm leading-6 text-fg-2">{s.text}</span>
               </span>
-              <span className="mt-4 block text-[16px] font-semibold text-fg">{s.title}</span>
-              <span className="mt-1.5 block flex-1 text-sm leading-6 text-fg-2">{s.text}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 dark:text-brand-300">{s.cta}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+              <span className="mt-2.5 hidden shrink-0 items-center gap-1 text-sm font-medium text-brand-700 sm:inline-flex dark:text-brand-300">{s.cta}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
             </Link>
           </li>
         ))}
       </ol>
-      <p className="mt-5 text-sm text-fg-2">Already have a list? <Link to="/app/import" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">Import a CSV</Link> or <Link to="/app/discover" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">search for a carrier</Link>.</p>
     </section>
   );
 }
@@ -74,23 +76,30 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader
-        title={greeting(user?.name)}
-        subtitle={`${today} · ${scope === 'team' ? 'Team' : 'Your'} numbers for the last ${range} days`}
-        actions={<>
-          {q.data?.canViewTeam && (
-            <Select aria-label="Scope" value={scope} onChange={(e) => setScope(e.target.value)} className="w-32">
-              <option value="mine">Just me</option>
-              <option value="team">Team</option>
+      {/* Masthead: the date, the person and the range, over the lane map. */}
+      <section className="relative isolate mb-6 overflow-hidden rounded-2xl border border-line bg-surface">
+        <LaneMap fit="cover" align="right" className="desk-map absolute inset-y-0 right-0 -z-10 hidden h-full w-[64%] sm:block" />
+        <div className="flex flex-col gap-4 px-6 py-7 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-mono text-xs text-muted">{today}</p>
+            <h1 className="mt-2 truncate text-[28px] font-medium leading-tight tracking-[-0.02em]">{greeting(user?.name)}</h1>
+            <p className="mt-1 text-sm text-fg-2">{scope === 'team' ? 'Team' : 'Your'} numbers for the last {range} days</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {q.data?.canViewTeam && (
+              <Select aria-label="Scope" value={scope} onChange={(e) => setScope(e.target.value)} className="w-32">
+                <option value="mine">Just me</option>
+                <option value="team">Team</option>
+              </Select>
+            )}
+            <Select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} className="w-36">
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
             </Select>
-          )}
-          <Select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} className="w-36">
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-            <option value="90">Last 90 days</option>
-          </Select>
-        </>}
-      />
+          </div>
+        </div>
+      </section>
       {q.isLoading ? <Loading /> : !q.data ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <>
           <RefreshError query={q} />

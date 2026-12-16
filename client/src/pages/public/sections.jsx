@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { Button, cx } from '../../components/ui.jsx';
+import LaneMap from '../../components/LaneMap.jsx';
 import { BY_CODE, localTime } from '../../components/market/usStates.js';
 
 const MarketMap = lazy(() => import('../../components/market/MarketMap.jsx'));
@@ -21,7 +22,7 @@ export function SectionHead({ as: H = 'h2', eyebrow, hue = 'teal', title, sub, c
   return (
     <div className={cx('max-w-2xl', center && 'mx-auto text-center')}>
       {eyebrow && <p className={cx('mb-3 text-[13px] font-semibold', `text-c-${hue}`)}>{eyebrow}</p>}
-      <H className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[38px]">{title}</H>
+      <H className="text-[30px] font-medium leading-tight tracking-[-0.02em] text-fg sm:text-[38px]">{title}</H>
       {sub && <p className="mt-3 text-[17px] leading-7 text-fg-2">{sub}</p>}
     </div>
   );
@@ -74,7 +75,6 @@ export function HeroPreview() {
     <WindowChrome
       title="Power dialer · Sequence: New authority, small fleets"
       right={<span className="hidden shrink-0 items-center gap-2 text-[11px] text-muted sm:flex">Call 3 of 24<span className="h-1 w-14 overflow-hidden rounded-full bg-line"><span className="block h-full w-[12.5%] rounded-full bg-brand-600" /></span></span>}
-      className="pub-float"
     >
       <div className="@container p-5">
         <div className="flex items-start gap-3.5">
@@ -452,12 +452,13 @@ export function FaqList() {
 export function CtaBand({ user }) {
   return (
     <section className="px-4 pb-20 sm:px-6">
-      <div className="pub-cta relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-12">
-        <h2 className="relative text-[28px] font-semibold tracking-[-0.02em] text-white sm:text-[36px]">Build your carrier list this afternoon</h2>
+      <div className="pub-cta relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-16 text-center sm:px-12">
+        <LaneMap tone="dark" fit="cover" animate={false} className="pub-cta-map absolute inset-0 -z-10 h-full w-full" />
+        <h2 className="relative text-[28px] font-medium tracking-[-0.02em] text-white sm:text-[36px]">Build your carrier list this afternoon</h2>
         <p className="relative mx-auto mt-3 max-w-xl text-[17px] leading-7 text-white/85">Create a free account, run your first lead generator, and start calling with the phone service you already use.</p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-          <Button size="lg" to={user ? '/app' : '/register'} className="!bg-white !text-[#0b3b37] hover:!bg-white/90">{user ? 'Open your desk' : 'Start free trial'}</Button>
-          <Button size="lg" variant="secondary" to="/pricing" className="!border-white/40 !bg-white/10 !text-white hover:!bg-white/20">See pricing</Button>
+          <Button size="lg" to={user ? '/app' : '/register'} className="!bg-white !text-[#0f0f10] hover:!bg-white/90">{user ? 'Open your desk' : 'Start free trial'}</Button>
+          <Button size="lg" variant="secondary" to="/pricing" className="!border-white/20 !bg-white/5 !text-white hover:!bg-white/10">See pricing</Button>
         </div>
       </div>
     </section>
