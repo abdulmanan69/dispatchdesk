@@ -206,6 +206,20 @@ body {
 /* Hue classes built from a variable in pages/public/sections.jsx. */
 @source inline("{bg,text}-c-{blue,green,amber,purple,red,teal,pink,orange,gray}{,-soft} border-c-{blue,green,amber,purple,red,teal,pink,orange,gray}/30 bg-c-{blue,green,amber,purple,red,teal,pink,orange,gray}-soft/50");
 
+/* Number cards carry a soft wash of their own color, so a row of them reads as alive, not as grey boxes. */
+.stat-card { background-image: radial-gradient(110% 95% at 100% 0%, color-mix(in oklab, var(--stat-hue, var(--c-teal)) 11%, transparent), transparent 62%); }
+.stat-card-link:hover { border-color: color-mix(in oklab, var(--stat-hue, var(--c-teal)) 45%, var(--line)); transform: translateY(-1px); box-shadow: 0 6px 18px -10px color-mix(in oklab, var(--stat-hue, var(--c-teal)) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .stat-card-link:hover { transform: none; } }
+
+/* The welcome panel a new account sees on the dashboard. */
+.welcome-hero {
+  background:
+    radial-gradient(55% 80% at 0% 0%, color-mix(in oklab, var(--c-teal) 22%, transparent), transparent 70%),
+    radial-gradient(45% 70% at 100% 0%, color-mix(in oklab, var(--c-blue) 18%, transparent), transparent 70%),
+    radial-gradient(50% 70% at 70% 110%, color-mix(in oklab, var(--c-purple) 14%, transparent), transparent 70%),
+    var(--surface);
+}
+
 .pub-hero-bg {
   background:
     radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, var(--c-teal) 18%, transparent), transparent 70%),

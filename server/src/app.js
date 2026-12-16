@@ -11,6 +11,7 @@ import { resolveBlog, blogRss, postsForFeature, livePosts } from './lib/blog.js'
 import { getSettings } from './lib/settings.js';
 import { siteFeatures } from './lib/siteFeatures.js';
 import cookieParser from 'cookie-parser';
+import partnerRoutes from './routes/partner.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -319,6 +320,7 @@ export function createApp() {
   app.use('/api/plan-eta', requireAuth, planEtaRoutes);
   app.use('/api/factoring-companies', requireAuth, factoringCompanyRoutes);
   app.use('/api/carrier-profile', requireAuth, carrierProfileRoutes);
+  app.use('/api/partner', requireAuth, partnerRoutes);
 
   app.use('/api', notFoundApi);
 

@@ -51,9 +51,10 @@ export async function runTrialReminders(now = new Date()) {
   const users = await prisma.user.findMany({
     where: {
       status: 'active',
-      OR: [{ createdAt: { gte: from, lte: to } }, ...(launchCohort ? [{ createdAt: { lte: TRIAL_LAUNCH } }] : [])],
+      // Accounts with their own trial length (from a partner link) are few: all of them are checked.
+      OR: [{ createdAt: { gte: from, lte: to } }, { trialDays: { not: null } }, ...(launchCohort ? [{ createdAt: { lte: TRIAL_LAUNCH } }] : [])],
     },
-    select: { id: true, name: true, email: true, createdAt: true, roleId: true, teamMembership: true },
+    select: { id: true, name: true, email: true, createdAt: true, roleId: true, trialDays: true, teamMembership: true },
     take: 5000,
   });
   const appName = (await getSetting('app.name')) || 'DispatchDesk';

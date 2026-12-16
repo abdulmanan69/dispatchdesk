@@ -1,5 +1,5 @@
 import {
-  CreditCard, Flag, GraduationCap, LayoutDashboard, ListChecks, Mail, Megaphone, Newspaper, Package, Plug, Repeat, ScrollText,
+  CreditCard, Flag, GraduationCap, Handshake, LayoutDashboard, ListChecks, Mail, Megaphone, Newspaper, Package, Plug, Repeat, ScrollText,
   Server, SlidersHorizontal, Sparkles, Ticket, Users, Wallet,
 } from 'lucide-react';
 import { LABELS, HINTS, SETTINGS_PAGES } from './settingsMeta.js';
@@ -39,6 +39,7 @@ export const ADMIN_MENU = [
       { tab: 'subscriptions', label: 'Subscriptions', icon: Repeat, perm: 'admin.billing', desc: 'Every subscription and every payment received', keywords: 'subscribers invoices payments history mrr cancel' },
       { tab: 'plans', label: 'Plans & prices', icon: Package, perm: 'admin.billing', desc: 'What each plan costs and includes', keywords: 'price pricing limits features pro annual teams free seats' },
       { tab: 'codes', label: 'Codes & discounts', icon: Ticket, perm: 'admin.billing', desc: 'Discount codes and free-month codes', keywords: 'coupon promo promotion discount voucher free months code' },
+      { tab: 'partners', label: 'Partners', icon: Handshake, perm: 'admin.billing', desc: 'Referral links, sign-ups they brought, commission and payouts', keywords: 'affiliate referral partner commission payout link influencer youtube student trial' },
     ],
   },
   {

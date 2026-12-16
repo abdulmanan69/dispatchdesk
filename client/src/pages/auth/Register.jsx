@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Gift } from 'lucide-react';
+import { api } from '../../lib/api.js';
+import { partnerLinkReady } from '../../lib/partnerLink.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, Checkbox, Field, Input, PasswordInput } from '../../components/ui.jsx';
 import PasswordChecklist from '../../components/account/PasswordChecklist.jsx';
@@ -39,6 +42,8 @@ export default function Register() {
     if (submitted || errors[k]) setErrors((x) => ({ ...x, [k]: check[k](v) }));
   };
 
+  // The offer of a partner link opened in this browser (lib/partnerLink.js), if any.
+  const offer = useQuery({ queryKey: ['partner-offer'], queryFn: () => partnerLinkReady.then(() => api.get('/api/public/ref')), staleTime: 60_000, retry: false });
   const submit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
@@ -72,6 +77,12 @@ export default function Register() {
   return (
     <AuthShell title="Create your account" subtitle="Free plan includes carrier discovery, CRM and prospecting."
       footer={<>Already have an account? <Link to={loginHref} className="font-medium text-brand-700 hover:underline dark:text-brand-300">Log in</Link></>}>
+      {offer.data?.partner && (
+        <p className="mb-4 flex items-start gap-2.5 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3.5 py-3 text-sm text-fg">
+          <Gift className="mt-0.5 size-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden />
+          <span>Welcome from <span className="font-medium">{offer.data.partner.name}</span>.{offer.data.partner.trialDays ? ` Your free trial is ${offer.data.partner.trialDays} days, with every Pro feature.` : ''}</span>
+        </p>
+      )}
       <GoogleSignIn mode="register" next={next} />
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <FormError error={error} />}

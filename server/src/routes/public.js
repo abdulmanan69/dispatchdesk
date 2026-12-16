@@ -5,6 +5,7 @@ import { verifyPayload, sha256 } from '../lib/crypto.js';
 import { getSettings } from '../lib/settings.js';
 import { publicFormLimiter } from '../middleware/security.js';
 import { siteFeatures } from '../lib/siteFeatures.js';
+import { REF_COOKIE, partnerByCode, partnerOffer, setRefCookie } from '../services/partners.js';
 
 const r = Router();
 
@@ -19,6 +20,29 @@ function decode(req) {
 }
 
 const ANNOUNCEMENT_KEYS = ['announcement.enabled', 'announcement.text', 'announcement.linkUrl', 'announcement.linkLabel', 'announcement.tone', 'announcement.audience'];
+
+/**
+ * Partner links (services/partners.js). POST /ref { code }: the site calls it when a visitor arrives with ?ref=<code>;
+ * it remembers the partner in a cookie for the sign-up. GET /ref: the offer of the remembered partner, for the sign-up
+ * page. The first partner link a browser opens keeps the credit until it expires.
+ */
+r.post('/ref', publicFormLimiter, ah(async (req, res) => {
+  const partner = await partnerByCode(req.body?.code);
+  if (!partner) return res.json({ partner: null });
+  const held = await partnerByCode(req.cookies?.[REF_COOKIE]);
+  if (held && held.id !== partner.id) return res.json({ partner: partnerOffer(held) });
+  if (!held) {
+    setRefCookie(res, partner.code);
+    await prisma.partner.update({ where: { id: partner.id }, data: { clicks: { increment: 1 } } });
+  }
+  res.json({ partner: partnerOffer(partner) });
+}));
+
+r.get('/ref', ah(async (req, res) => {
+  const partner = await partnerByCode(req.cookies?.[REF_COOKIE]);
+  res.set('Cache-Control', 'no-store');
+  res.json({ partner: partner ? partnerOffer(partner) : null });
+}));
 
 /** Public contact details for the site footer (the support email from Admin → System settings). */
 r.get('/contact', ah(async (req, res) => {

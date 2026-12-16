@@ -1,10 +1,11 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ListOrdered, CalendarClock, BadgeCheck, Phone, UserPlus, Handshake } from 'lucide-react';
+import { ListOrdered, CalendarClock, BadgeCheck, Phone, UserPlus, Handshake, ArrowRight, Crosshair, PhoneOutgoing, CalendarCheck } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { num, plural, pct, relative, dateTime, date, label } from '../../lib/format.js';
-import { Card, PageHeader, Select, StatCard, Loading, ErrorState, EmptyState, Button, ErrorBoundary, RefreshError, cx } from '../../components/ui.jsx';
+import { Card, PageHeader, Select, StatCard, Loading, ErrorState, EmptyState, Button, ErrorBoundary, RefreshError, HUE_SOFT, cx } from '../../components/ui.jsx';
 import GettingStarted from '../../components/tour/GettingStarted.jsx';
 import { PALETTE, Legend, SERIES } from '../../components/dashboard/palette.jsx';
 import { isChunkError, reloadForNewVersion } from '../../context/reload.js';
@@ -22,7 +23,49 @@ const OUTCOME_COLOR = {
   no_answer: '#94a3b8', busy: '#f97316', not_interested: '#ef4444', wrong_number: '#ec4899', do_not_call: '#b91c1c',
 };
 
+/** "Good morning, Maria": the dashboard opens with the person, then the date. */
+export function greeting(name, now = new Date()) {
+  const h = now.getHours();
+  const part = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const first = String(name || '').trim().split(/\s+/)[0];
+  return first ? `${part}, ${first}` : part;
+}
+
+// The three moves that make the product pay off, in order. Shown to an account with no carriers yet.
+const FIRST_STEPS = [
+  { icon: Crosshair, hue: 'blue', title: 'Find your first carriers', text: 'Pick states, fleet size and equipment. Fresh carriers come from FMCSA data.', to: '/app/lead-generator', cta: 'Open lead generator' },
+  { icon: PhoneOutgoing, hue: 'green', title: 'Call them in one sitting', text: 'The power dialer lines them up by local time. One key logs each call.', to: '/app/dialer', cta: 'See the dialer' },
+  { icon: CalendarCheck, hue: 'purple', title: 'Follow up until they sign', text: 'Sequences and reminders bring every carrier back on the right day.', to: '/app/sequences', cta: 'Set up a sequence' },
+];
+
+function Welcome() {
+  return (
+    <section aria-labelledby="welcome-title" className="welcome-hero overflow-hidden rounded-2xl border border-line p-6 sm:p-8">
+      <p className="text-[13px] font-semibold text-c-teal">Welcome to your desk</p>
+      <h2 id="welcome-title" className="mt-2 max-w-2xl text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[30px]">Your first signed carrier starts with three steps</h2>
+      <p className="mt-2 max-w-2xl text-[15px] leading-7 text-fg-2">Everything is set up and waiting. Start with step one; the numbers below fill in as you work.</p>
+      <ol className="mt-6 grid gap-4 md:grid-cols-3">
+        {FIRST_STEPS.map((s, i) => (
+          <li key={s.title}>
+            <Link to={s.to} className="group flex h-full flex-col rounded-xl border border-line bg-surface/80 p-5 backdrop-blur transition-ui hover:-translate-y-0.5 hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+              <span className="flex items-center gap-3">
+                <span className={cx('flex size-10 items-center justify-center rounded-xl', HUE_SOFT[s.hue])}><s.icon className="size-5" aria-hidden /></span>
+                <span className="font-mono text-xs text-muted">Step {i + 1}</span>
+              </span>
+              <span className="mt-4 block text-[16px] font-semibold text-fg">{s.title}</span>
+              <span className="mt-1.5 block flex-1 text-sm leading-6 text-fg-2">{s.text}</span>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 dark:text-brand-300">{s.cta}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 text-sm text-fg-2">Already have a list? <Link to="/app/import" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">Import a CSV</Link> or <Link to="/app/discover" className="font-medium text-brand-700 underline underline-offset-2 dark:text-brand-300">search for a carrier</Link>.</p>
+    </section>
+  );
+}
+
 export default function Dashboard() {
+  const { user } = useAuth();
   const [range, setRange] = useState('30');
   const [scope, setScope] = useState('mine');
   // Keep the previous range on screen while the next one loads.
@@ -32,8 +75,8 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader
-        title={today}
-        subtitle={`${scope === 'team' ? 'Team' : 'Your'} numbers for the last ${range} days`}
+        title={greeting(user?.name)}
+        subtitle={`${today} · ${scope === 'team' ? 'Team' : 'Your'} numbers for the last ${range} days`}
         actions={<>
           {q.data?.canViewTeam && (
             <Select aria-label="Scope" value={scope} onChange={(e) => setScope(e.target.value)} className="w-32">
@@ -68,21 +111,8 @@ function Body({ d }) {
 
   return (
     <div className="space-y-6">
+      {empty && <Welcome />}
       <GettingStarted />
-      {empty && (
-        <Card>
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-medium">Start by building your carrier list</p>
-              <p className="mt-1 text-sm text-fg-2">Search the FMCSA public census, import a CSV or add a carrier by hand. These numbers fill in as you work.</p>
-            </div>
-            <div className="flex gap-2">
-              <Button to="/app/discover">Find carriers</Button>
-              <Button variant="secondary" to="/app/import">Import CSV</Button>
-            </div>
-          </div>
-        </Card>
-      )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Calls made" value={num(x.callsCompleted)} sub={days} to="/app/prospecting" icon={Phone} color="blue" />
@@ -91,6 +121,7 @@ function Body({ d }) {
         <StatCard label="Signed customers" value={num(x.customers)} sub={`${num(x.customersInRange)} signed in the ${days}`} to="/app/customers" icon={BadgeCheck} color="green" />
       </div>
 
+      {!empty && <>
       <dl className="grid grid-cols-2 divide-line rounded-xl border border-line bg-surface sm:grid-cols-4 sm:divide-x">
         {[
           ['Due in sequence today', num(x.dueToday), `${num(x.inSequence)} ${x.inSequence === 1 ? "carrier" : "carriers"} enrolled`, '/app/prospecting'],
@@ -226,6 +257,7 @@ function Body({ d }) {
           )}
         </Card>
       </div>
+      </>}
     </div>
   );
 }

@@ -115,6 +115,7 @@ export const router = createBrowserRouter([
         { path: 'team', lazy: page(() => import('./pages/team/Team.jsx')) },
         // Account
         { path: 'billing', lazy: page(() => import('./pages/account/Billing.jsx')) },
+        { path: 'partner', lazy: page(() => import('./pages/account/Partner.jsx')) },
         { path: 'settings', lazy: page(() => import('./pages/account/Settings.jsx')) },
         { path: 'notifications', lazy: page(() => import('./pages/account/Notifications.jsx')) },
         // Admin (backend enforces admin.* permissions on every API call)

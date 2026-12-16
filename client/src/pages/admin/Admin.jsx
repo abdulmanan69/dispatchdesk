@@ -11,6 +11,7 @@ import AdminUsers from '../../components/admin/Users.jsx';
 import AdminSubscriptions from '../../components/admin/Subscriptions.jsx';
 import AdminPlans from '../../components/admin/Plans.jsx';
 import Coupons from '../../components/admin/Coupons.jsx';
+import Partners from '../../components/admin/Partners.jsx';
 import ManualPayments from '../../components/admin/ManualPayments.jsx';
 import Moderation from '../../components/admin/Moderation.jsx';
 import SystemSettings from '../../components/admin/SystemSettings.jsx';
@@ -68,6 +69,7 @@ export default function Admin() {
           {page === 'subscriptions' && <AdminSubscriptions />}
           {page === 'plans' && <AdminPlans />}
           {page === 'codes' && <Coupons />}
+          {page === 'partners' && <Partners />}
           {page === 'settings' && <SystemSettings key={current.section} group={current.section} focus={params.get('focus')} />}
           {page === 'system' && <AdminSystem />}
           {page === 'audit' && <AuditLog />}

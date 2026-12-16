@@ -17,6 +17,7 @@ import {
   googleAuthUrl, exchangeGoogleCode, verifyGoogleIdToken, nameFromClaims, unusablePasswordHash, hasUsablePassword,
 } from '../services/auth/google.js';
 
+import { attributeSignup } from '../services/partners.js';
 const r = Router();
 
 // Google sign-in callback: per network address (the request carries no email), like the login limiter's address ceiling.
@@ -77,9 +78,10 @@ r.post('/register', registerLimiter, ah(async (req, res) => {
   const user = await prisma.user.create({
     data: { name: body.name, email: body.email, phone: body.phone || null, passwordHash: await hashPassword(body.password), roleId: role.id },
   });
+  const partner = await attributeSignup(req, res, user.id);
   const { token, mail } = await sendVerification(user);
   await createSession(res, req, user.id);
-  await audit(req, 'auth.register', { entityType: 'user', entityId: user.id, actorId: user.id });
+  await audit(req, 'auth.register', { entityType: 'user', entityId: user.id, actorId: user.id, ...(partner ? { details: { partner: partner.code } } : {}) });
   res.status(201).json({ user: await meResponse(user.id), verificationEmailSent: mail.sent, ...devToken(token) });
 }));
 
@@ -285,7 +287,8 @@ r.get('/google/callback', googleLimiter, ah(async (req, res) => {
           data: { name: nameFromClaims(claims), email, passwordHash: unusablePasswordHash(), roleId: role.id, emailVerifiedAt: new Date(), googleSub: claims.sub },
         });
         created = true;
-        await audit(req, 'auth.register', { entityType: 'user', entityId: user.id, actorId: user.id, details: { method: 'google', mode: flow.m } });
+        const partner = await attributeSignup(req, res, user.id);
+        await audit(req, 'auth.register', { entityType: 'user', entityId: user.id, actorId: user.id, details: { method: 'google', mode: flow.m, ...(partner ? { partner: partner.code } : {}) } });
       }
     }
     if (user.status !== 'active') return googleFail(res, 'suspended');

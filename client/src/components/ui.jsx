@@ -341,7 +341,7 @@ const TONE_HUE = { green: 'green', red: 'red', signal: 'amber', amber: 'amber', 
 export function StatCard({ label, value, sub, icon: Icon, tone, to, accent, color }) {
   const hue = color || TONE_HUE[tone] || (accent ? 'teal' : HUES[hashString(String(label || '')) % HUES.length]);
   const body = (
-    <div className={cx('relative h-full overflow-hidden rounded-xl border border-line bg-surface px-5 py-4', to && 'transition-ui hover:bg-surface-2/60')}>
+    <div className={cx('stat-card relative h-full overflow-hidden rounded-xl border border-line bg-surface px-5 py-4', to && 'stat-card-link transition-ui')} style={{ '--stat-hue': `var(--c-${hue})` }}>
       <span className={cx('absolute inset-x-0 top-0 h-[3px]', HUE_BAR[hue])} aria-hidden />
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-[13px] font-medium text-fg-2">

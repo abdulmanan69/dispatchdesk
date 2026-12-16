@@ -20,6 +20,7 @@ import { approveManualPayment, rejectManualPayment, shapeClaim } from '../servic
 import { grantPlan, planPhrase } from '../services/billing/grant.js';
 import { trialSettings, trialState } from '../services/billing/trial.js';
 import { COUPON_KINDS, DISCOUNT_DURATIONS, CODE_RE, normCode, createStripeDiscount, setStripeDiscountActive, stripeRedemptions, findCoupon } from '../services/billing/coupons.js';
+import { PARTNER_CODE_RE, normRef, partnerStats, partnerView } from '../services/partners.js';
 import { notify } from '../lib/activity.js';
 import { sendSystemMail } from '../services/email/system.js';
 import { assertAccountDeletable, deleteAccount } from './settings.js';
@@ -69,7 +70,7 @@ async function billingFunnel(activeSubs, paidSubs, roles) {
   for (const r of await prisma.role.findMany({ include: { permissions: { include: { permission: true } } } })) {
     if (r.permissions.some((p) => p.permission.key === 'admin.access')) adminRoleIds.add(r.id);
   }
-  const users = await prisma.user.findMany({ where: { status: 'active' }, select: { id: true, createdAt: true, roleId: true }, take: 100_000 });
+  const users = await prisma.user.findMany({ where: { status: 'active' }, select: { id: true, createdAt: true, roleId: true, trialDays: true }, take: 100_000 });
   const now = new Date();
   for (const u of users) {
     if (withPlan.has(u.id) || adminRoleIds.has(u.roleId)) continue;
@@ -793,5 +794,95 @@ r.get('/audit', requirePermission('admin.audit'), ah(async (req, res) => {
 }));
 
 function safeJson(s) { try { return JSON.parse(s); } catch { return s; } }
+
+// ---------------------------------------------------------------------------
+// Partners (affiliates): referral links, commission and payouts (services/partners.js)
+// ---------------------------------------------------------------------------
+const partnerBody = z.object({
+  name: z.string().trim().min(1, 'Enter the partner name').max(120),
+  code: z.string().trim().max(40),
+  contactEmail: z.string().trim().toLowerCase().email('Enter a valid email').max(200).nullish().or(z.literal('')),
+  accountEmail: z.string().trim().toLowerCase().max(200).nullish(), // the partner's own DispatchDesk account
+  commissionPercent: z.coerce.number().int().min(0).max(90),
+  commissionMonths: z.coerce.number().int().min(1).max(120).nullish(),
+  trialDays: z.coerce.number().int().min(1).max(365).nullish(),
+  notes: z.string().trim().max(2000).nullish(),
+  active: z.boolean().optional(),
+});
+
+async function partnerAccountId(email, exceptPartnerId) {
+  if (!email) return null;
+  const u = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  if (!u) throw badRequest(`No account uses ${email}. The partner signs up first, then you link the account.`);
+  const taken = await prisma.partner.findUnique({ where: { userId: u.id } });
+  if (taken && taken.id !== exceptPartnerId) throw conflict('That account is already linked to another partner');
+  return u.id;
+}
+
+r.get('/partners', requirePermission('admin.billing'), ah(async (req, res) => {
+  const rows = await prisma.partner.findMany({ orderBy: { createdAt: 'desc' }, take: 500 });
+  const accounts = new Map((await prisma.user.findMany({ where: { id: { in: rows.map((p) => p.userId).filter(Boolean) } }, select: { id: true, email: true } })).map((u) => [u.id, u.email]));
+  const partners = [];
+  for (const p of rows) partners.push({ ...partnerView(p, await partnerStats(p)), accountEmail: accounts.get(p.userId) || null });
+  res.json({ partners });
+}));
+
+r.post('/partners', requirePermission('admin.billing'), ah(async (req, res) => {
+  const b = parse(partnerBody, req.body);
+  const code = normRef(b.code);
+  if (!PARTNER_CODE_RE.test(code)) throw badRequest('The link code needs 2 to 40 lowercase letters, numbers or hyphens');
+  if (await prisma.partner.findUnique({ where: { code } })) throw conflict(`The link code ${code} is already used`);
+  const p = await prisma.partner.create({
+    data: {
+      code, name: b.name, contactEmail: b.contactEmail || null, userId: await partnerAccountId(b.accountEmail), commissionPercent: b.commissionPercent,
+      commissionMonths: b.commissionMonths ?? null, trialDays: b.trialDays ?? null, notes: b.notes || null,
+    },
+  });
+  await audit(req, 'admin.partner_created', { entityType: 'partner', entityId: p.id, details: { code, commissionPercent: p.commissionPercent } });
+  res.status(201).json({ partner: partnerView(p, await partnerStats(p)) });
+}));
+
+// The link code never changes after creation: links already shared must keep working.
+r.patch('/partners/:id', requirePermission('admin.billing'), ah(async (req, res) => {
+  const p = await prisma.partner.findUnique({ where: { id: req.params.id } });
+  if (!p) throw notFound('Partner not found');
+  const b = parse(partnerBody.omit({ code: true }).partial(), req.body);
+  const data = {};
+  if (b.name !== undefined) data.name = b.name;
+  if (b.contactEmail !== undefined) data.contactEmail = b.contactEmail || null;
+  if (b.accountEmail !== undefined) data.userId = await partnerAccountId(b.accountEmail, p.id);
+  if (b.commissionPercent !== undefined) data.commissionPercent = b.commissionPercent;
+  if (b.commissionMonths !== undefined) data.commissionMonths = b.commissionMonths ?? null;
+  if (b.trialDays !== undefined) data.trialDays = b.trialDays ?? null;
+  if (b.notes !== undefined) data.notes = b.notes || null;
+  if (b.active !== undefined) data.active = b.active;
+  const row = await prisma.partner.update({ where: { id: p.id }, data });
+  await audit(req, 'admin.partner_updated', { entityType: 'partner', entityId: p.id, details: { fields: Object.keys(data) } });
+  res.json({ partner: partnerView(row, await partnerStats(row)) });
+}));
+
+/** The accounts a partner brought, with what each has paid. */
+r.get('/partners/:id/referrals', requirePermission('admin.billing'), ah(async (req, res) => {
+  const p = await prisma.partner.findUnique({ where: { id: req.params.id } });
+  if (!p) throw notFound('Partner not found');
+  const users = await prisma.user.findMany({ where: { partnerId: p.id }, select: { id: true, name: true, email: true, referredAt: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 1000 });
+  const sums = await prisma.payment.groupBy({ by: ['userId'], where: { userId: { in: users.map((u) => u.id) }, status: 'paid' }, _sum: { amountCents: true } });
+  const paid = new Map(sums.map((s) => [s.userId, s._sum.amountCents || 0]));
+  const payouts = await prisma.partnerPayout.findMany({ where: { partnerId: p.id }, orderBy: { paidAt: 'desc' }, take: 200 });
+  res.json({
+    referrals: users.map((u) => ({ id: u.id, name: u.name, email: u.email, joinedAt: u.referredAt || u.createdAt, paidCents: paid.get(u.id) || 0 })),
+    payouts: payouts.map((x) => ({ id: x.id, amountCents: x.amountCents, note: x.note, paidAt: x.paidAt })),
+  });
+}));
+
+/** Record commission you have sent to the partner. It does not move money. */
+r.post('/partners/:id/payouts', requirePermission('admin.billing'), ah(async (req, res) => {
+  const p = await prisma.partner.findUnique({ where: { id: req.params.id } });
+  if (!p) throw notFound('Partner not found');
+  const b = parse(z.object({ amountCents: z.coerce.number().int().min(1).max(100_000_000), note: z.string().trim().max(300).nullish(), paidAt: z.coerce.date().optional() }), req.body);
+  const row = await prisma.partnerPayout.create({ data: { partnerId: p.id, amountCents: b.amountCents, note: b.note || null, paidAt: b.paidAt || new Date(), createdById: req.user.id } });
+  await audit(req, 'admin.partner_payout', { entityType: 'partner', entityId: p.id, details: { payoutId: row.id, amountCents: row.amountCents } });
+  res.status(201).json({ partner: partnerView(p, await partnerStats(p)) });
+}));
 
 export default r;

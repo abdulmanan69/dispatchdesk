@@ -18,11 +18,13 @@ import { reloadForNewVersion } from './context/reload.js';
 import { pendingHref } from './context/routes.jsx';
 import { setSharedSink } from './context/tabSync.js';
 import { initInstallPrompt, registerServiceWorkerWhenIdle } from './context/pwa.js';
+import { rememberPartnerLink } from './lib/partnerLink.js';
 import './index.css';
 import './blog.css';
 
 applyTheme();
 watchSystemTheme();
+rememberPartnerLink();
 initInstallPrompt();
 
 // A preloaded chunk or stylesheet of a lazy route is gone after a deploy: reload once to get the new build, straight

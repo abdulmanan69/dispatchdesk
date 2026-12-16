@@ -100,6 +100,7 @@ export default function Billing() {
       : q.state.data?.manual?.claims?.some((c) => c.cryptoAmount && ['awaiting', 'submitted'].includes(c.status)) ? 30_000 : false),
   });
   const plans = useQuery({ queryKey: ['plans'], queryFn: () => api.get('/api/billing/plans') });
+  const partner = useQuery({ queryKey: ['partner', 'me'], queryFn: () => api.get('/api/partner/me'), staleTime: 300_000 });
   useEffect(() => { if (checkout === 'success' && me.dataUpdatedAt) setPolls((n) => n + 1); }, [me.dataUpdatedAt, checkout]);
   // Back from Stripe and the subscription is confirmed: celebrate once (per browser session).
   const meSub = me.data?.subscription;
@@ -297,6 +298,15 @@ export default function Billing() {
               : <>Prices exclude applicable taxes. Payments are processed by Stripe{d.stripeMode === 'test' ? ' (test mode — use Stripe test cards)' : ''}.</>}
         </p>
       </section>
+
+      {partner.data?.partner && (
+        <Card title="Partner program" bodyClass="p-4">
+          <p className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-2">
+            <span>You are a DispatchDesk partner. See your link, sign-ups and commission.</span>
+            <Button variant="secondary" size="sm" to="/app/partner">Open partner page</Button>
+          </p>
+        </Card>
+      )}
 
       {(!sub || sub.granted) && !sub?.managedByTeam && (
         <Card title="Have a code?" bodyClass="p-4">

@@ -19,7 +19,10 @@ export async function trialSettings() {
   return { days: Number.isFinite(n) && n >= 0 ? Math.min(n, 365) : DEFAULT_TRIAL_DAYS, planKey: s['app.trialPlan'] || 'pro' };
 }
 
-/** When the user's trial ends (or ended). */
+/** The user's trial length: the setting, or the longer trial a partner link gave the account (User.trialDays). */
+export const trialDaysFor = (user, days) => (days ? Math.max(days, user?.trialDays || 0) : 0);
+
+/** When the user's trial ends (or ended). `days` is the user's own length (trialDaysFor). */
 export function trialEndFor(user, days) {
   const start = Math.max(new Date(user.createdAt || Date.now()).getTime(), TRIAL_LAUNCH.getTime());
   return new Date(start + days * DAY);
@@ -31,7 +34,7 @@ export function trialEndFor(user, days) {
  */
 export function trialState(user, days, now = new Date()) {
   if (!days) return { enabled: false, active: false, locked: false, endsAt: null, daysLeft: 0 };
-  const endsAt = trialEndFor(user, days);
+  const endsAt = trialEndFor(user, trialDaysFor(user, days));
   const left = endsAt.getTime() - now.getTime();
   return { enabled: true, active: left > 0, locked: left <= 0, endsAt, daysLeft: Math.max(0, Math.ceil(left / DAY)) };
 }
