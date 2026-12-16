@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/ui.jsx';
 import LaneMap from '../../components/LaneMap.jsx';
 import {
-  Chip, SectionHead, HeroPreview, WorkflowStrip, FeatureGrid, SequencePreview, MapShowcase, FleetPreview, ExtensionPreview,
+  Chip, SectionHead, HeroDesk, ProofStrip, WorkflowStrip, FeatureGrid, SequencePreview, MapShowcase, FleetPreview, ExtensionPreview,
   SourcesStrip, PricingTeaser, FaqList, CtaBand,
 } from './sections.jsx';
 
@@ -30,31 +30,39 @@ export default function Home() {
   const { user } = useAuth();
   return (
     <>
-      {/* Hero */}
+      {/* Hero: the promise on calm space, the lane map beside it, and the whole desk rising from the bottom edge. */}
       <section className="relative isolate overflow-hidden border-b border-line">
-        {/* The country as dots with freight lanes; the dialer window floats over it. */}
-        <LaneMap className="pub-hero-map absolute inset-y-0 right-0 -z-10 h-full w-full lg:w-[62%]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
-          <div className="dd-enter min-w-0">
-            <h1 className="text-[40px] font-medium leading-[1.05] tracking-[-0.03em] text-fg sm:text-[54px]">
-              Find carriers, call them, and keep their <span className="text-brand-600 dark:text-brand-300">trucks moving</span>
+        <LaneMap align="right" className="pub-hero-map absolute right-0 top-0 -z-10 h-[620px] w-full lg:w-[58%]" />
+        <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-24">
+          <div className="dd-enter max-w-3xl">
+            <p className="font-mono text-xs text-brand-700 dark:text-brand-300">Sales CRM and dispatch desk for truck dispatchers</p>
+            <h1 className="mt-5 text-[40px] font-medium leading-[1.04] tracking-[-0.03em] text-fg sm:text-[64px]">
+              Find carriers, call them, and keep their trucks moving
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-fg-2">
-              DispatchDesk is the sales CRM and dispatch desk for truck dispatchers. Generate leads from the FMCSA census, work a call queue with your own phone service, follow up on time, and plan every truck's next trip on a live map.
+              Generate leads from the FMCSA census, work a call queue with your own phone service, follow up on time, and plan every truck's next trip on a live map.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button size="lg" to={user ? '/app' : '/register'}>{user ? 'Open your desk' : 'Start free trial'}</Button>
               <Button size="lg" variant="secondary" to="/pricing">See pricing</Button>
+              <span className="text-sm text-fg-2">14 days of Pro, no card</span>
             </div>
-            <p className="mt-4 text-sm text-fg-2">Free trial, no card required</p>
-            <p className="mt-8 max-w-xl border-t border-line pt-4 text-[13px] leading-6 text-muted">
-              Calls go through the service you already use: <span className="text-fg-2">{PROVIDERS.join(', ')}</span>
-            </p>
           </div>
-          <div className="dd-enter min-w-0 [animation-delay:80ms]">
-            <HeroPreview />
-            <p className="mt-3 text-center text-xs text-muted">Example data. Carrier names are fictional.</p>
+          <div className="dd-enter mt-14 [animation-delay:80ms] md:max-h-[468px] md:overflow-hidden lg:mt-16">
+            <HeroDesk />
           </div>
+        </div>
+      </section>
+
+      <ProofStrip />
+
+      {/* The phone services calls go through, as a quiet line of names. */}
+      <section aria-label="Phone services" className="border-b border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:gap-10">
+          <p className="shrink-0 text-[13px] text-muted">Calls go through the service you already use</p>
+          <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] font-medium text-fg-2">
+            {PROVIDERS.map((p) => <li key={p}>{p}</li>)}
+          </ul>
         </div>
       </section>
 

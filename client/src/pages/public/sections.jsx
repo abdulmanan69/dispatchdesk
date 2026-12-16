@@ -15,13 +15,15 @@ const MarketMap = lazy(() => import('../../components/market/MarketMap.jsx'));
 /** Colored icon chip. hue: blue | green | amber | purple | pink | teal | orange | red */
 export function Chip({ icon: Icon, hue = 'teal', size = 'md' }) {
   const s = size === 'lg' ? 'size-11 rounded-xl [&>svg]:size-5' : 'size-9 rounded-lg [&>svg]:size-[18px]';
-  return <span className={cx('inline-flex shrink-0 items-center justify-center', s, `bg-c-${hue}-soft text-c-${hue}`)}><Icon strokeWidth={1.9} aria-hidden /></span>;
+  // The hue is kept in the data (the app colors these areas) but the public pages draw every chip in the neutral ramp.
+  void hue;
+  return <span className={cx('inline-flex shrink-0 items-center justify-center border border-line bg-surface-2 text-fg', s)}><Icon strokeWidth={1.6} aria-hidden /></span>;
 }
 
-export function SectionHead({ as: H = 'h2', eyebrow, hue = 'teal', title, sub, center }) {
+export function SectionHead({ as: H = 'h2', eyebrow, title, sub, center }) {
   return (
     <div className={cx('max-w-2xl', center && 'mx-auto text-center')}>
-      {eyebrow && <p className={cx('mb-3 text-[13px] font-semibold', `text-c-${hue}`)}>{eyebrow}</p>}
+      {eyebrow && <p className="mb-3 font-mono text-xs text-brand-700 dark:text-brand-300">{eyebrow}</p>}
       <H className="text-[30px] font-medium leading-tight tracking-[-0.02em] text-fg sm:text-[38px]">{title}</H>
       {sub && <p className="mt-3 text-[17px] leading-7 text-fg-2">{sub}</p>}
     </div>
@@ -63,16 +65,17 @@ function WindowChrome({ title, right, children, className }) {
 
 const Kbd = ({ children, className }) => <kbd className={cx('inline-flex min-w-[18px] items-center justify-center rounded border border-line bg-surface px-1 font-mono text-[10px] leading-4 text-fg-2 shadow-[0_1px_0_var(--line)]', className)}>{children}</kbd>;
 
-/** Hero product preview: one live call in the power dialer (example data; the carriers are fictional). */
-export function HeroPreview() {
+/** Hero product preview: one live call in the power dialer (example data; the carriers are fictional). `bare` leaves the window frame off. */
+export function HeroPreview({ bare = false }) {
   const now = useNow(1000);
   const [start] = useState(() => Date.now() - 42_000);
   const secs = Math.max(0, Math.floor((now.getTime() - start) / 1000));
   const timer = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   const active = QUEUE[0];
   const next = QUEUE[1];
+  const Frame = bare ? BareFrame : WindowChrome;
   return (
-    <WindowChrome
+    <Frame
       title="Power dialer · Sequence: New authority, small fleets"
       right={<span className="hidden shrink-0 items-center gap-2 text-[11px] text-muted sm:flex">Call 3 of 24<span className="h-1 w-14 overflow-hidden rounded-full bg-line"><span className="block h-full w-[12.5%] rounded-full bg-brand-600" /></span></span>}
     >
@@ -126,7 +129,105 @@ export function HeroPreview() {
         </div>
         <span className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-medium text-white">Save and next<span className="hidden font-mono text-[10px] text-white/75 sm:inline">Ctrl ↵</span></span>
       </div>
+    </Frame>
+  );
+}
+
+const BareFrame = ({ children }) => <div className="min-w-0">{children}</div>;
+
+// The rest of the call queue behind the active call. Fictional carriers, like the ones above.
+const QUEUE_MORE = [
+  { name: 'Tamarisk Bulk Lines', meta: 'Amarillo, TX · 12 trucks', tz: 'America/Chicago', hue: 'blue', stage: 'Sequence' },
+  { name: 'Quillfeather Logistics', meta: 'Dayton, OH · 3 trucks', tz: 'America/New_York', hue: 'green', stage: 'New lead' },
+  { name: 'Brackenmoor Freight', meta: 'Boise, ID · 5 trucks', tz: 'America/Boise', hue: 'amber', stage: 'Prospecting' },
+  { name: 'Osprey Ridge Carriers', meta: 'Fresno, CA · 9 trucks', tz: 'America/Los_Angeles', hue: 'purple', stage: 'Opportunity' },
+];
+const DESK_NAV = [
+  ['Leads', [[Crosshair, 'Lead generator'], [Truck, 'Carrier list']]],
+  ['Sales', [[ListOrdered, 'Pipeline'], [PhoneOutgoing, 'Power dialer', true], [Mail, 'Sequences'], [CalendarClock, 'Follow-ups']]],
+  ['Dispatch', [[MapPinned, 'Fleet map'], [MapIcon, 'Market map']]],
+];
+const ZONES = [['PT', 'America/Los_Angeles'], ['MT', 'America/Denver'], ['CT', 'America/Chicago'], ['ET', 'America/New_York']];
+
+/** The home hero's product view: the whole desk, sidebar and call queue around the live call. Example data. */
+export function HeroDesk() {
+  const now = useNow(30000);
+  const rows = [...QUEUE.map((q) => ({ ...q, meta: q.meta.replace(/^MC 000000 · /, '') })), ...QUEUE_MORE];
+  return (
+    <WindowChrome title="dispatchdeskcrm.com/app/dialer" right={<span className="shrink-0 text-[11px] text-muted">Example data · fictional carriers</span>} className="!rounded-b-none border-b-0">
+      <div className="grid lg:grid-cols-[176px_minmax(0,1fr)_minmax(0,1.25fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <aside className="hidden flex-col border-r border-line bg-surface-2/50 p-3 lg:flex" aria-hidden>
+          {DESK_NAV.map(([group, items]) => (
+            <div key={group} className="mb-4">
+              <p className="px-2 text-[11px] text-muted">{group}</p>
+              <ul className="mt-1 space-y-0.5">
+                {items.map(([Icon, name, on]) => (
+                  <li key={name} className={cx('flex h-8 items-center gap-2 rounded-lg px-2 text-[13px]', on ? 'bg-surface font-medium text-fg shadow-[inset_0_0_0_1px_var(--line)]' : 'text-fg-2')}>
+                    <Icon className="size-4 text-muted" strokeWidth={1.6} />{name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="mt-auto grid grid-cols-2 gap-1.5">
+            {ZONES.map(([z, tz]) => (
+              <span key={z} className="rounded-lg border border-line bg-surface px-2 py-1.5">
+                <span className="block text-[10px] text-muted">{z}</span>
+                <span className="block whitespace-nowrap font-mono text-[11px] tabular text-fg">{localTime(tz, now)}</span>
+              </span>
+            ))}
+          </div>
+        </aside>
+        <div className="hidden min-w-0 border-r border-line md:block" aria-hidden>
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <p className="text-[13px] font-medium text-fg">Call queue</p>
+            <p className="font-mono text-[11px] text-muted">24 carriers · sorted by local time</p>
+          </div>
+          <ul>
+            {rows.map((r, i) => (
+              <li key={r.name} className={cx('flex items-center gap-3 border-b border-line px-4 py-2.5', i === 0 && 'bg-surface-2/70')}>
+                <span className={cx('h-7 w-0.5 shrink-0 rounded-full', i === 0 ? 'bg-brand-600' : 'bg-transparent')} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium text-fg">{r.name}</span>
+                  <span className="block truncate text-[11px] text-muted">{r.meta}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-mono text-[12px] tabular text-fg-2">{localTime(r.tz, now)}</span>
+                  <span className="flex items-center justify-end gap-1 text-[11px] text-muted"><span className={cx('size-1.5 rounded-full', `bg-c-${r.hue}`)} />{r.stage}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <HeroPreview bare />
+      </div>
     </WindowChrome>
+  );
+}
+
+// Facts a visitor can check on this site: the trial, the phone services, the data sources, and what the app never does.
+const FACTS = [
+  ['14 days', 'of Pro, free. No card'],
+  ['8', 'phone services you can call through'],
+  ['6', 'public data sources, each one linked'],
+  ['0', 'calls or texts sent without your click'],
+];
+
+export function ProofStrip() {
+  return (
+    <section aria-label="DispatchDesk in numbers" className="border-b border-line bg-surface">
+      <dl className="mx-auto grid max-w-6xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4">
+        {FACTS.map(([n, text], i) => (
+          <div key={text} className={cx('py-7 pr-6', i > 0 && 'lg:border-l lg:border-line lg:pl-8', i % 2 === 1 && 'max-lg:border-l max-lg:border-line max-lg:pl-6')}>
+            <dt className="sr-only">{text}</dt>
+            <dd>
+              <span className="block text-[32px] font-medium leading-none tracking-[-0.02em] tabular text-fg">{n}</span>
+              <span className="mt-2 block text-sm leading-5 text-fg-2">{text}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -146,7 +247,7 @@ export function WorkflowStrip() {
   return (
     <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {FLOW.map((f, i) => (
-        <li key={f.title} className="relative rounded-2xl border border-line bg-surface p-5 transition-ui hover:-translate-y-0.5 hover:shadow-[var(--shadow-float)]">
+        <li key={f.title} className="relative rounded-2xl border border-line bg-surface p-5">
           <div className="flex items-center justify-between">
             <Chip icon={f.icon} hue={f.hue} />
             <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
@@ -181,7 +282,7 @@ export function FeatureGrid() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {FEATURES.map((f) => (
-        <Link key={f.title} to={f.to} className="group rounded-2xl border border-line bg-surface p-5 transition-ui hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-float)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <Link key={f.title} to={f.to} className="group rounded-2xl border border-line bg-surface p-5 transition-ui hover:border-line-strong hover:bg-surface-2/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
           <Chip icon={f.icon} hue={f.hue} />
           <h3 className="mt-4 text-[15px] font-semibold text-fg">{f.title}</h3>
           <p className="mt-1.5 text-sm leading-6 text-fg-2">{f.text}</p>
@@ -385,7 +486,6 @@ export function SourcesStrip() {
 
 const lim = (v) => (v == null ? '—' : v < 0 ? 'Unlimited' : Number(v).toLocaleString('en-US'));
 const money = (c) => (c === 0 ? '$0' : `$${(c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 })}`);
-const PLAN_HUE = { free: 'gray', pro: 'teal', annual: 'purple', teams: 'blue', company: 'amber' };
 
 export function PricingTeaser({ user }) {
   const q = useQuery({ queryKey: ['plans'], queryFn: () => api.get('/api/billing/plans') });
@@ -394,11 +494,10 @@ export function PricingTeaser({ user }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {q.data.plans.map((p) => {
-        const hue = PLAN_HUE[p.key] || 'teal';
         const hot = p.key === 'pro';
         return (
           <div key={p.key} className={cx('flex flex-col rounded-2xl border bg-surface p-6', hot ? 'border-brand-600 ring-1 ring-brand-600' : 'border-line')}>
-            <span className={cx('w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold', `bg-c-${hue}-soft text-c-${hue}`)}>{p.name}</span>
+            <span className="text-sm font-medium text-fg">{p.name}</span>
             <p className="mt-4 text-3xl font-semibold tracking-tight text-fg tabular">{money(p.priceCents)}<span className="text-sm font-normal text-muted"> /{p.interval}{p.perSeat ? ' per member' : ''}</span></p>
             <p className="mt-2 min-h-12 text-sm leading-6 text-fg-2">{p.description}</p>
             <ul className="mt-4 space-y-2 text-sm text-fg-2">

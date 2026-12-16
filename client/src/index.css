@@ -211,8 +211,8 @@ body {
 
 /* Lane map (components/LaneMap.jsx): the country as dots with freight lanes. It is the one rich element
    on the home hero, the closing band and the dashboard masthead; the edges fade into the surface. */
-.pub-hero-map { mask-image: radial-gradient(ellipse 62% 70% at 58% 50%, #000 55%, transparent 100%); }
-@media (max-width: 1023px) { .pub-hero-map { opacity: 0.55; mask-image: linear-gradient(to bottom, transparent, #000 35%, transparent 95%); } }
+.pub-hero-map { mask-image: linear-gradient(to right, transparent 30%, #000 68%), linear-gradient(to bottom, #000 72%, transparent); mask-composite: intersect; }
+@media (max-width: 1023px) { .pub-hero-map { opacity: 0.4; } }
 .pub-cta { background: #0f0f10; }
 .pub-cta-map { opacity: 0.6; mask-image: radial-gradient(ellipse 75% 90% at 50% 50%, transparent 30%, #000 100%); }
 .desk-map { mask-image: linear-gradient(to right, transparent, #000 38%); }
