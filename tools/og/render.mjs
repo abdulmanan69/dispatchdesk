@@ -101,7 +101,7 @@ const images = {
     ${logo(64, 58, 52)}
     <text x="130" y="96" font-size="34" font-weight="700" fill="${FG}">Dispatch<tspan fill="${BRAND}">Desk</tspan></text>
     ${text(['Find carriers.', 'Call them.', 'Keep trucks moving.'], 64, 212, { size: 62 })}
-    ${text(['The CRM and dispatch desk for truck', 'dispatchers. Free plan, no card needed.'], 64, 418, { size: 25, weight: 400, color: FG2, lh: 1.35 })}
+    ${text(['The CRM and dispatch desk for truck', 'dispatchers. 14-day free trial, no card needed.'], 64, 418, { size: 25, weight: 400, color: FG2, lh: 1.35 })}
     ${chips(64, 492, [['Lead generator', '#3b82f6'], ['Google Voice dialer', '#22c55e'], ['Fleet map', '#f59e0b'], ['Sequences', '#a855f7']], 560)}
     <g>${usMap({ x: 640, y: 110, w: 520, h: 360, route: ROUTE })}</g>
     <text x="1136" y="586" font-size="20" font-family="IBM Plex Mono" font-weight="500" fill="${MUTED}" text-anchor="end">dispatchdeskcrm.com</text>

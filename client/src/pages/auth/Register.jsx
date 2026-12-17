@@ -75,7 +75,7 @@ export default function Register() {
   };
 
   return (
-    <AuthShell title="Create your account" subtitle="Free plan includes carrier discovery, CRM and prospecting."
+    <AuthShell title="Create your account" subtitle="14 days of every Pro feature free, no card needed. Carrier discovery, CRM and prospecting included."
       footer={<>Already have an account? <Link to={loginHref} className="font-medium text-brand-700 hover:underline dark:text-brand-300">Log in</Link></>}>
       {offer.data?.partner && (
         <p className="mb-4 flex items-start gap-2.5 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3.5 py-3 text-sm text-fg">
