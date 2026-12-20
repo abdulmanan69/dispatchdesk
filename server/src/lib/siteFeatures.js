@@ -9,6 +9,16 @@ export async function siteFeatures() {
   return { marketplace: s['app.marketplace'] === 'true', trainingProgram: s['app.trainingProgram'] === 'true' };
 }
 
+/**
+ * Where a public page of a switched-off section sends the visitor (the same targets as client/src/router.jsx),
+ * or null when the page is served normally.
+ */
+export function offSectionRedirect(pathname, features) {
+  if (!features.marketplace && /^\/marketplace(\/|$)/.test(pathname)) return '/';
+  if (!features.trainingProgram && /^\/training\/?$/.test(pathname)) return '/features';
+  return null;
+}
+
 /** Express middleware: 404 unless the named feature is on (as if the route did not exist). */
 export function requireFeature(name) {
   return (req, res, next) => {

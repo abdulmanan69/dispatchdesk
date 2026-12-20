@@ -9,7 +9,7 @@ import { SOLUTION_PAGES } from './content/solutionPages.js';
 import { solutionPageHtml } from './content/solutionHtml.js';
 import { resolveBlog, blogRss, postsForFeature, livePosts } from './lib/blog.js';
 import { getSettings } from './lib/settings.js';
-import { siteFeatures } from './lib/siteFeatures.js';
+import { siteFeatures, offSectionRedirect } from './lib/siteFeatures.js';
 import cookieParser from 'cookie-parser';
 import partnerRoutes from './routes/partner.js';
 import path from 'node:path';
@@ -373,6 +373,10 @@ export function createApp() {
           const q = req.originalUrl.indexOf('?');
           return res.redirect(301, blog.redirect + (q >= 0 ? req.originalUrl.slice(q) : ''));
         }
+        // A switched-off marketplace or training program answers with a permanent redirect (the same targets the
+        // client uses), so crawlers and payment-provider reviewers no longer get the old page title and description.
+        const off = offSectionRedirect(req.path, await siteFeatures());
+        if (off) return res.redirect(301, off);
         let { body, status } = renderIndex(template, req.path);
         const ssr = blog ? () => blogShell(blog.html) : status === 200 && SSR[req.path.replace(/\/+$/, '') || '/'];
         if (ssr) {
