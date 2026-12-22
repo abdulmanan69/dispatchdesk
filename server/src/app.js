@@ -5,6 +5,8 @@ import { renderIndex, robotsTxt, sitemapXml, webManifest } from './lib/seo.js';
 import { LEGAL_DOCS, homeHtml } from './content/legal.js';
 import { featuresHtml, featurePageHtml } from './content/featureHtml.js';
 import { FEATURE_PAGES } from './content/featurePages.js';
+import { HELP_ARTICLES } from './content/helpArticles.js';
+import { helpHubHtml, helpArticleHtml } from './content/helpHtml.js';
 import { SOLUTION_PAGES } from './content/solutionPages.js';
 import { solutionPageHtml } from './content/solutionHtml.js';
 import { resolveBlog, blogRss, postsForFeature, livePosts } from './lib/blog.js';
@@ -362,6 +364,8 @@ export function createApp() {
     const SSR = { '/': homeHtml, '/privacy': LEGAL_DOCS.privacy, '/terms': LEGAL_DOCS.terms, '/refunds': LEGAL_DOCS.refunds, '/features': featuresHtml };
     for (const f of FEATURE_PAGES) SSR[`/features/${f.slug}`] = (args) => featurePageHtml(f.slug, { ...args, posts: postsForFeature(f.slug) });
     for (const p of SOLUTION_PAGES) SSR[`/${p.slug}`] = (args) => solutionPageHtml(p.slug, { ...args, posts: new Map(livePosts().map((x) => [x.slug, x])) });
+    SSR['/help'] = helpHubHtml;
+    for (const a of HELP_ARTICLES) SSR[`/help/${a.slug}`] = (args) => helpArticleHtml(a.slug, args);
     // Blog pages: a plain header bar the same height as the app's (less layout shift when React takes over) and the page.
     const blogShell = (html) => `<header class="blog-ssr-head"><a href="/">DispatchDesk</a><nav aria-label="Main"><a href="/features">Product</a><a href="/pricing">Pricing</a><a href="/blog">Blog</a></nav></header>${html}`;
     app.get('*', async (req, res, next) => {

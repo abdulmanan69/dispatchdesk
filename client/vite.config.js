@@ -12,8 +12,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: false } },
-    // The product-area and solution-page text is shared with the server (plain data files); the dev server may serve only those.
-    fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../server/src/content/featurePages.js', '../server/src/content/solutionPages.js'] },
+    // The product-area, solution-page and help-article text is shared with the server (plain data files); the dev server may serve only those.
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../server/src/content/featurePages.js', '../server/src/content/solutionPages.js', '../server/src/content/helpArticles.js'] },
   },
   build: {
     outDir: 'dist',

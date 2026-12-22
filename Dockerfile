@@ -11,8 +11,8 @@ WORKDIR /build/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY client/ ./
-# Product-area and solution-page text shared with the server (imported from ../server/src/content/).
-COPY server/src/content/featurePages.js server/src/content/solutionPages.js /build/server/src/content/
+# Product-area, solution-page and help-article text shared with the server (imported from ../server/src/content/).
+COPY server/src/content/featurePages.js server/src/content/solutionPages.js server/src/content/helpArticles.js /build/server/src/content/
 RUN npm run build
 
 # ---- 2. Install server dependencies (native better-sqlite3) --------------

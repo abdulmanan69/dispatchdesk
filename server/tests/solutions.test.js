@@ -32,7 +32,7 @@ describe('solution pages', () => {
       for (const r of p.related || []) expect(slugs.has(r), `${p.slug} -> ${r}`).toBe(true);
       for (const g of p.guides || []) expect(BLOG_SLUGS.has(g), `${p.slug} -> ${g}`).toBe(true);
       // No route clash with an existing top-level page.
-      expect(['features', 'pricing', 'blog', 'app', 'login', 'register', 'training', 'community', 'marketplace']).not.toContain(p.slug);
+      expect(['features', 'pricing', 'blog', 'app', 'login', 'register', 'training', 'community', 'marketplace', 'help']).not.toContain(p.slug);
     }
   });
 

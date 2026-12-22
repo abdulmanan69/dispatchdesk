@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { FEATURE_PAGES, FEATURE_BY_SLUG, breadcrumbsFor } from '../content/featurePages.js';
 import { SOLUTION_PAGES, SOLUTION_BY_SLUG } from '../content/solutionPages.js';
 import { solutionCrumbs, faqLd } from '../content/solutionHtml.js';
+import { HELP_ARTICLES, HELP_BY_SLUG, helpCrumbs, helpImages } from '../content/helpArticles.js';
 import { resolveBlog, blogSitemapEntries } from './blog.js';
 
 /**
@@ -19,6 +20,13 @@ const PAGES = [
   { match: /^\/features\/?$/, title: `Features · ${SITE}`, description: 'Lead generator from FMCSA data, power dialer with Google Voice and 8x8, sequences with call, email and text steps, follow-ups, fleet map with live driver links, market data and a Chrome extension.', sitemap: { path: '/features', priority: '0.9' } },
   ...FEATURE_PAGES.map((f) => ({ match: new RegExp(`^/features/${f.slug}/?$`), title: `${f.seoTitle} · ${SITE}`, description: f.description, sitemap: { path: `/features/${f.slug}`, priority: '0.8' } })),
   ...SOLUTION_PAGES.map((p) => ({ match: new RegExp(`^/${p.slug}/?$`), title: `${p.seoTitle} · ${SITE}`, description: p.description, sitemap: { path: `/${p.slug}`, priority: p.parent ? '0.8' : '0.9' }, solution: p.slug })),
+  // Help Center: the hub and one page per article (server/src/content/helpArticles.js). The first screenshot is the share image.
+  { match: /^\/help\/?$/, title: `Help Center | ${SITE} Help`, description: 'Step-by-step guides for every part of DispatchDesk, with screenshots: leads, calling, sequences, dispatch, email, billing and team setup.', sitemap: { path: '/help', priority: '0.7' }, helpHub: true },
+  ...HELP_ARTICLES.map((a) => {
+    const first = helpImages(a)[0];
+    return { match: new RegExp(`^/help/${a.slug}/?$`), title: `${a.title} | ${SITE} Help`, description: a.description, ogType: 'article', sitemap: { path: `/help/${a.slug}`, priority: '0.6', lastmod: a.updated }, help: a.slug,
+      ...(first ? { image: first.src, imageType: 'image/jpeg', imageWidth: first.w, imageHeight: first.h, alt: first.alt } : {}) };
+  }),
   { match: /^\/pricing\/?$/, title: `Pricing · ${SITE}`, description: 'Try every Pro feature free for 14 days, no card needed. Then choose a plan for higher limits, scheduled lead generation, the advanced AI dispatcher or a team.', sitemap: { path: '/pricing', priority: '0.9' } },
   { match: /^\/training\/?$/, title: `Dispatch training · ${SITE}`, description: 'Practical courses for new and growing truck dispatchers: finding carriers, booking loads, negotiating rates and running the desk.', sitemap: { path: '/training', priority: '0.7' } },
   { match: /^\/marketplace\/?$/, title: `Marketplace · ${SITE}`, description: 'Services, trucks and dispatch offers listed by the DispatchDesk community.', sitemap: { path: '/marketplace', priority: '0.6' } },
@@ -78,6 +86,29 @@ export function structuredData(pathname, m) {
       { '@context': 'https://schema.org', '@type': 'Organization', name: SITE, url: abs('/'), logo: abs('/icons/icon-512.png') },
     ];
   }
+  const crumbList = (crumbs) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+  });
+  if (m.helpHub) return [crumbList([{ name: 'Home', path: '/' }, { name: 'Help Center', path: '/help' }])];
+  if (m.help) {
+    const a = HELP_BY_SLUG[m.help];
+    const org = { '@type': 'Organization', name: SITE, url: abs('/'), logo: { '@type': 'ImageObject', url: abs('/icons/icon-512.png') } };
+    return [crumbList(helpCrumbs(a.slug)), {
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: a.title,
+      description: a.description,
+      image: helpImages(a).map((i) => abs(i.src)),
+      datePublished: a.published,
+      dateModified: a.updated,
+      author: org,
+      publisher: org,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': abs(`/help/${a.slug}`) },
+      inLanguage: 'en-US',
+    }];
+  }
   const crumbs = m.solution ? solutionCrumbs(m.solution) : breadcrumbsFor(pathname);
   if (!crumbs) return [];
   const out = [{
@@ -118,8 +149,8 @@ export function headTags(pathname, now = new Date()) {
     `<meta property="og:url" content="${escAttr(m.noindex && /^\/(track|invite|t|portal|onboard)\//.test(pathname) ? `${config.appUrl}/` : url)}" />`,
     `<meta property="og:image" content="${escAttr(img)}" />`,
     `<meta property="og:image:type" content="${m.imageType || 'image/png'}" />`,
-    '<meta property="og:image:width" content="1200" />',
-    '<meta property="og:image:height" content="630" />',
+    `<meta property="og:image:width" content="${m.imageWidth || 1200}" />`,
+    `<meta property="og:image:height" content="${m.imageHeight || 630}" />`,
     `<meta property="og:image:alt" content="${escAttr(m.alt || 'DispatchDesk: find carriers, call them, keep trucks moving')}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
     `<meta name="twitter:title" content="${escAttr(m.title)}" />`,
@@ -175,7 +206,7 @@ export function sitemapXml(lastmod = new Date(), features = { marketplace: true,
   const day = lastmod.toISOString().slice(0, 10);
   const off = new Set([...(features.marketplace ? [] : ['/marketplace']), ...(features.trainingProgram ? [] : ['/training'])]);
   const row = (p, d, pr) => `  <url><loc>${config.appUrl}${p}</loc><lastmod>${d}</lastmod><priority>${pr}</priority></url>`;
-  const urls = PAGES.filter((p) => p.sitemap && !off.has(p.sitemap.path)).map((p) => row(p.sitemap.path, day, p.sitemap.priority));
+  const urls = PAGES.filter((p) => p.sitemap && !off.has(p.sitemap.path)).map((p) => row(p.sitemap.path, p.sitemap.lastmod || day, p.sitemap.priority));
   // Blog: live posts appear on their publish date (the sitemap is built per request).
   for (const b of blogSitemapEntries(now)) urls.push(row(b.path, b.lastmod, b.priority));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;

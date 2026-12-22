@@ -35,6 +35,8 @@ export const router = createBrowserRouter([
         ...SOLUTION_SLUGS.map((slug) => ({ path: `/${slug}`, lazy: page(() => import('./pages/public/SolutionPage.jsx')) })),
         { path: '/blog', lazy: page(() => import('./pages/public/BlogPage.jsx')) },
         { path: '/blog/*', lazy: page(() => import('./pages/public/BlogPage.jsx')) },
+        { path: '/help', lazy: page(() => import('./pages/public/HelpHub.jsx')) },
+        { path: '/help/:slug', lazy: page(() => import('./pages/public/HelpArticle.jsx')) },
         { path: '/pricing', lazy: page(() => import('./pages/public/Pricing.jsx')) },
         { path: '/training', lazy: page(() => import('./pages/training/PublicTraining.jsx'), feature('trainingProgram', '/features')) },
         { path: '/marketplace', lazy: page(() => import('./pages/marketplace/MarketplaceBrowse.jsx'), feature('marketplace', '/')) },
