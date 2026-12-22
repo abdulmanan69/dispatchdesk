@@ -5,7 +5,7 @@ import { api } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, Loading, ErrorState } from '../../components/ui.jsx';
 import PlanCard from '../../components/billing/PlanCard.jsx';
-import { SectionHead, FaqList, CtaBand } from './sections.jsx';
+import { SectionHead, FaqList, CtaBand, WALKTHROUGH_URL } from './sections.jsx';
 
 const lim = (v) => (v < 0 ? 'Unlimited' : v.toLocaleString('en-US'));
 const ROWS = [
@@ -49,6 +49,9 @@ export default function Pricing() {
                 </Button>} />
             ))}
           </div>
+          <p className="mt-6 text-center text-sm text-muted">
+            Running a team? <a href={WALKTHROUGH_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">Book a 30-min walkthrough</a>
+          </p>
 
           <div className="mt-14 overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-full min-w-[640px] text-sm">

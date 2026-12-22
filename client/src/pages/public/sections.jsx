@@ -548,6 +548,8 @@ export function FaqList() {
   );
 }
 
+export const WALKTHROUGH_URL = 'https://cal.com/dispatchdeskcrm/walkthrough';
+
 export function CtaBand({ user }) {
   return (
     <section className="px-4 pb-20 sm:px-6">
@@ -559,6 +561,9 @@ export function CtaBand({ user }) {
           <Button size="lg" to={user ? '/app' : '/register'} className="!bg-white !text-[#0f0f10] hover:!bg-white/90">{user ? 'Open your desk' : 'Start free trial'}</Button>
           <Button size="lg" variant="secondary" to="/pricing" className="!border-white/20 !bg-white/5 !text-white hover:!bg-white/10">See pricing</Button>
         </div>
+        <p className="relative mt-5 text-sm text-white/80">
+          or <a href={WALKTHROUGH_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-white underline underline-offset-2 hover:text-white/90">book a 30-min walkthrough</a>
+        </p>
       </div>
     </section>
   );
