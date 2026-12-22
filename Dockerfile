@@ -13,6 +13,7 @@ RUN npm ci --no-audit --no-fund
 COPY client/ ./
 # Product-area, solution-page and help-article text shared with the server (imported from ../server/src/content/).
 COPY server/src/content/featurePages.js server/src/content/solutionPages.js server/src/content/helpArticles.js /build/server/src/content/
+COPY server/src/content/help/ /build/server/src/content/help/
 RUN npm run build
 
 # ---- 2. Install server dependencies (native better-sqlite3) --------------

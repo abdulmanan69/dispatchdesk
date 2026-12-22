@@ -1,8 +1,9 @@
 import { Component, forwardRef, memo, useId, useMemo, useState, isValidElement, cloneElement } from 'react';
 import { Link } from 'react-router';
-import { Loader2, AlertTriangle, AlertCircle, Inbox, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, RefreshCw, Eye, EyeOff } from 'lucide-react';
+import { Loader2, AlertTriangle, AlertCircle, Inbox, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, RefreshCw, Eye, EyeOff, CircleHelp } from 'lucide-react';
 import { TruckLoader, EmptyArt } from './Loaders.jsx';
 import { initials, zoneClock } from '../lib/format.js';
+import { helpFor } from '../helpLinks.js';
 
 export const cx = (...c) => c.filter(Boolean).join(' ');
 
@@ -269,12 +270,22 @@ export class ErrorBoundary extends Component {
   }
 }
 
-export function PageHeader({ title, subtitle, actions, breadcrumb }) {
+/** Page title row. A "?" beside the title opens this page's Help Center article in a new tab; `help={false}` hides it, a path sets it. */
+export function PageHeader({ title, subtitle, actions, breadcrumb, help }) {
+  const helpHref = help === false ? null : (typeof help === 'string' ? help : helpFor(typeof window === 'undefined' ? '' : window.location.pathname));
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {breadcrumb && <div className="mb-1 text-[13px] text-muted">{breadcrumb}</div>}
-        <h1 className="truncate text-2xl font-medium tracking-[-0.01em]">{title}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="truncate text-2xl font-medium tracking-[-0.01em]">{title}</h1>
+          {helpHref && (
+            <a href={helpHref} target="_blank" rel="noopener" aria-label="Help for this page" title="Help for this page"
+              className="shrink-0 rounded-full p-1 text-muted transition-ui hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+              <CircleHelp className="size-4" aria-hidden />
+            </a>
+          )}
+        </div>
         {subtitle && <p className="mt-1 text-sm text-fg-2">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

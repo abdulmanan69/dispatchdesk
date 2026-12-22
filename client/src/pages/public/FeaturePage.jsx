@@ -9,6 +9,7 @@ import { Chip, CtaBand, HeroPreview, SequencePreview, FleetPreview, ExtensionPre
 import { areaBySlug } from './featureIcons.js';
 import Faq from './Faq.jsx';
 import { SOLUTION_BY_SLUG } from '../../../../server/src/content/solutionPages.js';
+import { FEATURE_GUIDES } from '../../../../server/src/content/help/featureGuides.js';
 
 const VISUALS = { hero: HeroPreview, sequence: SequencePreview, fleet: FleetPreview, extension: ExtensionPreview, map: MapShowcase };
 
@@ -21,6 +22,7 @@ export default function FeaturePage() {
   if (!f) return <NotFound />;
   const Visual = f.visual ? VISUALS[f.visual] : null;
   const related = f.related.map(areaBySlug).filter(Boolean);
+  const guides = FEATURE_GUIDES[f.slug] || [];
   const cluster = f.cluster ? SOLUTION_BY_SLUG[f.cluster] : null;
   return (
     <>
@@ -63,6 +65,22 @@ export default function FeaturePage() {
             </section>
           )}
         </div>
+
+        {guides.length > 0 && (
+          <section aria-labelledby="guides" className="mt-16">
+            <h2 id="guides" className="text-[24px] font-semibold tracking-[-0.02em] text-fg">Step-by-step guides</h2>
+            <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+              {guides.map(([slug, title]) => (
+                <li key={slug}>
+                  <Link to={`/help/${slug}`} className="group flex items-center justify-between gap-4 px-5 py-4 transition-ui hover:bg-surface-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                    <span className="text-[15px] font-semibold text-fg group-hover:underline group-hover:underline-offset-2">{title}</span>
+                    <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="related" className="mt-16">
           <h2 id="related" className="text-[24px] font-semibold tracking-[-0.02em] text-fg">Related features</h2>

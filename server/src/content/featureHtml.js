@@ -1,5 +1,6 @@
 import { FEATURE_PAGES, FEATURE_BY_SLUG, breadcrumbsFor } from './featurePages.js';
 import { SOLUTION_BY_SLUG } from './solutionPages.js';
+import { FEATURE_GUIDES } from './help/featureGuides.js';
 
 /**
  * Text of /features and /features/<slug> written into the HTML for crawlers that do not run JavaScript.
@@ -43,6 +44,7 @@ ${crumbsHtml(`/features/${slug}`, appUrl)}
 <ul>${li(f.points)}</ul>
 ${f.steps.length ? `<h2>How it works</h2>\n<ol>${li(f.steps)}</ol>` : ''}
 ${f.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}
+${FEATURE_GUIDES[slug]?.length ? `<h2>Step-by-step guides</h2>\n<ul>${FEATURE_GUIDES[slug].map(([g, t]) => `<li><a href="${esc(appUrl)}/help/${g}">${esc(t)}</a></li>`).join('')}</ul>` : ''}
 <h2>Related features</h2>
 <ul>${related}</ul>
 ${f.cluster && SOLUTION_BY_SLUG[f.cluster] ? `<p>Part of <a href="${esc(appUrl)}/${f.cluster}">${esc(SOLUTION_BY_SLUG[f.cluster].label)}</a></p>` : ''}

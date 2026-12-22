@@ -2,7 +2,8 @@
  * Help Center articles shown at /help and /help/<slug>.
  * One source for the client pages (imported by client/src/pages/public), the server's page titles, descriptions,
  * sitemap, structured data (TechArticle and BreadcrumbList) and the page text written into the HTML for crawlers.
- * Plain data only: no imports, so the client build can bundle it (the Dockerfile copies this file into the client stage).
+ * Plain data only. The only imports are the article files in ./help/, so the client build can bundle it
+ * (the Dockerfile copies this file and ./help/ into the client stage).
  *
  * Writing rules: every sentence is checked against the app code. UI labels are written exactly as the app shows
  * them, in **bold**. Screenshots come from the fictional "Northline Dispatch" demo workspace only.
@@ -11,6 +12,18 @@
  *   { p: 'text' } | { ol: ['item'] } | { ul: ['item'] } | { note: 'text' } | { img: { src, alt, w, h } }
  * The numbers in an `ol` match the numbered orange circles in the screenshot that follows it.
  */
+import { ARTICLES as START } from './help/start.js';
+import { ARTICLES as LEADS_A } from './help/leadsA.js';
+import { ARTICLES as LEADS_B } from './help/leadsB.js';
+import { ARTICLES as SALES_A } from './help/salesA.js';
+import { ARTICLES as SALES_B } from './help/salesB.js';
+import { ARTICLES as DISPATCH_A } from './help/dispatchA.js';
+import { ARTICLES as DISPATCH_B } from './help/dispatchB.js';
+import { ARTICLES as DISPATCH_C } from './help/dispatchC.js';
+import { ARTICLES as OUTREACH } from './help/outreach.js';
+import { ARTICLES as GROW } from './help/grow.js';
+import { ARTICLES as ACCOUNT } from './help/account.js';
+
 export const HELP_GROUPS = [
   { key: 'start', label: 'Getting started', text: 'Set up your account, your mailbox, your phone and your team.' },
   { key: 'leads', label: 'Leads', text: 'Find carriers, check them and keep them in one list.' },
@@ -23,7 +36,7 @@ export const HELP_GROUPS = [
 
 const img = (slug, file, w, h, alt) => ({ src: `/img/help/${slug}/${file}`, w, h, alt });
 
-export const HELP_ARTICLES = [
+const SEQUENCES = [
   {
     slug: 'how-to-use-sequences',
     group: 'sales',
@@ -159,6 +172,44 @@ export const HELP_ARTICLES = [
     related: [],
   },
 ];
+
+/**
+ * Reading order inside each group: it follows the app's menu, with each page's smaller guides right after it.
+ * An article that is not listed here comes after the listed ones of its group.
+ */
+const ORDER = [
+  // Getting started
+  'getting-started', 'how-to-use-the-dashboard', 'how-to-connect-your-mailbox', 'how-to-set-up-calling', 'how-to-invite-your-team', 'plans-and-billing',
+  // Leads
+  'how-to-use-the-lead-generator', 'how-to-choose-lead-filters', 'how-to-read-the-lead-score', 'how-to-find-carriers', 'how-to-use-carrier-check', 'how-to-bulk-check-carriers',
+  'how-to-use-the-carrier-list', 'how-to-add-a-carrier', 'how-to-bulk-update-carriers', 'how-to-bulk-email-carriers', 'how-to-bulk-enroll-carriers', 'how-to-export-carriers-to-csv',
+  'how-to-use-the-carrier-page', 'how-to-update-a-carrier-from-fmcsa', 'how-to-record-call-and-text-consent', 'how-to-use-the-market-page', 'how-to-plan-trip-fuel-cost',
+  'how-to-use-new-authority', 'how-to-read-a-readiness-report', 'how-to-import-carriers-from-csv',
+  // Sales
+  'how-to-use-the-pipeline', 'how-to-use-prospecting', 'how-to-build-prospect-lists', 'how-to-use-the-power-dialer', 'how-to-log-call-outcomes', 'how-to-use-call-scripts',
+  'how-to-use-sequences', 'how-to-write-sequence-emails-with-ai', 'how-to-enroll-carriers-in-a-sequence', 'how-to-use-follow-ups', 'how-to-use-opportunities',
+  'how-to-send-a-dispatch-agreement', 'how-to-use-customers', 'how-to-set-carrier-rates-and-rules', 'how-to-send-weekly-statements', 'how-to-manage-carrier-documents',
+  'how-to-set-up-factoring-for-a-carrier', 'how-to-check-a-load-against-carrier-rules',
+  // Dispatch
+  'how-to-use-today', 'how-to-use-brokers', 'how-to-check-a-broker-with-fmcsa', 'how-to-negotiate-a-rate-with-ai', 'how-to-use-the-fleet-map', 'how-to-plan-a-trip',
+  'how-to-share-a-driver-live-location-link', 'how-to-share-a-load-tracking-link-with-a-broker', 'how-to-log-check-calls-and-hours-left', 'how-to-consolidate-loads-on-one-truck',
+  'how-to-find-truck-parking-and-weather-on-the-map', 'how-to-use-loads', 'how-to-import-a-rate-confirmation', 'how-to-track-detention-and-tonu',
+  'how-to-set-up-dedicated-lanes-and-load-templates', 'how-to-manage-load-documents', 'how-to-use-invoices', 'how-to-send-an-invoice-to-factoring', 'how-to-add-your-logo-to-invoices',
+  'how-to-use-reports', 'how-to-post-trucks', 'how-to-use-the-rate-calculator', 'how-to-use-dispatch-tools',
+  // Outreach
+  'how-to-use-email', 'how-to-detect-replies-and-bounces', 'how-to-approve-ai-written-emails', 'how-to-manage-your-do-not-email-list', 'how-to-use-templates', 'how-to-use-merge-fields',
+  'how-to-use-automations', 'how-to-use-the-ai-dispatcher', 'how-to-use-the-knowledge-base', 'how-to-add-your-own-ai-key',
+  // Grow
+  'how-to-use-training', 'how-to-use-the-community', 'how-to-use-teams', 'how-to-set-team-roles-and-work-areas', 'how-to-hand-signed-carriers-to-dispatchers',
+  // Account
+  'how-to-pay-for-a-plan', 'how-to-use-the-free-trial', 'how-to-use-the-partner-program', 'how-to-use-settings', 'how-to-set-up-notifications', 'how-to-connect-your-calendar',
+  'how-to-secure-your-account', 'how-to-export-or-delete-your-account', 'how-to-install-the-browser-extension', 'how-to-call-from-any-website-with-the-extension',
+  'how-to-search-and-use-keyboard-shortcuts', 'how-to-install-dispatchdesk-on-your-phone',
+];
+const rank = (a) => { const i = ORDER.indexOf(a.slug); return i < 0 ? ORDER.length : i; };
+
+export const HELP_ARTICLES = [...START, ...LEADS_A, ...LEADS_B, ...SALES_A, ...SEQUENCES, ...SALES_B, ...DISPATCH_A, ...DISPATCH_B, ...DISPATCH_C, ...OUTREACH, ...GROW, ...ACCOUNT]
+  .map((a, i) => ({ a, i })).sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i).map((x) => x.a);
 
 export const HELP_BY_SLUG = Object.fromEntries(HELP_ARTICLES.map((a) => [a.slug, a]));
 export const HELP_GROUP_BY_KEY = Object.fromEntries(HELP_GROUPS.map((g) => [g.key, g]));

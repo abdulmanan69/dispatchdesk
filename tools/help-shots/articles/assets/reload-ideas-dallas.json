@@ -1,0 +1,140 @@
+{
+ "state": "TX",
+ "city": "Dallas",
+ "equipment": "dry_van",
+ "days": 365,
+ "loadsConsidered": 13,
+ "brokers": [
+  {
+   "broker": {
+    "id": "cmwgwl9lq000idkshhg1n2xo1",
+    "companyName": "Peachtree Logistics Group",
+    "contactName": "Dana Whitfield",
+    "phone": "(404) 555-0171",
+    "email": "dana@peachtreelogistics.test",
+    "daysToPay": 30,
+    "paymentTerms": "Net 30"
+   },
+   "loads": 4,
+   "cityLoads": 2,
+   "lastLoadAt": "2026-12-18T17:56:10.388Z",
+   "lastRateCents": 205000,
+   "lastRpm": 2.62,
+   "avgRpm": 2.56,
+   "topDestinations": [
+    "GA"
+   ]
+  },
+  {
+   "broker": {
+    "id": "cmwgwl9ls000jdkshq7wka1du",
+    "companyName": "Lone Star Freight Brokerage",
+    "contactName": "Carlos Medina",
+    "phone": "(214) 555-0174",
+    "email": "carlos@lonestarfreight.test",
+    "daysToPay": 2,
+    "paymentTerms": "Quick pay 2%"
+   },
+   "loads": 4,
+   "cityLoads": 2,
+   "lastLoadAt": "2026-12-15T17:56:10.388Z",
+   "lastRateCents": 199000,
+   "lastRpm": 2.55,
+   "avgRpm": 2.5,
+   "topDestinations": [
+    "GA",
+    "FL"
+   ]
+  },
+  {
+   "broker": {
+    "id": "cmwgwl9lu000kdksh7o35pjvb",
+    "companyName": "Bayou Cargo Partners",
+    "contactName": "Renee Thibodeaux",
+    "phone": "(225) 555-0177",
+    "email": "renee@bayoucargo.test",
+    "daysToPay": 15,
+    "paymentTerms": "Net 15"
+   },
+   "loads": 1,
+   "cityLoads": 0,
+   "lastLoadAt": "2026-09-20T17:56:10.388Z",
+   "lastRateCents": 219000,
+   "lastRpm": 2.43,
+   "avgRpm": 2.43,
+   "topDestinations": [
+    "GA"
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "destState": "GA",
+   "loads": 8,
+   "avgRpm": 2.54,
+   "lastLoadAt": "2026-12-18T17:56:10.388Z",
+   "topCities": [
+    "Atlanta",
+    "Savannah",
+    "Columbus"
+   ]
+  },
+  {
+   "destState": "FL",
+   "loads": 1,
+   "avgRpm": 2.4,
+   "lastLoadAt": "2026-11-12T17:56:10.388Z",
+   "topCities": [
+    "Orlando"
+   ]
+  }
+ ],
+ "customerLanes": [
+  {
+   "origin": "TX",
+   "destination": "GA",
+   "notes": null,
+   "carrier": {
+    "id": "cmwgwl9kr0001dkshn8bpdre2",
+    "companyName": "RED RIVER TRANSPORT LLC",
+    "equipment": "dry_van"
+   }
+  },
+  {
+   "origin": "TX",
+   "destination": "FL",
+   "notes": null,
+   "carrier": {
+    "id": "cmwgwl9kr0001dkshn8bpdre2",
+    "companyName": "RED RIVER TRANSPORT LLC",
+    "equipment": "dry_van"
+   }
+  },
+  {
+   "origin": "TX",
+   "destination": "OK",
+   "notes": null,
+   "carrier": {
+    "id": "cmwgwl9ll000edkshi0yoodba",
+    "companyName": "IRON MESA LOGISTICS LLC",
+    "equipment": "flatbed"
+   }
+  }
+ ],
+ "fmcsa": {
+  "state": {
+   "state": "TX",
+   "carriers": 98400,
+   "brokers": 3150
+  },
+  "city": {
+   "state": "TX",
+   "city": "Dallas",
+   "carriers": 4200,
+   "brokers": 310
+  },
+  "source": "FMCSA Company Census",
+  "error": null
+ },
+ "generatedAt": "2026-12-22T19:27:01.928Z"
+}

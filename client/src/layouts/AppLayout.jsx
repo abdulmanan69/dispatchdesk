@@ -395,6 +395,7 @@ function UserMenu() {
           <Link role="menuitem" to="/app/settings" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Settings</Link>
           <Link role="menuitem" to="/app/billing" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Billing</Link>
           <button role="menuitem" type="button" onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent('dd:tour', { detail: { id: 'auto' } })); }} className="block w-full px-3.5 py-2 text-left text-sm hover:bg-surface-2">Take the tour</button>
+          <a role="menuitem" href="/help" target="_blank" rel="noopener" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Help</a>
           {install.canInstall && (
             <button role="menuitem" type="button" className={item}
               onClick={async () => { setOpen(false); const outcome = await promptInstall(); if (outcome === 'accepted') toast.success('DispatchDesk was added to this device'); }}>
