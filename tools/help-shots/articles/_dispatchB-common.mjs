@@ -88,29 +88,55 @@ function parkingFile() {
   return { version: 1, generatedAt: '2026-12-01T00:00:00.000Z', source: '© OpenStreetMap contributors (ODbL)', license: 'https://www.openstreetmap.org/copyright', kinds: ['', 'truck_stop', 'rest_area', 'truck_parking'], flags: { open24h: 1, showers: 2, toilets: 4, paid: 8 }, points };
 }
 
-/** Legal ETA answer in the shape of POST /api/plan-eta (the server would ask the router for the miles). */
-function planEta(body) {
-  const from = body?.origin || body?.pickup || {}; const to = body?.dest || body?.delivery || {};
-  const r = from.lat != null && to.lat != null ? routeAnswer(from, to) : { miles: 203, minutes: 200 };
-  const start = new Date(body?.pickupAt || body?.startAt || Date.now());
-  const loadMin = 120;
-  const depart = new Date(start.getTime() + loadMin * 60000);
-  const eta = new Date(depart.getTime() + r.minutes * 60000);
-  return { __fixture: true, miles: r.miles, minutes: r.minutes, routeSource: 'osrm', startAt: start.toISOString(), driveEta: eta.toISOString(), legalEta: eta.toISOString(), breaks: 0, resets: 0, restarts: 0 };
+/**
+ * Legal ETA (POST /api/plan-eta), worked out by the server's own code in this process, so every number and sentence is
+ * what the app really gives. The one thing replaced is the road lookup: fetch() here answers the router's question
+ * from the fictional road lines and refuses everything else, so nothing leaves this machine.
+ */
+let planEtaFn = null;
+async function planEtaAnswer(out, body) {
+  if (!planEtaFn) {
+    const { encodePolyline } = await import('file:///D:/dispatch/server/src/services/fleet/polyline.js');
+    globalThis.fetch = async (url) => {
+      const m = /router\.project-osrm\.org\/route\/v1\/driving\/(-?[\d.]+),(-?[\d.]+);(-?[\d.]+),(-?[\d.]+)/.exec(String(url));
+      if (!m) throw new Error('outside requests are blocked in help-shot scripts');
+      const r = routeAnswer({ lng: Number(m[1]), lat: Number(m[2]) }, { lng: Number(m[3]), lat: Number(m[4]) });
+      const payload = { code: 'Ok', routes: [{ distance: r.miles * 1609.344, duration: r.minutes * 60, geometry: encodePolyline(r.geometry) }] };
+      return { ok: true, status: 200, json: async () => payload };
+    };
+    process.env.DATABASE_URL = 'file:' + dbFor(out);
+    process.chdir('D:/dispatch/server');
+    const { prisma } = await import('file:///D:/dispatch/server/src/db.js');
+    const { planEta } = await import('file:///D:/dispatch/server/src/services/fleet/planEta.js');
+    const { MAYA } = await import('file:///D:/dispatch/dispatchdesk-tutorials/demo/client.mjs');
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: MAYA.email } });
+    planEtaFn = (input) => planEta(user, input, { load: null });
+  }
+  return planEtaFn(body);
 }
+
+// "Loads out of ..." in an empty truck's panel reads the workspace's own past loads; the server adds FMCSA census counts
+// (an outside request), so the answer is given here in the server's shape, from fictional past loads.
+const RELOAD = {
+  state: 'OK', city: 'Tulsa', days: 365, loadsConsidered: 3, customerLanes: [], fmcsa: null,
+  brokers: [{ broker: { id: 'demo-broker', companyName: 'Lone Star Freight Brokerage', contactName: 'Carla Jennings', phone: null, email: null, daysToPay: 28, paymentTerms: null }, loads: 2, cityLoads: 1, lastLoadAt: '2026-12-09T15:00:00Z', lastRateCents: 82000, lastRpm: 3.15, avgRpm: 2.98, topDestinations: ['Dallas, TX', 'Wichita, KS'] }],
+  lanes: [{ destState: 'TX', loads: 2, avgRpm: 3.02, lastLoadAt: '2026-12-09T15:00:00Z', topCities: ['Dallas', 'Fort Worth'] }, { destState: 'KS', loads: 1, avgRpm: 2.71, lastLoadAt: '2026-11-20T15:00:00Z', topCities: ['Wichita'] }],
+};
 
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 const pt = (s) => { const [lat, lng] = String(s || '').split(',').map(Number); return { lat, lng }; };
 
 /** Installs the fixtures on a browser context. `extra` adds or replaces handlers: { 'METHOD /api/path': (url, request) => body }. */
-export async function fixtures(ctx, port, extra = {}) {
+export async function fixtures(ctx, port, extra = {}, out = null) {
   const table = {
+    'POST /api/plan-eta': (u, req) => planEtaAnswer(out, req.postDataJSON()),
     'GET /api/market/geocode': (u) => geocode(u.searchParams.get('q') || ''),
     'GET /api/market/route': (u) => routeAnswer(pt(u.searchParams.get('from')), pt(u.searchParams.get('to'))),
     'GET /api/market/weather': (u) => weather(Number(u.searchParams.get('lat')), Number(u.searchParams.get('lng'))),
     'GET /api/market/diesel': () => DIESEL,
     'GET /api/fleet/deadhead': (u) => deadheads(u, ctx),
     'GET /data/truck-parking.json': () => parkingFile(),
+    'GET /api/truck-posts/reload-ideas': () => RELOAD,
     ...extra,
   };
   await ctx.route(new RegExp(`^http://localhost:${port}/(api|data)/`), async (route) => {
@@ -149,7 +175,7 @@ async function deadheads(u) {
 // ---------------------------------------------------------------------------------------------------------------------
 export async function openFleet({ port, out, viewport = { width: 1360, height: 900 }, extra = {} }) {
   const s = await open({ port, out, allow: TILES, viewport });
-  await fixtures(s.ctx, port, extra);
+  await fixtures(s.ctx, port, extra, out);
   // Remember the trucks of each fleet answer, for the empty-mile fixture and for placing marks on the map.
   s.page.on('response', async (resp) => {
     try {
@@ -164,8 +190,25 @@ export async function openFleet({ port, out, viewport = { width: 1360, height: 9
     await s.page.waitForLoadState('networkidle').catch(() => {});
     await s.page.waitForTimeout(400);
   };
+  /** Hides the floating AI and Map buttons (they cover the corner of cropped cards). Call after each page load. */
+  s.hideFloats = async () => {
+    await s.page.evaluate(() => {
+      for (const b of document.querySelectorAll('button, a')) {
+        const t = (b.textContent || '').trim();
+        if (t !== 'AI' && t !== 'Map') continue;
+        let el = b;
+        while (el && el !== document.body && getComputedStyle(el).position !== 'fixed') el = el.parentElement;
+        if (el && el !== document.body) el.style.display = 'none';
+      }
+    });
+  };
+  s.panel = s.page.locator('.dd-enter.absolute.left-3').first();
+  s.drawer = s.page.locator('.dd-enter.absolute.right-3').first();
+  s.toolbar = s.page.locator('div.absolute.left-3.top-3').first();
+  s.mapBox = s.page.locator('.maplibregl-map').first();
+  s.layer = (name) => s.toolbar.getByRole('button', { name, exact: true });
   s.pin = (name) => s.page.locator(`.fleet-pin[aria-label^="${name}"]`).first();
-  s.row = (name) => s.page.getByRole('button').filter({ hasText: name }).first();
+  s.row = (name) => s.page.locator('aside li').filter({ hasText: name }).first();
   /** Screen box around a map point, worked out from two truck pins whose coordinates are known. */
   s.at = async (lat, lng, size = 34) => {
     const refs = [];
@@ -206,9 +249,20 @@ export async function phone(s, { port, out, at = null, viewport = { width: 390, 
     try { const b = await loc.first().boundingBox({ timeout: 2000 }); return b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null; } catch { return null; }
   };
   /** Same file format as lib.mjs snap(). full: true takes the whole page, not only the screen. */
-  async function snap(name, { marks = [], dim = 0.3, maxw = 640, full = false } = {}) {
+  async function snap(name, { marks = [], dim = 0.3, maxw = 640, full = false, from = null, to = null } = {}) {
     const outMarks = []; const report = [];
-    const scroll = full ? await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY })) : { x: 0, y: 0 };
+    // from / to: locators; the picture is the full-width strip of the page from the top of `from` to the bottom of `to`.
+    if (from || to) full = true;
+    if (full) await page.evaluate(() => window.scrollTo(0, 0));
+    const scroll = { x: 0, y: 0 };
+    let strip = null;
+    if (from || to) {
+      const a = from ? await box(from) : { y: 0, h: 0 }; const b = to ? await box(to) : null;
+      const size = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
+      const y0 = Math.max(0, a.y - 14); const y1 = b ? Math.min(size.h, b.y + b.h + 14) : size.h;
+      strip = { x: 0, y: y0, width: size.w, height: y1 - y0 };
+      scroll.y = -y0;
+    }
     for (const [n, target, opt = {}] of marks) {
       const bs = (await Promise.all((Array.isArray(target) ? target : [target]).map(box))).filter(Boolean);
       if (!bs.length) { report.push(`${n}:MISSING`); process.exitCode = 1; continue; }
@@ -217,7 +271,7 @@ export async function phone(s, { port, out, at = null, viewport = { width: 390, 
       outMarks.push({ n, x: (b.x + scroll.x) * DPR, y: (b.y + scroll.y) * DPR, w: b.w * DPR, h: b.h * DPR, pad: opt.pad });
       report.push(`${n}:ok`);
     }
-    await page.screenshot({ path: path.join(out, `${name}.png`), fullPage: full, animations: 'disabled', caret: 'hide' });
+    await page.screenshot({ path: path.join(out, `${name}.png`), fullPage: full, ...(strip ? { clip: strip } : {}), animations: 'disabled', caret: 'hide' });
     fs.writeFileSync(path.join(out, `${name}.json`), JSON.stringify({ dpr: DPR, dim, maxw, marks: outMarks }, null, 1));
     console.log('snap', name, full ? 'full page' : `${viewport.width}x${viewport.height}`, report.join(' '));
   }

@@ -38,19 +38,32 @@ await s.snap('03-usage', { clip: card(page, 'Usage'), marks: [
   [4, page.getByText(/^Daily and monthly limits reset/)],
 ] });
 const seats = page.getByRole('spinbutton');
-await s.snap('04-plans', { clip: await rect(s, plansH, seats, ...planTop(page, 'Pro'), ...planTop(page, 'Annual'), ...planTop(page, 'Teams')), pad: 20, marks: [
-  [1, planTop(page, 'Pro')],
-  [2, planTop(page, 'Annual')],
-  [3, planTop(page, 'Teams')],
-  [4, [page.getByText('Team seats'), seats]],
-] });
+const price = (name) => planCard(page, name).locator('div.items-baseline');
 const manualNote = page.getByText(/^Plans are paid manually by/);
-await s.snap('05-plan-features-and-buttons', { clip: await rect(s, ...planBottom(page, 'Pro'), ...planBottom(page, 'Annual'), ...planBottom(page, 'Teams'), manualNote), pad: 16, marks: [
+// Two plan cards per row at this width, so the names and the feature lists line up and every price can be cropped out.
+await page.setViewportSize({ width: 1240, height: 2400 });
+await page.waitForTimeout(400);
+{
+  const top = await rect(s, plansH, seats, ...planTop(page, 'Pro'), ...planTop(page, 'Annual'));
+  const cut = Math.min((await s.box(price('Pro'))).y, (await s.box(price('Annual'))).y) - 10;
+  await s.snap('04-plans', { clip: { x: top.x - 28, y: top.y - 16, w: top.w + 56, h: cut - top.y + 16 }, pad: 0, marks: [
+    [1, planTop(page, 'Pro')],
+    [2, planTop(page, 'Annual')],
+    [3, [page.getByText('Team seats'), seats]],
+  ] });
+}
+await s.snap('05-plan-features-and-buttons', { clip: await rect(s, ...planBottom(page, 'Pro'), ...planBottom(page, 'Annual')), pad: 24, marks: [
   [1, planCard(page, 'Pro').locator('ul')],
   [2, planCard(page, 'Pro').getByRole('button', { name: 'Current plan' })],
-  [3, [planCard(page, 'Annual').getByRole('button', { name: 'Pay for Annual' }), planCard(page, 'Teams').getByRole('button', { name: 'Pay for Teams' })]],
-  [4, manualNote],
+  [3, planCard(page, 'Annual').getByRole('button', { name: 'Pay for Annual' })],
 ] });
+await s.snap('11-teams-plan', { clip: await rect(s, ...planBottom(page, 'Teams'), manualNote), pad: 24, marks: [
+  [1, planCard(page, 'Teams').locator('ul li').last()],
+  [2, planCard(page, 'Teams').getByRole('button', { name: 'Pay for Teams' })],
+  [3, manualNote],
+] });
+await page.setViewportSize({ width: 1400, height: 1700 });
+await page.waitForTimeout(400);
 
 // ── Redeem a code
 const code = page.getByRole('textbox', { name: 'Plan code' });
@@ -63,7 +76,7 @@ await page.getByRole('button', { name: 'Redeem' }).click();
 const welcome = page.getByRole('dialog');
 await welcome.getByRole('button', { name: 'Start using Pro' }).waitFor();
 await page.waitForTimeout(2800);   // the confetti is gone
-await s.snap('07-welcome', { clip: welcome, pad: 24, marks: [
+await s.snap('07-welcome', { clip: await rect(s, welcome, welcome.getByRole('button', { name: 'Start using Pro' })), pad: 0, marks: [
   [1, welcome.getByText(/No payment needed/)],
   [2, welcome.getByText('Now unlocked').locator('xpath=..')],
   [3, welcome.getByRole('button', { name: 'Start using Pro' })],
@@ -72,7 +85,7 @@ await welcome.getByRole('button', { name: 'Start using Pro' }).click();
 await settle(page, 600);
 const given = page.getByText(/^Given to you by an administrator/);
 await given.waitFor();
-await s.snap('08-plan-from-a-code', { clip: await rect(s, card(page, 'Current plan').getByRole('heading', { name: 'Current plan' }), given), pad: 24, marks: [
+await s.snap('08-plan-from-a-code', { clip: await rect(s, card(page, 'Current plan').getByRole('heading', { name: 'Current plan' }), given), pad: 12, marks: [
   [1, card(page, 'Current plan').getByText('Active', { exact: true })],
   [2, page.getByText('Ends on').locator('xpath=..')],
   [3, given],

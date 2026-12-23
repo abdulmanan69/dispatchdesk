@@ -59,7 +59,7 @@ await truck(IRON, 'off_duty', P.waco, 360, { availableAt: T('12:00') });
 await truck(TRI, 'available', P.tulsa, 40);
 await truck(COPPER, 'maintenance', P.nashville, 26 * 60, { equipment: 'flatbed' });
 await truck(SAW, 'available', P.valdosta, 95, { availableAt: q(5), equipment: 'reefer' });
-await truck(LONE, 'unknown', P.lufkin, 50 * 60);
+await truck(LONE, 'unknown', { city: 'Baton Rouge', state: 'LA', lat: 30.4515, lng: -91.1871 }, 50 * 60);
 
 // --- loads ----------------------------------------------------------------------------------------------------------
 async function load(ref, data, road) {
@@ -107,7 +107,7 @@ await load('NL-4111', {
 if (flags.has('--planned')) {
   await load('NL-4112', {
     ...ends(P.okc, P.dallas), carrierId: TRI, brokerId: B('Lone Star'), status: 'planned', rateCents: 78000, deadheadMiles: ROADS.tulsaOkc.miles,
-    pickupTz: CT, deliveryTz: CT, pickupDate: T('14:00'), deliveryDate: T('18:00'), fuelPricePerGallon: 3.61, mpg: 6.5,
+    pickupTz: CT, deliveryTz: CT, pickupDate: q(3), deliveryDate: q(10), deliveryWindowStart: q(10), deliveryWindowEnd: q(10), referenceNumber: 'NL-4112', fuelPricePerGallon: 3.61, mpg: 6.5,
   }, ROADS.okcDallas);
 }
 
