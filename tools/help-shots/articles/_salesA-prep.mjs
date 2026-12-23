@@ -8,16 +8,22 @@ process.chdir('D:/dispatch/server');
 const { prisma } = await import('file:///D:/dispatch/server/src/db.js');
 const day = 864e5;
 const now = new Date();
-// "Today" in Chicago (CST, UTC-6 in December).
-const c0 = new Date(now.getTime() - 6 * 3600e3);
-const chi = (off, h, m = 0) => new Date(Date.UTC(c0.getUTCFullYear(), c0.getUTCMonth(), c0.getUTCDate() + off, h + 6, m));
+// The screens need a weekday inside calling hours. The demo server uses the real clock, so the prep moves the
+// demo user and every demo carrier to a whole-hour zone where it is about 10 AM now (the browser uses the same zone).
+const OFF = (() => { let o = 10 - now.getUTCHours(); if (o < -12) o += 24; const wd = new Date(now.getTime() + o * 3600e3).getUTCDay(); if (wd === 0 || wd === 6) throw new Error('weekend in the screenshot zone: run on a weekday'); return o; })();
+const zn = (o) => (o === 0 ? 'Etc/GMT' : `Etc/GMT${o > 0 ? '-' : '+'}${Math.abs(o)}`);
+// ZONE stands in for Central time, ZONE_E (one hour ahead) for Eastern time.
+const ZONE = zn(OFF), ZONE_E = zn(OFF + 1);
+const c0 = new Date(now.getTime() + OFF * 3600e3);
+const chi = (off, h, m = 0) => new Date(Date.UTC(c0.getUTCFullYear(), c0.getUTCMonth(), c0.getUTCDate() + off, h - OFF, m));
 const half = 30 * 60e3;
 const base = new Date(Math.ceil((now.getTime() + 20 * 60e3) / half) * half);
-/** Later today: n = 1 is the next half hour that is at least 20 minutes away, then one hour apart; never past 11:30 PM Chicago. */
+/** Later today: n = 1 is the next half hour that is at least 20 minutes away, then one hour apart; never past 11:30 PM. */
 const later = (n) => new Date(Math.min(base.getTime() + (n - 1) * 3600e3, chi(0, 23, 30).getTime()));
 const soon = (min) => new Date(now.getTime() + min * 60e3);
-console.log('Chicago now', new Date(now.getTime() - 6 * 3600e3).toISOString().slice(0, 16), 'first slot', later(1).toISOString());
+console.log('ZONE ' + ZONE + ' EAST ' + ZONE_E + ' local now ' + c0.toISOString().slice(0, 16));
 const u = await prisma.user.findUniqueOrThrow({ where: { email: 'maya@northline-dispatch.test' } });
+await prisma.user.update({ where: { id: u.id }, data: { timezone: ZONE } });
 const stages = Object.fromEntries((await prisma.pipelineStage.findMany()).map((s) => [s.key, s.id]));
 
 const NEW = [
@@ -53,10 +59,13 @@ await prisma.carrierNote.deleteMany({ where: { authorId: u.id } });
 await prisma.carrierTag.deleteMany({ where: { carrierId: { in: ids } } });
 await prisma.tag.deleteMany({ where: { ownerId: u.id } });
 await prisma.callScript.deleteMany({ where: { ownerId: u.id } });
+// Activity rows left by earlier capture runs (this batch started on 2026-12-22 UTC).
+await prisma.activity.deleteMany({ where: { userId: u.id, createdAt: { gte: new Date('2026-12-22T12:00:00Z') } } });
 await prisma.notification.deleteMany({ where: { userId: u.id } }).catch(() => {});
 await prisma.prospectList.deleteMany({ where: { ownerId: u.id, name: { notIn: ['Southeast new authorities'] } } });
 await prisma.callSettings.upsert({ where: { userId: u.id }, update: { provider: 'google_voice', autoOpenLog: true, autoAdvance: true, enforceCallingHours: true, autoLogUnanswered: true }, create: { userId: u.id, provider: 'google_voice' } });
-await prisma.carrier.updateMany({ where: { id: { in: ids } }, data: { doNotCall: false, doNotEmail: false, lastContactedAt: null, nextFollowUpAt: null } });
+await prisma.carrier.updateMany({ where: { id: { in: ids } }, data: { doNotCall: false, doNotEmail: false, lastContactedAt: null, nextFollowUpAt: null, timezone: ZONE } });
+await prisma.carrier.updateMany({ where: { id: { in: ids }, state: { in: ['GA', 'KY', 'FL', 'NC', 'SC', 'VA', 'OH', 'PA', 'NY', 'MI', 'IN'] } }, data: { timezone: ZONE_E } });
 
 // Pipeline stages and priority.
 const STAGE = {

@@ -26,8 +26,8 @@ await s.snap('02-list', { clip: s.card(list), marks: [
   [3, r1.getByText(/local \(GA\)/).locator('xpath=..')],
   [4, r1.getByText('(706) 555-0122')],
   [5, r1.getByRole('button', { name: 'Log call' })],
-  [6, row('TRI-RIVER CARRIERS LLC').getByRole('button', { name: 'Text' })],
-  [7, row('STONE CREEK CARRIERS INC').getByRole('button', { name: 'Email' })],
+  [6, row('TRI-RIVER CARRIERS LLC').getByRole('button', { name: 'Text', exact: true })],
+  [7, row('STONE CREEK CARRIERS INC').getByRole('button', { name: 'Email', exact: true })],
   [8, row('STONE CREEK CARRIERS INC').getByRole('button', { name: /Mark done without/ })],
   [9, row('PRAIRIE WIND LOGISTICS LLC').getByRole('button', { name: 'Mark task done' })],
   [10, row('IRON MESA LOGISTICS LLC').getByRole('button', { name: 'Mark done' })],
@@ -62,7 +62,7 @@ await dlg.getByRole('button', { name: 'Cancel' }).click();
 await wait(400);
 
 // Text
-await row('TRI-RIVER CARRIERS LLC').getByRole('button', { name: 'Text' }).click();
+await row('TRI-RIVER CARRIERS LLC').getByRole('button', { name: 'Text', exact: true }).click();
 await wait(900);
 await s.snap('05-text', { clip: dlg, pad: 30, marks: [
   [1, dlg.getByLabel('Message')],
@@ -76,7 +76,7 @@ await dlg.getByRole('button', { name: 'Cancel' }).click();
 await wait(400);
 
 // Email
-await row('STONE CREEK CARRIERS INC').getByRole('button', { name: 'Email' }).click();
+await row('STONE CREEK CARRIERS INC').getByRole('button', { name: 'Email', exact: true }).click();
 await wait(1200);
 await size(1120, 1300);
 await s.snap('06-email', { clip: dlg, pad: 30, marks: [
