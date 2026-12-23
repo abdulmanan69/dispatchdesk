@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Crosshair, Eye, ListOrdered, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, Crosshair, Eye, ListOrdered, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation } from '../../lib/hooks.js';
 import { useToast } from '../../components/Toast.jsx';
-import { US_STATES, dateTime, label, relative, phoneFmt } from '../../lib/format.js';
+import { dateTime, label, relative, phoneFmt } from '../../lib/format.js';
 import { Modal, useConfirm } from '../../components/Modal.jsx';
 import EnrollModal from '../../components/carriers/EnrollModal.jsx';
 import { AuthorityBadge } from '../../components/carriers/shared.jsx';
@@ -18,7 +18,18 @@ import {
 
 const FLEET = ['', '1', '2', '3', '4', '5', '10', '15', '25', '50', '100'];
 const AGE = [['', 'Any'], ['1', '1 month'], ['3', '3 months'], ['6', '6 months'], ['12', '1 year'], ['24', '2 years'], ['36', '3 years'], ['60', '5 years']];
-const BATCH = [10, 25, 50, 100, 200];
+// A run adds at least 100 leads when that many match (the plan's monthly limit can still stop it sooner).
+const BATCH = [100, 150, 200];
+const MIN_BATCH = BATCH[0];
+export const MAX_STATES = 15;
+/** States by region, for the state picker. Every state and DC is in exactly one region. */
+export const STATE_REGIONS = [
+  ['Northeast', 'CT ME MA NH NJ NY PA RI VT'],
+  ['Southeast', 'AL AR DE DC FL GA KY LA MD MS NC SC TN VA WV'],
+  ['Midwest', 'IL IN IA KS MI MN MO NE ND OH SD WI'],
+  ['Southwest', 'AZ NM OK TX'],
+  ['West', 'AK CA CO HI ID MT NV OR UT WA WY'],
+].map(([name, states]) => ({ name, states: states.split(' ') }));
 const SCORES = [[0, 'Any score'], [40, '40+'], [50, '50+'], [55, '55+ (tiers A and B)'], [60, '60+'], [75, '75+ (tier A only)'], [80, '80+']];
 /** "12 skipped: authority not active" (carriers FMCSA licensing does not show with active authority). */
 const inactiveText = (n) => `${n} skipped: authority not active`;
@@ -40,8 +51,8 @@ export const exclusionText = (counts) => EXCLUSION_TEXT.filter(([k]) => Number(c
 
 const BLANK = {
   name: '', states: [], cargo: [], minPowerUnits: '1', maxPowerUnits: '10', authorityAgeMinMonths: '', authorityAgeMaxMonths: '24',
-  requirePhone: true, requireEmail: false, requireMc: true, activeOnly: true, lead: { ...LEAD_FILTER_DEFAULTS }, playbook: null,
-  batchSize: 25, stageKey: 'lead', listId: '', newListName: '', sequenceId: '', minScore: 40, autoRun: false, frequency: 'daily',
+  requirePhone: true, requireEmail: false, requireMc: true, activeOnly: true, lead: { ...LEAD_FILTER_DEFAULTS }, playbooks: [],
+  batchSize: MIN_BATCH, stageKey: 'lead', listId: '', newListName: '', sequenceId: '', minScore: 40, autoRun: false, frequency: 'daily',
 };
 
 const intOrNull = (v) => (v === '' || v == null ? null : Number(v));
@@ -68,10 +79,10 @@ function Meter({ name, used, limit, calm }) {
   );
 }
 
-function Chip({ on, children, ...props }) {
+function Chip({ on, children, className, ...props }) {
   return (
     <button type="button" aria-pressed={on} {...props}
-      className={cx('rounded-md border px-2 py-1 text-xs transition-ui', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-fg-2 hover:bg-surface-2')}>
+      className={cx('rounded-md border px-2 py-1 text-xs transition-ui disabled:opacity-40', className, on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-fg-2 hover:bg-surface-2')}>
       {children}
     </button>
   );
@@ -84,16 +95,45 @@ function criteriaFields(c = {}) {
     cargo: c.cargo || [], minPowerUnits: s(c.minPowerUnits), maxPowerUnits: s(c.maxPowerUnits),
     authorityAgeMinMonths: s(c.authorityAgeMinMonths), authorityAgeMaxMonths: s(c.authorityAgeMaxMonths),
     requirePhone: !!c.requirePhone, requireEmail: !!c.requireEmail, requireMc: !!c.requireMc, activeOnly: c.activeOnly !== false,
-    lead: leadFiltersFromCriteria(c), playbook: c.playbook || null,
+    lead: leadFiltersFromCriteria(c),
   };
+}
+
+/** Playbook keys of a stored criteria object: `playbooks`, or the single `playbook` of older generators. */
+export const playbookKeys = (c) => (Array.isArray(c?.playbooks) && c.playbooks.length ? c.playbooks : c?.playbook ? [c.playbook] : []);
+
+const MERGE_LOWEST = ['minPowerUnits', 'authorityAgeMinMonths', 'mcAgeMinDays', 'minDrivers', 'minCdlDrivers'];
+const MERGE_HIGHEST = ['maxPowerUnits', 'authorityAgeMaxMonths', 'mcAgeMaxDays', 'maxDrivers', 'maxMilesPerTruck', 'mcs150WithinMonths'];
+const MERGE_ALL = ['requirePhone', 'requireEmail', 'requireMc', 'interstateOnly', 'forHireOnly', 'requireCell', 'requireCellOrEmail', 'excludeLinkedInactive'];
+const MERGE_LISTS = ['cargo', 'equipment', 'zipPrefixes', 'counties', 'insurers'];
+/**
+ * One set of filters wide enough for every chosen playbook: a range runs from the lowest minimum to the highest
+ * maximum, a requirement stays only when every playbook has it, and a list (equipment, cargo) holds every playbook's
+ * choices, or nothing when one playbook has no such filter. One playbook gives its own filters back.
+ */
+export function mergePlaybookCriteria(list) {
+  if (!list.length) return {};
+  if (list.length === 1) return { ...list[0] };
+  const out = { ...list[0] };
+  const nums = (k) => list.map((c) => (c[k] == null || c[k] === '' ? null : Number(c[k])));
+  for (const k of MERGE_LOWEST) { const v = nums(k); out[k] = v.includes(null) ? null : Math.min(...v); }
+  for (const k of MERGE_HIGHEST) { const v = nums(k); out[k] = v.includes(null) ? null : Math.max(...v); }
+  for (const k of MERGE_ALL) out[k] = list.every((c) => !!c[k]);
+  for (const k of ['activeOnly', 'excludeSharedContacts', 'excludeAddressMills']) out[k] = list.every((c) => c[k] !== false);
+  for (const k of MERGE_LISTS) out[k] = list.some((c) => !c[k]?.length) ? [] : [...new Set(list.flatMap((c) => c[k]))];
+  out.excludeRatings = (list[0].excludeRatings || ['U']).filter((r) => list.every((c) => (c.excludeRatings || ['U']).includes(r)));
+  out.hazmat = list.every((c) => (c.hazmat || 'any') === (list[0].hazmat || 'any')) ? list[0].hazmat || 'any' : 'any';
+  out.excludeEmail = list.every((c) => (c.excludeEmail || 'none') === (list[0].excludeEmail || 'none')) ? list[0].excludeEmail || 'none' : 'none';
+  return out;
 }
 
 function toForm(g) {
   if (!g) return BLANK;
   const c = g.criteria || {};
   return {
-    name: g.name, states: c.states || [], ...criteriaFields(c),
-    batchSize: g.batchSize, stageKey: g.stageKey, listId: g.listId || '', newListName: '', sequenceId: g.sequenceId || '', minScore: g.minScore, autoRun: g.autoRun, frequency: g.frequency,
+    name: g.name, states: c.states || [], ...criteriaFields(c), playbooks: playbookKeys(c),
+    // Generators saved with a smaller batch move up to the minimum when they are edited.
+    batchSize: Math.max(MIN_BATCH, g.batchSize), stageKey: g.stageKey, listId: g.listId || '', newListName: '', sequenceId: g.sequenceId || '', minScore: g.minScore, autoRun: g.autoRun, frequency: g.frequency,
   };
 }
 
@@ -102,36 +142,76 @@ function criteriaOf(f) {
     states: f.states, cargo: f.cargo, minPowerUnits: intOrNull(f.minPowerUnits), maxPowerUnits: intOrNull(f.maxPowerUnits),
     authorityAgeMinMonths: intOrNull(f.authorityAgeMinMonths), authorityAgeMaxMonths: intOrNull(f.authorityAgeMaxMonths),
     requirePhone: f.requirePhone, requireEmail: f.requireEmail, requireMc: f.requireMc, activeOnly: f.activeOnly,
-    ...leadFiltersToCriteria(f.lead), playbook: f.playbook || null,
+    ...leadFiltersToCriteria(f.lead), playbooks: f.playbooks, playbook: f.playbooks.length === 1 ? f.playbooks[0] : null,
   };
 }
 
-/** Playbook cards: one click sets the filters and what the score weighs most; everything stays editable afterwards. */
-function PlaybookPicker({ playbooks, value, onPick, equipment, onEquipment, equipmentOptions }) {
+/** Playbook cards: pick one or more; they set the filters and what the score weighs most, and everything stays editable. */
+function PlaybookPicker({ playbooks, value, onToggle, equipment, onEquipment, equipmentOptions }) {
   if (!playbooks?.length) return null;
-  const chosen = playbooks.find((p) => p.key === value);
+  const chosen = playbooks.filter((p) => value.includes(p.key));
   return (
     <fieldset className="space-y-2">
-      <legend className="text-[13px] font-medium">Start from a playbook <span className="font-normal text-muted">sets the filters and what the score weighs most; change anything after</span></legend>
+      <legend className="text-[13px] font-medium">Start from playbooks <span className="font-normal text-muted">{chosen.length ? `${chosen.length} selected` : 'pick one or more'} · they set the filters and what the score weighs most; change anything after</span></legend>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {playbooks.map((p) => {
-          const on = p.key === value;
+          const on = value.includes(p.key);
           return (
-            <button key={p.key} type="button" aria-pressed={on} onClick={() => onPick(on ? null : p)}
-              className={cx('rounded-lg border p-3 text-left transition-ui', on ? 'border-brand-600 bg-brand-50/60 ring-1 ring-brand-600 dark:bg-brand-900/20' : 'border-line bg-surface hover:bg-surface-2')}>
-              <span className="block text-sm font-medium">{p.title}</span>
+            <button key={p.key} type="button" aria-pressed={on} onClick={() => onToggle(p)}
+              className={cx('relative rounded-lg border p-3 text-left transition-ui', on ? 'border-brand-600 bg-brand-50/60 ring-1 ring-brand-600 dark:bg-brand-900/20' : 'border-line bg-surface hover:bg-surface-2')}>
+              {on && <Check className="absolute right-2.5 top-2.5 size-4 text-brand-700 dark:text-brand-300" aria-hidden />}
+              <span className="block pr-5 text-sm font-medium">{p.title}</span>
               <span className="mt-0.5 block text-xs text-fg-2">{p.why}</span>
               <span className="mt-1.5 block text-[11.5px] text-muted">{p.sets}</span>
             </button>
           );
         })}
       </div>
-      {chosen?.pickEquipment && (
+      {chosen.length > 1 && (
+        <p className="text-xs text-fg-2">
+          {chosen.length} playbooks together: the filters below now cover all of them. Ranges run from the lowest minimum to the highest maximum, and a requirement stays only when every chosen playbook has it. The score weighs the average of their weights.
+        </p>
+      )}
+      {chosen.some((p) => p.pickEquipment) && (
         <div className="space-y-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2.5">
           <p className="text-[13px] font-medium">Equipment you book</p>
           <EquipmentChips value={equipment} options={equipmentOptions} onChange={onEquipment} />
         </div>
       )}
+    </fieldset>
+  );
+}
+
+/** State chips grouped by region. A region's button picks every state of it that still fits under the limit. */
+function StatePicker({ value, onChange, max = MAX_STATES }) {
+  const full = value.length >= max;
+  const toggle = (s) => onChange(value.includes(s) ? value.filter((x) => x !== s) : [...value, s]);
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-[13px] font-medium">States <span className="font-normal text-muted">{value.length ? `${value.length} of ${max} selected` : `pick up to ${max}`}</span></legend>
+      <div className="divide-y divide-line rounded-lg border border-line">
+        {STATE_REGIONS.map((r) => {
+          const picked = r.states.filter((s) => value.includes(s));
+          const all = picked.length === r.states.length;
+          const pickRegion = () => onChange(all ? value.filter((s) => !r.states.includes(s))
+            : [...value, ...r.states.filter((s) => !value.includes(s)).slice(0, Math.max(0, max - value.length))]);
+          return (
+            <div key={r.name} role="group" aria-label={r.name} className="grid gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[150px_1fr]">
+              <div className="flex items-baseline justify-between gap-2 sm:block">
+                <p className="text-[13px] font-medium">{r.name} <span className="font-normal tabular text-muted">{picked.length}/{r.states.length}</span></p>
+                <button type="button" disabled={!all && full} onClick={pickRegion}
+                  className="text-xs text-brand-700 underline-offset-2 hover:underline disabled:text-muted disabled:no-underline dark:text-brand-300">
+                  {all ? `Clear ${r.name}` : picked.length ? `Add the rest of ${r.name}` : `Select all ${r.name}`}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {r.states.map((s) => <Chip key={s} on={value.includes(s)} disabled={!value.includes(s) && full} onClick={() => toggle(s)} className="w-10">{s}</Chip>)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {full && <p className="text-xs text-muted">{max} states is the most one generator reads. Make a second generator for more.</p>}
     </fieldset>
   );
 }
@@ -146,8 +226,18 @@ function GeneratorEditor({ generator, cargoOptions, entitlements, onClose, playb
   const sequences = useQuery({ queryKey: ['sequences'], queryFn: () => api.get('/api/sequences') });
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e }));
   const toggle = (k, v) => setF((x) => ({ ...x, [k]: x[k].includes(v) ? x[k].filter((y) => y !== v) : [...x[k], v] }));
-  // A playbook replaces the filters (states, name and delivery settings stay) and suggests a minimum score.
-  const pickPlaybook = (p) => setF((x) => (p ? { ...x, ...criteriaFields(p.criteria), playbook: p.key, minScore: p.minScore ?? x.minScore } : { ...x, playbook: null }));
+  // Playbooks replace the filters (states, name and delivery settings stay) and suggest a minimum score: with several
+  // chosen, the filters that cover all of them and the lowest of their scores. Turning the last one off keeps the filters.
+  const togglePlaybook = (p) => setF((x) => {
+    const keys = x.playbooks.includes(p.key) ? x.playbooks.filter((k) => k !== p.key) : [...x.playbooks, p.key];
+    const chosen = playbooks.filter((b) => keys.includes(b.key));
+    if (!chosen.length) return { ...x, playbooks: [] };
+    const scores = chosen.map((b) => b.minScore).filter((v) => v != null);
+    return {
+      ...x, ...criteriaFields(mergePlaybookCriteria(chosen.map((b) => b.criteria))), playbooks: chosen.map((b) => b.key),
+      minScore: scores.length ? Math.min(...scores) : x.minScore,
+    };
+  });
 
   const save = useApiMutation((body) => (generator ? api.patch(`/api/lead-generators/${generator.id}`, body) : api.post('/api/lead-generators', body)), {
     invalidate: [['lead-generators'], ['prospecting', 'lists'], ['billing']],
@@ -177,17 +267,12 @@ function GeneratorEditor({ generator, cargoOptions, entitlements, onClose, playb
         <Button type="submit" form="leadgen-form" loading={save.isPending} disabled={!valid}>{generator ? 'Save' : 'Create generator'}</Button>
       </>}>
       <form id="leadgen-form" onSubmit={submit} className="space-y-6">
-        <PlaybookPicker playbooks={playbooks} value={f.playbook} onPick={pickPlaybook} equipment={f.lead.equipment} equipmentOptions={equipmentOptions}
+        <PlaybookPicker playbooks={playbooks} value={f.playbooks} onToggle={togglePlaybook} equipment={f.lead.equipment} equipmentOptions={equipmentOptions}
           onEquipment={(equipment) => setF((x) => ({ ...x, lead: { ...x.lead, equipment } }))} />
 
         <Field label="Name" required><Input value={f.name} onChange={set('name')} placeholder="Texas small reefer fleets" maxLength={80} /></Field>
 
-        <fieldset className="space-y-2">
-          <legend className="text-[13px] font-medium">States <span className="font-normal text-muted">{f.states.length ? `${f.states.length} selected` : 'pick up to 15'}</span></legend>
-          <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-9 md:grid-cols-13">
-            {US_STATES.map((s) => <Chip key={s} on={f.states.includes(s)} disabled={!f.states.includes(s) && f.states.length >= 15} onClick={() => toggle('states', s)}>{s}</Chip>)}
-          </div>
-        </fieldset>
+        <StatePicker value={f.states} onChange={(states) => setF((x) => ({ ...x, states }))} />
 
         <fieldset className="space-y-2">
           <legend className="text-[13px] font-medium">Cargo hauled <span className="font-normal text-muted">{f.cargo.length ? 'matches any selected' : 'any cargo'}</span></legend>
@@ -217,7 +302,7 @@ function GeneratorEditor({ generator, cargoOptions, entitlements, onClose, playb
         </fieldset>
 
         <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-4">
-          <Field label="Leads per run"><Select value={f.batchSize} onChange={set('batchSize')}>{BATCH.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>
+          <Field label="Leads per run" hint={`At least ${MIN_BATCH} when that many match`}><Select value={f.batchSize} onChange={set('batchSize')}>{BATCH.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>
           <Field label="Minimum lead score" hint="0–100: Need, Fit, Reachability and Quality. Tier A is 75+, tier B 55–74."><Select value={f.minScore} onChange={set('minScore')}>{SCORES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
           <Field label="Pipeline stage"><Select value={f.stageKey} onChange={set('stageKey')}><option value="lead">Lead</option><option value="prospecting">Prospecting</option></Select></Field>
           <Field label="Add to prospect list">
@@ -342,6 +427,7 @@ function RunResult({ result, onClose }) {
 function GeneratorCard({ g, cargoLabels, entitlements, onEdit, onRun, running, playbookTitles = {} }) {
   const confirm = useConfirm();
   const c = g.criteria;
+  const books = playbookKeys(c).map((k) => playbookTitles[k] || k);
   const toggleAuto = useApiMutation((autoRun) => api.patch(`/api/lead-generators/${g.id}`, { autoRun }), {
     invalidate: [['lead-generators']], success: (_, v) => (v ? 'Scheduled runs on' : 'Scheduled runs off'),
   });
@@ -362,7 +448,7 @@ function GeneratorCard({ g, cargoLabels, entitlements, onEdit, onRun, running, p
         </div>
       </div>
       <dl className="grid grid-cols-[80px_1fr] gap-x-4 gap-y-1.5 text-[13px]">
-        {c.playbook && <><dt className="text-muted">Playbook</dt><dd className="truncate">{playbookTitles[c.playbook] || c.playbook}</dd></>}
+        {books.length > 0 && <><dt className="text-muted">{books.length === 1 ? 'Playbook' : 'Playbooks'}</dt><dd className="truncate" title={books.join(', ')}>{books.join(', ')}</dd></>}
         <dt className="text-muted">Fleet</dt><dd>{fleetText(c)}</dd>
         <dt className="text-muted">Authority</dt><dd>{ageText(c)}</dd>
         <dt className="text-muted">Cargo</dt><dd className="truncate" title={(c.cargo || []).map((k) => cargoLabels[k]).join(', ')}>{c.cargo?.length ? c.cargo.map((k) => cargoLabels[k] || k).join(', ') : 'Any'}</dd>

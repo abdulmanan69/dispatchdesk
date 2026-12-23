@@ -9,6 +9,7 @@ import {
 } from '../src/services/carriers/leadSignals.js';
 import {
   emailKind, milesPerTruck, postFilter, censusLeadFilters, applyPlaybook, PLAYBOOKS, normalizeLeadFilters, DEFAULT_WEIGHTS, cargoForEquipmentFilter,
+  weightsFor, playbookKeysOf,
 } from '../src/services/carriers/leadFilters.js';
 import { licensingFake, MOTUS_PROPERTY } from './licensingFake.js';
 
@@ -344,6 +345,22 @@ describe('lead signals and score v2', () => {
       expect(postFilter(rec(8004, { cell_phone: undefined }), { requireCellOrEmail: true }, NOW)).toBeNull();
       expect(postFilter(rec(8005, { carrier_operation: 'C' }), { interstateOnly: true }, NOW)).toBe('filtered');
       expect(postFilter(rec(8006, { classdef: 'PRIVATE PROPERTY' }), { forHireOnly: true }, NOW)).toBe('filtered');
+    });
+
+    it('several playbooks: keys in playbook order, weights averaged to whole numbers that add up to 100', () => {
+      expect(playbookKeysOf({})).toEqual([]);
+      expect(playbookKeysOf({ playbook: 'reefer' })).toEqual(['reefer']);
+      expect(playbookKeysOf({ playbook: 'reefer', playbooks: [] })).toEqual(['reefer']);
+      expect(playbookKeysOf({ playbooks: ['reefer', 'new_mc_launch', 'nope'] })).toEqual(['new_mc_launch', 'reefer']);
+      expect(weightsFor({})).toEqual(DEFAULT_WEIGHTS);
+      expect(weightsFor({ playbook: 'new_mc_launch' })).toEqual({ need: 45, fit: 20, reach: 25, quality: 10 });
+      expect(weightsFor({ playbooks: ['new_mc_launch'] })).toEqual({ need: 45, fit: 20, reach: 25, quality: 10 });
+      // (45 + 30) / 2 and (20 + 35) / 2 are not whole numbers: the lost point goes to the first of the two.
+      expect(weightsFor({ playbooks: ['new_mc_launch', 'reefer'] })).toEqual({ need: 38, fit: 27, reach: 25, quality: 10 });
+      const keys = PLAYBOOKS.map((p) => p.key);
+      for (let n = 2; n <= keys.length; n++) {
+        expect(Object.values(weightsFor({ playbooks: keys.slice(0, n) })).reduce((x, y) => x + y, 0)).toBe(100);
+      }
     });
 
     it('playbooks set their criteria on top of the form: states stay, other filters reset', () => {

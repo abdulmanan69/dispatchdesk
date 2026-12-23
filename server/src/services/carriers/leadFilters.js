@@ -296,8 +296,30 @@ export const PLAYBOOKS = Object.freeze([
 ]);
 export const PLAYBOOK_KEYS = PLAYBOOKS.map((p) => p.key);
 export const playbookByKey = (key) => PLAYBOOKS.find((p) => p.key === key) || null;
-/** Scoring weights for a criteria object (its playbook's, or the defaults). */
-export const weightsFor = (c) => playbookByKey(c?.playbook)?.weights || DEFAULT_WEIGHTS;
+/**
+ * Playbook keys of a criteria object, in the order of PLAYBOOKS: `playbooks` (one or more), or the single `playbook`
+ * of generators saved before several could be chosen.
+ */
+export function playbookKeysOf(c) {
+  const picked = Array.isArray(c?.playbooks) && c.playbooks.length ? c.playbooks : c?.playbook ? [c.playbook] : [];
+  return PLAYBOOK_KEYS.filter((k) => picked.includes(k));
+}
+/**
+ * Scoring weights for a criteria object: its playbook's, the average of its playbooks' (whole numbers that still add
+ * up to 100), or the defaults.
+ */
+export function weightsFor(c) {
+  const sets = playbookKeysOf(c).map((k) => playbookByKey(k).weights);
+  if (!sets.length) return DEFAULT_WEIGHTS;
+  if (sets.length === 1) return sets[0];
+  const groups = Object.keys(DEFAULT_WEIGHTS);
+  const exact = groups.map((g) => sets.reduce((n, w) => n + w[g], 0) / sets.length);
+  const out = exact.map(Math.floor);
+  // Hand the points lost to rounding down to the groups with the largest remainders.
+  const order = exact.map((v, i) => [v - out[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let left = 100 - out.reduce((a, b) => a + b, 0), i = 0; left > 0; left--, i++) out[order[i % order.length][1]]++;
+  return Object.fromEntries(groups.map((g, i) => [g, out[i]]));
+}
 
 /** Defaults of every filter a playbook may set: applying a playbook first resets these, then sets its own. */
 export const PLAYBOOK_RESET = Object.freeze({

@@ -15,7 +15,8 @@ vi.mock('../../components/Modal.jsx', () => ({
 vi.mock('../../components/carriers/EnrollModal.jsx', () => ({ default: () => null }));
 vi.mock('../../components/carriers/FmcsaProfile.jsx', () => ({ FmcsaProfileButton: () => null }));
 
-const { default: LeadGenerator, RunSummary } = await import('./LeadGenerator.jsx');
+const { default: LeadGenerator, RunSummary, mergePlaybookCriteria, STATE_REGIONS } = await import('./LeadGenerator.jsx');
+const { US_STATES } = await import('../../lib/format.js');
 
 const ALL_CHECKED = 'All 14 carriers matching these filters were checked: 9 already in your CRM, 5 authority not active. Widen the filters (more states, a longer authority age range, fewer contact requirements) to find more.';
 const CONTINUES = 'Added 0 new leads. Read 1,000 carriers this run; the next run continues where this one stopped.';
@@ -103,6 +104,16 @@ const PLAYBOOKS = [
     criteria: { minPowerUnits: 1, maxPowerUnits: 3, requireMc: true, requirePhone: true, equipment: ['dry_van'], playbook: 'owner_operators' },
     weights: { need: 30, fit: 35, reach: 25, quality: 10 }, minScore: 55, pickEquipment: true,
   },
+  {
+    key: 'growing_fleets', title: 'Growing small fleets', why: 'Four to fifteen trucks with a fresh MCS-150.', sets: '4–15 trucks · MCS-150 updated in 6 months',
+    criteria: {
+      cargo: [], minPowerUnits: 4, maxPowerUnits: 15, authorityAgeMinMonths: null, authorityAgeMaxMonths: null, requirePhone: true, requireEmail: false, requireMc: true, activeOnly: true,
+      zipPrefixes: [], counties: [], interstateOnly: false, forHireOnly: false, hazmat: 'any', minDrivers: null, maxDrivers: null, minCdlDrivers: null, maxMilesPerTruck: null,
+      mcs150WithinMonths: 6, excludeRatings: ['U'], mcAgeMinDays: null, mcAgeMaxDays: null, requireCell: false, requireCellOrEmail: false, excludeSharedContacts: true,
+      excludeEmail: 'none', equipment: [], insurers: [], insurerMode: 'include', playbook: 'growing_fleets',
+    },
+    weights: { need: 30, fit: 30, reach: 25, quality: 15 }, minScore: 50, pickEquipment: false,
+  },
 ];
 const LEAD = {
   dotNumber: '7001', companyName: 'FRESH START TRUCKING LLC', mcNumber: '1500001', city: 'AUSTIN', state: 'TX', fleetSize: 1, phone: '5125550101', cellPhone: '5125550199',
@@ -157,6 +168,80 @@ describe('lead generator editor', () => {
     // Best lead first.
     const names = screen.getAllByText(/^(FRESH START TRUCKING LLC|SLOW HAUL LLC)$/).map((el) => el.textContent);
     expect(names[0]).toBe('FRESH START TRUCKING LLC');
+  });
+
+  it('several playbooks can be chosen: the filters cover all of them and the lowest score is suggested', async () => {
+    post.mockResolvedValue({ items: [], scanned: 0, skipped: 0, belowScore: 0, exhausted: false, note: null, authorityError: null, source: 'FMCSA Company Census (public)' });
+    openEditor();
+    fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const launch = within(dialog).getByRole('button', { name: /New MC launch/ });
+    const fleets = within(dialog).getByRole('button', { name: /Growing small fleets/ });
+    fireEvent.click(launch);
+    fireEvent.click(fleets);
+    expect(launch).toHaveAttribute('aria-pressed', 'true');
+    expect(fleets).toHaveAttribute('aria-pressed', 'true');
+    expect(within(dialog).getByText(/2 playbooks together/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'TX' }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview matches/ }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/api/lead-generators/preview', {
+      criteria: expect.objectContaining({
+        states: ['TX'], playbooks: ['new_mc_launch', 'growing_fleets'], playbook: null, minPowerUnits: 1, maxPowerUnits: 15,
+        // Only one of the two limits the MC age or asks for a contact or interstate carriers, so those are off.
+        mcAgeMinDays: null, mcAgeMaxDays: null, mcs150WithinMonths: null, requireCellOrEmail: false, interstateOnly: false, requirePhone: false, requireMc: true,
+      }),
+      minScore: 50,
+    }));
+    // Turning one off leaves the other's own filters.
+    fireEvent.click(fleets);
+    fireEvent.click(screen.getByRole('button', { name: /Preview matches/ }));
+    await waitFor(() => expect(post).toHaveBeenLastCalledWith('/api/lead-generators/preview', {
+      criteria: expect.objectContaining({ playbooks: ['new_mc_launch'], playbook: 'new_mc_launch', maxPowerUnits: 5, mcAgeMinDays: 30, mcAgeMaxDays: 120, requireCellOrEmail: true }),
+      minScore: 55,
+    }));
+  });
+
+  it('mergePlaybookCriteria: widest ranges, shared requirements, lists only when every playbook has one', () => {
+    const a = { minPowerUnits: 1, maxPowerUnits: 10, equipment: ['reefer'], requirePhone: true, requireMc: true, excludeRatings: ['U'], maxMilesPerTruck: 60000 };
+    const b = { minPowerUnits: 4, maxPowerUnits: 15, equipment: ['flatbed'], requirePhone: true, requireMc: true, excludeRatings: ['C', 'U'], maxMilesPerTruck: null };
+    expect(mergePlaybookCriteria([a])).toEqual(a);
+    expect(mergePlaybookCriteria([a, b])).toMatchObject({
+      minPowerUnits: 1, maxPowerUnits: 15, equipment: ['reefer', 'flatbed'], requirePhone: true, requireMc: true, excludeRatings: ['U'], maxMilesPerTruck: null,
+      activeOnly: true, excludeSharedContacts: true, hazmat: 'any',
+    });
+    expect(mergePlaybookCriteria([a, { ...b, equipment: [] }]).equipment).toEqual([]);
+  });
+
+  it('states are grouped by region; a region button picks its states up to the limit of 15', async () => {
+    expect(STATE_REGIONS.flatMap((r) => r.states).sort()).toEqual([...US_STATES].sort());
+    openEditor();
+    fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const sw = within(dialog).getByRole('group', { name: 'Southwest' });
+    expect(within(sw).getAllByRole('button', { pressed: false }).map((b) => b.textContent)).toEqual(['AZ', 'NM', 'OK', 'TX']);
+    fireEvent.click(within(sw).getByRole('button', { name: 'Select all Southwest' }));
+    for (const s of ['AZ', 'NM', 'OK', 'TX']) expect(within(sw).getByRole('button', { name: s })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(dialog).getByText('4 of 15 selected')).toBeInTheDocument();
+    // Midwest has 12 states: only 11 fit.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Select all Midwest' }));
+    expect(within(dialog).getByText('15 of 15 selected')).toBeInTheDocument();
+    const mw = within(dialog).getByRole('group', { name: 'Midwest' });
+    expect(within(mw).getByRole('button', { name: 'WI' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'CA' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Select all West' })).toBeDisabled();
+    fireEvent.click(within(sw).getByRole('button', { name: 'Clear Southwest' }));
+    expect(within(dialog).getByText('11 of 15 selected')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'CA' })).toBeEnabled();
+  });
+
+  it('a run adds at least 100 leads: the choices start at 100', async () => {
+    openEditor();
+    fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const select = within(dialog).getByRole('combobox', { name: /Leads per run/ });
+    expect(select).toHaveTextContent(/^100$/);
+    fireEvent.click(select);
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['100', '150', '200']);
   });
 
   it('a playbook that asks for equipment shows the equipment picker', async () => {

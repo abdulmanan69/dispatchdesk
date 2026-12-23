@@ -38,7 +38,7 @@ describe('lead generator PATCH keeps settings it was not sent', () => {
     expect((await P.agent.patch(`/api/lead-generators/${gen.id}`).send({ batchSize: 0 })).status).toBe(400);
     expect((await P.agent.patch(`/api/lead-generators/${gen.id}`).send({ frequency: 'hourly' })).status).toBe(400);
     const created = await P.agent.post('/api/lead-generators').send({ name: 'Defaults', criteria });
-    expect(created.body.generator).toMatchObject({ batchSize: 25, stageKey: 'lead', minScore: 0, autoRun: false, frequency: 'daily' });
+    expect(created.body.generator).toMatchObject({ batchSize: 100, stageKey: 'lead', minScore: 0, autoRun: false, frequency: 'daily' });
   });
 
   it('deleting works through the API and other users get 404', async () => {

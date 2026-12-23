@@ -10,7 +10,7 @@ import { normMc, normPhone } from './carriers/normalize.js';
 import * as census from './carriers/fmcsaCensus.js';
 import { AUTHORITY_UNAVAILABLE, annotateAuthority } from './carriers/authority.js';
 import { teamClaims, matchFor } from './carriers/collisions.js';
-import { normalizeLeadFilters, censusLeadFilters, postFilter, weightsFor } from './carriers/leadFilters.js';
+import { normalizeLeadFilters, censusLeadFilters, postFilter, weightsFor, playbookKeysOf } from './carriers/leadFilters.js';
 import { trustStep } from './carriers/leadTrust.js';
 import {
   scoreLead as scoreLeadV2, sharedContactStep, mcAgeStep, insurerStep, qcSafety, qcBlocks, withQc, tierPriority, scoreText, signalsJson,
@@ -156,7 +156,8 @@ export function criteriaHash(criteria, minScore = 0) {
     requirePhone: !!c.requirePhone, requireEmail: !!c.requireEmail, requireMc: !!c.requireMc, activeOnly: c.activeOnly !== false,
     minScore: Number(minScore) || 0,
     leadFilters: stableLeadFilters(c),
-    playbook: c.playbook || null,
+    // One playbook hashes as its key (as before several could be chosen), several as their keys joined.
+    playbook: playbookKeysOf(c).join('+') || null,
   };
   return createHash('sha256').update(JSON.stringify(norm)).digest('hex').slice(0, 16);
 }

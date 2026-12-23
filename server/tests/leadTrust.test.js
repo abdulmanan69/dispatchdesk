@@ -198,5 +198,9 @@ describe('lead authenticity', () => {
     const c = { states: ['TX'], requirePhone: true };
     expect(criteriaHash({ ...c, excludeAddressMills: true, excludeLinkedInactive: false })).toBe(criteriaHash(c));
     expect(criteriaHash({ ...c, excludeLinkedInactive: true })).not.toBe(criteriaHash(c));
+    // One playbook hashes the same whether it is stored as `playbook` or as a list of one; a second one changes it.
+    expect(criteriaHash({ ...c, playbooks: ['reefer'], playbook: 'reefer' })).toBe(criteriaHash({ ...c, playbook: 'reefer' }));
+    expect(criteriaHash({ ...c, playbooks: ['reefer', 'flatbed'] })).toBe(criteriaHash({ ...c, playbooks: ['flatbed', 'reefer'] }));
+    expect(criteriaHash({ ...c, playbooks: ['reefer', 'flatbed'] })).not.toBe(criteriaHash({ ...c, playbook: 'reefer' }));
   });
 });

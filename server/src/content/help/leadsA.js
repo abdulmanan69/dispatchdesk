@@ -36,7 +36,7 @@ const LEAD_GENERATOR = {
       body: [
         { p: 'The **New lead generator** window opens.' },
         { ol: [
-          'Under **Start from a playbook**, click a card to fill in the filters for a common kind of lead. Click it again to turn it off. You can change every filter afterwards.',
+          'Under **Start from playbooks**, click a card to fill in the filters for a common kind of lead. You can click more than one card. Click a card again to turn it off. You can change every filter afterwards.',
           'Type a **Name** you will recognise later, like “Georgia and Tennessee new MCs”.',
         ] },
         { img: img('how-to-use-the-lead-generator', '02-playbook-and-name.jpg', 1280, 702, 'The New lead generator window with the playbook cards and the Name field marked') },
@@ -47,7 +47,7 @@ const LEAD_GENERATOR = {
       title: 'Pick states, cargo, fleet size and authority age',
       body: [
         { ol: [
-          '**States**: click each state you want, up to 15. A generator needs at least one state.',
+          '**States**: the states are grouped by region: **Northeast**, **Southeast**, **Midwest**, **Southwest** and **West**. Click each state you want, up to 15, or click **Select all** under a region name to take its states at once. A generator needs at least one state.',
           '**Cargo hauled**: click the cargo types you want, up to 12. A carrier matches if it hauls any of them. Leave all off for any cargo.',
           '**Fleet from** and **Fleet up to** set the number of trucks.',
           '**Authority older than** and **Authority newer than** set how long ago the carrier registered with FMCSA.',
@@ -74,7 +74,7 @@ const LEAD_GENERATOR = {
       title: 'Choose what happens to new leads',
       body: [
         { ol: [
-          '**Leads per run**: how many leads one run may add (10, 25, 50, 100 or 200).',
+          '**Leads per run**: how many leads one run may add (100, 150 or 200). A run adds fewer when fewer carriers match or your plan’s monthly limit is reached.',
           '**Minimum lead score**: carriers that score below this are skipped. See [How to read the lead score and tiers](/help/how-to-read-the-lead-score).',
           '**Pipeline stage**: put new leads in **Lead** or **Prospecting**.',
           '**Add to prospect list**: pick one of your lists, or **New list…** to make one. Choose **No list** to skip this.',
@@ -185,10 +185,11 @@ const LEAD_FILTERS = {
     {
       title: 'Start from a playbook',
       body: [
-        { p: 'Open **Lead generator**, click **New generator** and look at **Start from a playbook**.' },
+        { p: 'Open **Lead generator**, click **New generator** and look at **Start from playbooks**.' },
         { ol: [
           'There are nine playbooks. Each card says who it finds and, in small print, which filters it sets.',
           'Click a card to use it. It replaces the filters, keeps your states and name, and suggests a minimum lead score.',
+          'You can choose more than one card. The filters then widen to cover every playbook you chose: a range runs from the lowest minimum to the highest maximum, and a requirement such as a phone stays only when every chosen playbook has it. The lowest of their minimum scores is suggested.',
           '**Owner-operators by equipment** also asks for the **Equipment you book**. Click each type you work with.',
         ] },
         { img: img('how-to-choose-lead-filters', '01-playbooks.jpg', 1280, 633, 'The nine playbook cards with Owner-operators by equipment chosen and the Equipment you book choices marked') },
@@ -203,14 +204,14 @@ const LEAD_FILTERS = {
           '**Hotshot / box truck**: 1 to 5 trucks, straight trucks only.',
           '**All active small carriers**: 1 to 10 trucks with a phone. The widest search.',
         ] },
-        { p: 'A playbook also changes what the lead score weighs most. For example, **New MC launch** gives more weight to how much the carrier needs a dispatcher.' },
+        { p: 'A playbook also changes what the lead score weighs most. For example, **New MC launch** gives more weight to how much the carrier needs a dispatcher. With several playbooks the score uses the average of their weights.' },
       ],
     },
     {
       title: 'Set the main filters',
       body: [
         { ol: [
-          '**States**: up to 15. Required.',
+          '**States**: up to 15, grouped by region. Required.',
           '**Cargo hauled**: up to 12 cargo types from the carrier’s FMCSA record. A carrier matches if it lists any of them.',
           '**Fleet from** and **Fleet up to**: the number of trucks (power units).',
           '**Authority older than** and **Authority newer than**: how long ago the carrier registered with FMCSA, from 1 month to 5 years.',

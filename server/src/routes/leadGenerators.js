@@ -31,7 +31,9 @@ const criteriaBase = z.object({
   activeOnly: z.boolean().default(true),
   // Shared with Find carriers (services/carriers/leadFilters.js).
   ...leadFilterFields,
+  // One or more playbooks. `playbook` is the single key of generators saved before several could be chosen.
   playbook: z.enum(PLAYBOOK_KEYS).nullable().optional(),
+  playbooks: z.array(z.enum(PLAYBOOK_KEYS)).max(PLAYBOOK_KEYS.length).transform((v) => [...new Set(v)]).optional(),
 }).refine((c) => c.minPowerUnits == null || c.maxPowerUnits == null || c.minPowerUnits <= c.maxPowerUnits, { message: 'Minimum fleet size is above the maximum', path: ['minPowerUnits'] })
   .refine((c) => c.authorityAgeMinMonths == null || c.authorityAgeMaxMonths == null || c.authorityAgeMinMonths <= c.authorityAgeMaxMonths, { message: 'Minimum authority age is above the maximum', path: ['authorityAgeMinMonths'] });
 const criteriaSchema = withLeadFilterChecks(criteriaBase);
@@ -53,7 +55,7 @@ const generatorFields = {
 };
 const generatorSchema = z.object({
   ...generatorFields,
-  batchSize: generatorFields.batchSize.default(25),
+  batchSize: generatorFields.batchSize.default(100),
   stageKey: generatorFields.stageKey.default('lead'),
   minScore: generatorFields.minScore.default(0),
   autoRun: generatorFields.autoRun.default(false),
