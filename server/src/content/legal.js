@@ -1,3 +1,4 @@
+import { illustrationHtml } from './illustrations/pick.js';
 /**
  * Public legal pages (privacy policy, terms of service) and a plain-HTML summary of the home page.
  *
@@ -20,6 +21,7 @@ export function privacyHtml({ appName = 'DispatchDesk', appUrl = '', supportEmai
   const paddle = provider === 'paddle';
   const polar = provider === 'polar';
   return `<article class="prose-dd mx-auto max-w-3xl px-4 py-14 text-[15px]" data-legal="privacy">
+${illustrationHtml('account', 'isolegal', 'iso iso-legal')}
 <h1>Privacy policy</h1>
 <p>Last updated: ${LEGAL_UPDATED}</p>
 <p>${n} (${esc(appUrl)}) is a CRM and dispatch desk for truck dispatchers. This policy explains what information ${n} collects, how it is used and shared, how long it is kept, and the choices you have. It applies to the ${n} website and web app, the ${n} browser extension, and the links ${n} users send to drivers, brokers and carriers.</p>
@@ -126,6 +128,7 @@ export function privacyHtml({ appName = 'DispatchDesk', appUrl = '', supportEmai
 export function termsHtml({ appName = 'DispatchDesk', appUrl = '', supportEmail = '', legalName = '', provider = 'stripe' } = {}) {
   const n = esc(appName);
   return `<article class="prose-dd mx-auto max-w-3xl px-4 py-14 text-[15px]" data-legal="terms">
+${illustrationHtml('account', 'isolegal', 'iso iso-legal')}
 <h1>Terms of service</h1>
 <p>Last updated: ${LEGAL_UPDATED}</p>
 <p>These terms govern your use of ${n} (${esc(appUrl)}). By creating an account or using the service you agree to them. If you use ${n} for a company, you accept these terms for that company.</p>
@@ -206,6 +209,7 @@ ${supportEmail ? `<p>Contact: <a href="mailto:${esc(supportEmail)}">${esc(suppor
 export function refundsHtml({ appName = 'DispatchDesk', appUrl = '', supportEmail = '', provider = 'stripe' } = {}) {
   const n = esc(appName);
   return `<article class="prose-dd mx-auto max-w-3xl px-4 py-14 text-[15px]" data-legal="refunds">
+${illustrationHtml('invoices', 'isolegal', 'iso iso-legal')}
 <h1>Refund policy</h1>
 <p>Last updated: ${LEGAL_UPDATED}</p>
 <p>Every new ${n} account starts with a free trial with all features and no card, so you can see whether it fits your work before you pay.</p>

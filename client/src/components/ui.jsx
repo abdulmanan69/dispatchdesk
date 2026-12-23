@@ -1,7 +1,9 @@
 import { Component, forwardRef, memo, useId, useMemo, useState, isValidElement, cloneElement } from 'react';
 import { Link } from 'react-router';
 import { Loader2, AlertTriangle, AlertCircle, Inbox, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, RefreshCw, Eye, EyeOff, CircleHelp } from 'lucide-react';
-import { TruckLoader, EmptyArt } from './Loaders.jsx';
+import { TruckLoader } from './Loaders.jsx';
+import Illustration from './Illustration.jsx';
+import { sceneForEmpty } from '../../../server/src/content/illustrations/pick.js';
 import { initials, zoneClock } from '../lib/format.js';
 import { helpFor } from '../helpLinks.js';
 
@@ -194,7 +196,7 @@ export function Loading({ label = 'Loading…', className, size = 'md' }) {
 export function EmptyState({ icon: Icon = Inbox, title, children, action, art = true }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      {art ? <EmptyArt icon={Icon} /> : <Icon className="mb-3 size-5 text-muted" strokeWidth={1.5} aria-hidden />}
+      {art ? <Illustration scene={sceneForEmpty(Icon?.displayName, typeof window === 'undefined' ? '' : window.location.pathname)} className="mb-2 w-32" /> : <Icon className="mb-3 size-5 text-muted" strokeWidth={1.5} aria-hidden />}
       <p className="text-sm font-medium">{title}</p>
       {children && <div className="mt-1 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-4">{action}</div>}

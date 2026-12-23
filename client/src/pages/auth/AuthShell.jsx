@@ -5,6 +5,8 @@ import ShaderBackground from '../../components/ShaderBackground.jsx';
 import { Button } from '../../components/ui.jsx';
 import { api } from '../../lib/api.js';
 import GoogleMark from '../../components/account/GoogleMark.jsx';
+import Illustration from '../../components/Illustration.jsx';
+
 
 const POINTS = [
   { icon: Crosshair, cls: 'bg-c-blue-soft text-c-blue', title: 'Carrier leads from the FMCSA census', text: 'Scored, de-duplicated and added to your call queue.' },
@@ -22,6 +24,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
         <div aria-hidden className="pub-hero-bg absolute inset-0 -z-10" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-bg/85 via-bg/70 to-bg/40" />
         <div className="flex h-full flex-col justify-center px-12 py-16 xl:px-16">
+          <Illustration scene="desk" className="-ml-4 mb-4 w-56" />
           <p className="w-fit rounded-full border border-line bg-surface/70 px-3 py-1 text-[13px] font-medium text-fg-2 backdrop-blur">For truck dispatchers</p>
           <h2 className="mt-6 max-w-md text-[32px] font-semibold leading-tight tracking-[-0.025em] text-fg">The desk for finding, calling and dispatching carriers</h2>
           <ul className="mt-10 space-y-5">

@@ -9,6 +9,8 @@ import { CtaBand } from './sections.jsx';
 import { areaBySlug } from './featureIcons.js';
 import { Rich } from './helpRich.jsx';
 import { HELP_BY_SLUG, helpCrumbs, helpNeighbors } from '../../../../server/src/content/helpArticles.js';
+import Illustration from '../../components/Illustration.jsx';
+import { sceneForHelp } from '../../../../server/src/content/illustrations/pick.js';
 
 const P = 'text-[16px] leading-7 text-fg-2';
 
@@ -71,11 +73,14 @@ export default function HelpArticle() {
     <>
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
         <Breadcrumbs trail={helpCrumbs(slug)} />
-        <header className="mt-10">
+        <header className="mt-10 sm:grid sm:grid-cols-[minmax(0,1fr)_150px] sm:items-start sm:gap-6">
+          <Illustration scene={sceneForHelp(a)} className="-ml-2 mb-2 w-28 sm:order-2 sm:m-0 sm:w-full" />
+          <div className="min-w-0">
           <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[40px]">{a.title}</h1>
           <p className="mt-4 text-[17px] leading-8 text-fg-2"><Rich text={a.intro} /></p>
           {a.lead && <p className="mt-3 text-[15px] leading-7 text-muted">{a.lead}</p>}
           {a.appPath && user && <div className="mt-6"><Button to={a.appPath} variant="secondary">{a.appLabel || 'Open in the app'}</Button></div>}
+          </div>
         </header>
 
         <nav aria-label="Steps in this article" className="mt-8 rounded-2xl border border-line bg-surface p-5">

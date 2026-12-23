@@ -8,6 +8,9 @@ import { NotFound } from '../../context/routes.jsx';
 import { Chip, CtaBand, HeroPreview, SequencePreview, FleetPreview, ExtensionPreview, MapShowcase } from './sections.jsx';
 import { areaBySlug } from './featureIcons.js';
 import Faq from './Faq.jsx';
+import Illustration from '../../components/Illustration.jsx';
+import { sceneForFeature } from '../../../../server/src/content/illustrations/pick.js';
+
 import { SOLUTION_BY_SLUG } from '../../../../server/src/content/solutionPages.js';
 import { FEATURE_GUIDES } from '../../../../server/src/content/help/featureGuides.js';
 import { HELP_SLUGS } from '../../../../server/src/content/help/slugs.js';
@@ -29,17 +32,17 @@ export default function FeaturePage() {
     <>
       <section className="relative isolate overflow-hidden border-b border-line">
         <div aria-hidden className="pub-hero-bg absolute inset-0 -z-10" />
-        <div className={Visual ? 'mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-16' : 'mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-16'}>
+        <div className={Visual ? 'mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-16' : 'mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14 lg:py-16'}>
           <div>
-            <Chip icon={f.icon} hue={f.hue} size="lg" />
-            <h1 className="mt-5 text-[34px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[44px]">{f.title}</h1>
+            {Visual ? <Illustration scene={sceneForFeature(f.slug)} className="-ml-3 w-40" /> : <Chip icon={f.icon} hue={f.hue} size="lg" />}
+            <h1 className={`${Visual ? 'mt-1' : 'mt-5'} text-[34px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[44px]`}>{f.title}</h1>
             <p className="mt-4 text-[17px] leading-7 text-fg-2">{f.text}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button size="lg" to={user ? '/app' : '/register'}>{user ? 'Open your desk' : 'Start free trial'}</Button>
               <Button size="lg" variant="secondary" to="/pricing">See pricing</Button>
             </div>
           </div>
-          {Visual && <div className="min-w-0"><Visual /></div>}
+          {Visual ? <div className="min-w-0"><Visual /></div> : <Illustration scene={sceneForFeature(f.slug)} className="mx-auto w-full max-w-[360px] lg:mr-0" />}
         </div>
       </section>
 

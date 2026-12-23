@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from '../config.js';
 import { renderMarkdown, inline } from './markdown.js';
 import { FEATURE_BY_SLUG } from '../content/featurePages.js';
+import { FEATURE_SCENES, sceneForSlug, illustrationHtml } from '../content/illustrations/pick.js';
 import { onBroadcast } from './broadcast.js';
 
 /**
@@ -283,6 +284,10 @@ ${feats.length ? `<p class="blog-cta-links">${feats.map((f) => `<a href="/featur
 </aside>`;
 }
 
+/** The illustration next to a blog heading: decorative, drawn in the site's own style (content/illustrations). */
+const art = (scene, id) => `<div class="blog-art">${illustrationHtml(scene, id)}</div>`;
+const postScene = (post) => FEATURE_SCENES[(post.features || [])[0]] || sceneForSlug(post.slug, 'blog');
+
 const avatar = (a, tag = 'span') => `<${tag} class="blog-avatar" aria-hidden="true">${esc(a.initials)}</${tag}>`;
 
 function postHtml(post, now) {
@@ -295,11 +300,12 @@ function postHtml(post, now) {
   return `<article class="blog blog-post" data-blog-path="/blog/${post.slug}">
 ${crumbsHtml([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: post.title, path: `/blog/${post.slug}` }])}
 ${banner}
-<header class="blog-post-head">
-${catLink(post.category)}
+<header class="blog-post-head blog-with-art">
+<div>${catLink(post.category)}
 <h1>${esc(post.title)}</h1>
 <p class="blog-dek">${esc(post.excerpt)}</p>
-<div class="blog-byline">${avatar(a)}<div><a href="/blog/author/${a.slug}">${esc(a.name)}</a><p><time datetime="${post.datePublished}">${fmtDate(post.datePublished)}</time>${updated}<span aria-hidden="true"> · </span>${post.readMinutes} min read</p></div></div>
+<div class="blog-byline">${avatar(a)}<div><a href="/blog/author/${a.slug}">${esc(a.name)}</a><p><time datetime="${post.datePublished}">${fmtDate(post.datePublished)}</time>${updated}<span aria-hidden="true"> · </span>${post.readMinutes} min read</p></div></div></div>
+${art(postScene(post), 'isoblogpost')}
 </header>
 <figure class="blog-cover"><img src="${post.image}" alt="${esc(post.imageAlt)}" width="1200" height="630" fetchpriority="high" decoding="async" /></figure>
 <div class="blog-layout">
@@ -332,11 +338,12 @@ function indexHtml(page, now) {
   const [lead, ...rest] = page === 1 ? slice : [null, ...slice];
   return `<div class="blog blog-index" data-blog-path="${page === 1 ? '/blog' : `/blog/page/${page}`}">
 ${crumbsHtml(page === 1 ? [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }] : [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: `Page ${page}`, path: `/blog/page/${page}` }])}
-<header class="blog-hero">
-<p class="blog-eyebrow">DispatchDesk blog</p>
+<header class="blog-hero blog-with-art">
+<div><p class="blog-eyebrow">DispatchDesk blog</p>
 <h1>${page === 1 ? 'Playbooks for truck dispatchers' : `Playbooks for truck dispatchers, page ${page}`}</h1>
 <p>How to find carriers worth calling, follow up until they sign, and run a dispatch desk that keeps trucks moving. Written by the team that builds DispatchDesk.</p>
-${catNav(null)}
+${catNav(null)}</div>
+${art('blog', 'isoblogindex')}
 </header>
 ${lead ? card(lead, { lead: true }) : ''}
 ${rest.length ? `<div class="blog-grid">${rest.map((p) => card(p)).join('\n')}</div>` : ''}
@@ -349,11 +356,12 @@ ${ctaHtml(null)}
 function listHtml({ kind, slug, title, intro, posts, crumbs, head = '' }) {
   return `<div class="blog blog-index" data-blog-path="/blog/${kind}/${slug}">
 ${crumbsHtml(crumbs)}
-<header class="blog-hero">
-${head}
+<header class="blog-hero blog-with-art">
+<div>${head}
 <h1>${esc(title)}</h1>
 <p>${esc(intro)}</p>
-${kind === 'category' ? catNav(slug) : ''}
+${kind === 'category' ? catNav(slug) : ''}</div>
+${art(kind === 'category' ? sceneForSlug(slug, 'blog') : 'blog', 'isobloglist')}
 </header>
 ${posts.length ? `<div class="blog-grid">${posts.map((p) => card(p)).join('\n')}</div>` : '<p class="blog-empty">No posts here yet. <a href="/blog">See all posts</a>.</p>'}
 ${ctaHtml(null)}

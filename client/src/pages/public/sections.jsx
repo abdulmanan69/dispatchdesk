@@ -10,6 +10,7 @@ import { Button, cx } from '../../components/ui.jsx';
 import LaneMap from '../../components/LaneMap.jsx';
 import { BY_CODE, localTime } from '../../components/market/usStates.js';
 
+import Illustration from '../../components/Illustration.jsx';
 const MarketMap = lazy(() => import('../../components/market/MarketMap.jsx'));
 
 /** Colored icon chip. hue: blue | green | amber | purple | pink | teal | orange | red */
@@ -236,11 +237,11 @@ export function ProofStrip() {
 /* ------------------------------------------------------------------ */
 
 const FLOW = [
-  { icon: Crosshair, hue: 'blue', title: 'Find leads', text: 'Filter the FMCSA census by state, fleet size, cargo and authority age.' },
-  { icon: ListOrdered, hue: 'purple', title: 'Add to a sequence', text: 'Call, email and text steps scheduled day by day.' },
-  { icon: PhoneOutgoing, hue: 'green', title: 'Call with Google Voice', text: 'Or 8x8, RingCentral, Dialpad, Teams, Zoom or Twilio. You press call.' },
-  { icon: MessageSquare, hue: 'amber', title: 'Disposition', text: 'One key logs the outcome, notes and the next step.' },
-  { icon: CalendarClock, hue: 'pink', title: 'Follow up', text: 'Reminders, snooze, repeat, and the email or text ready to send.' },
+  { icon: Crosshair, hue: 'blue', title: 'Find leads', scene: 'leads', text: 'Filter the FMCSA census by state, fleet size, cargo and authority age.' },
+  { icon: ListOrdered, hue: 'purple', title: 'Add to a sequence', scene: 'sequence', text: 'Call, email and text steps scheduled day by day.' },
+  { icon: PhoneOutgoing, hue: 'green', title: 'Call with Google Voice', scene: 'dialer', text: 'Or 8x8, RingCentral, Dialpad, Teams, Zoom or Twilio. You press call.' },
+  { icon: MessageSquare, hue: 'amber', title: 'Disposition', scene: 'check', text: 'One key logs the outcome, notes and the next step.' },
+  { icon: CalendarClock, hue: 'pink', title: 'Follow up', scene: 'followups', text: 'Reminders, snooze, repeat, and the email or text ready to send.' },
 ];
 
 export function WorkflowStrip() {
@@ -248,11 +249,11 @@ export function WorkflowStrip() {
     <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {FLOW.map((f, i) => (
         <li key={f.title} className="relative rounded-2xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <Chip icon={f.icon} hue={f.hue} />
+          <div className="flex items-start justify-between">
+            <Illustration scene={f.scene} className="-ml-2 -mt-2 w-24" />
             <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
           </div>
-          <h3 className="mt-4 text-[15px] font-semibold text-fg">{f.title}</h3>
+          <h3 className="mt-2 text-[15px] font-semibold text-fg">{f.title}</h3>
           <p className="mt-1.5 text-sm leading-6 text-fg-2">{f.text}</p>
           {i < FLOW.length - 1 && <ArrowRight className="absolute -right-2.5 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-bg p-0.5 text-muted lg:block" aria-hidden />}
         </li>
@@ -266,16 +267,16 @@ export function WorkflowStrip() {
 /* ------------------------------------------------------------------ */
 
 export const FEATURES = [
-  { icon: Crosshair, hue: 'blue', title: 'Lead generator', text: 'Saved FMCSA Census searches that add fresh, scored carriers to your CRM, by hand or on a schedule.', to: '/features/lead-generator' },
-  { icon: PhoneOutgoing, hue: 'green', title: 'Power dialer', text: 'Work the queue with click-to-call through your own phone provider, scripts and ten outcome keys.', to: '/features/power-dialer' },
-  { icon: ListOrdered, hue: 'purple', title: 'Sequences', text: 'Call, email and text steps on a schedule. Emails send from your mailbox; texts wait for you.', to: '/features/sequences' },
-  { icon: CalendarClock, hue: 'pink', title: 'Follow-ups', text: 'Overdue, today and upcoming in one place, with priorities, repeats, reminders and snooze.', to: '/features/follow-ups' },
-  { icon: MapPinned, hue: 'amber', title: 'Fleet map', text: 'Every truck on a live street map. Plan the next trip with road miles, deadhead, fuel and weather.', to: '/features/fleet-map' },
-  { icon: MapIcon, hue: 'teal', title: 'Market map', text: 'States by time zone, active carriers per state, diesel by region and a trip fuel calculator.', to: '/features/market-map' },
-  { icon: Puzzle, hue: 'orange', title: 'Chrome extension', text: 'Dialer and Google Voice side by side, a side panel for dispositions, and lookups from any page.', to: '/features/chrome-extension' },
-  { icon: Mail, hue: 'blue', title: 'Your own mailbox', text: 'Connect Google, Microsoft or any SMTP mailbox. Templates, scheduling, limits and opt-outs.', to: '/features/email' },
-  { icon: Bot, hue: 'purple', title: 'AI dispatcher', text: 'Drafts broker emails, scripts and objection replies from your own documents. It never invents rates.', to: '/features/ai-dispatcher' },
-  { icon: Users, hue: 'green', title: 'Teams', text: 'Sales and dispatcher roles, signed carriers handed to dispatch, and one team CRM the manager oversees.', to: '/features/teams' },
+  { icon: Crosshair, hue: 'blue', title: 'Lead generator', scene: 'leads', text: 'Saved FMCSA Census searches that add fresh, scored carriers to your CRM, by hand or on a schedule.', to: '/features/lead-generator' },
+  { icon: PhoneOutgoing, hue: 'green', title: 'Power dialer', scene: 'dialer', text: 'Work the queue with click-to-call through your own phone provider, scripts and ten outcome keys.', to: '/features/power-dialer' },
+  { icon: ListOrdered, hue: 'purple', title: 'Sequences', scene: 'sequence', text: 'Call, email and text steps on a schedule. Emails send from your mailbox; texts wait for you.', to: '/features/sequences' },
+  { icon: CalendarClock, hue: 'pink', title: 'Follow-ups', scene: 'followups', text: 'Overdue, today and upcoming in one place, with priorities, repeats, reminders and snooze.', to: '/features/follow-ups' },
+  { icon: MapPinned, hue: 'amber', title: 'Fleet map', scene: 'fleet', text: 'Every truck on a live street map. Plan the next trip with road miles, deadhead, fuel and weather.', to: '/features/fleet-map' },
+  { icon: MapIcon, hue: 'teal', title: 'Market map', scene: 'market', text: 'States by time zone, active carriers per state, diesel by region and a trip fuel calculator.', to: '/features/market-map' },
+  { icon: Puzzle, hue: 'orange', title: 'Chrome extension', scene: 'extension', text: 'Dialer and Google Voice side by side, a side panel for dispositions, and lookups from any page.', to: '/features/chrome-extension' },
+  { icon: Mail, hue: 'blue', title: 'Your own mailbox', scene: 'email', text: 'Connect Google, Microsoft or any SMTP mailbox. Templates, scheduling, limits and opt-outs.', to: '/features/email' },
+  { icon: Bot, hue: 'purple', title: 'AI dispatcher', scene: 'ai', text: 'Drafts broker emails, scripts and objection replies from your own documents. It never invents rates.', to: '/features/ai-dispatcher' },
+  { icon: Users, hue: 'green', title: 'Teams', scene: 'teams', text: 'Sales and dispatcher roles, signed carriers handed to dispatch, and one team CRM the manager oversees.', to: '/features/teams' },
 ];
 
 export function FeatureGrid() {
@@ -283,8 +284,8 @@ export function FeatureGrid() {
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {FEATURES.map((f) => (
         <Link key={f.title} to={f.to} className="group rounded-2xl border border-line bg-surface p-5 transition-ui hover:border-line-strong hover:bg-surface-2/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-          <Chip icon={f.icon} hue={f.hue} />
-          <h3 className="mt-4 text-[15px] font-semibold text-fg">{f.title}</h3>
+          <Illustration scene={f.scene} className="-ml-2 -mt-2 w-28" />
+          <h3 className="mt-2 text-[15px] font-semibold text-fg">{f.title}</h3>
           <p className="mt-1.5 text-sm leading-6 text-fg-2">{f.text}</p>
           <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand-700 opacity-0 transition-ui group-hover:opacity-100 group-focus-visible:opacity-100 dark:text-brand-300">Learn more<ArrowRight className="size-3.5" /></span>
         </Link>

@@ -4,6 +4,9 @@ import { ArrowRight, Search } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs.jsx';
 import { HELP_GROUPS, HELP_ARTICLES, helpImages } from '../../../../server/src/content/helpArticles.js';
 import { plain } from './helpRich.jsx';
+import Illustration from '../../components/Illustration.jsx';
+import { HELP_GROUP_SCENES } from '../../../../server/src/content/illustrations/pick.js';
+
 
 const TRAIL = [{ name: 'Home', path: '/' }, { name: 'Help Center', path: '/help' }];
 
@@ -25,7 +28,8 @@ export default function HelpHub() {
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6">
           <Breadcrumbs trail={TRAIL} />
-          <div className="mt-10 max-w-2xl">
+          <div className="mt-10 grid items-center gap-8 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
+          <div>
             <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[44px]">Help Center</h1>
             <p className="mt-4 text-[17px] leading-7 text-fg-2">Step-by-step guides for every part of DispatchDesk. Each step has a screenshot, and the numbers in the picture match the numbers in the text.</p>
             <label className="relative mt-7 block">
@@ -36,6 +40,8 @@ export default function HelpHub() {
                 className="h-12 w-full rounded-xl border border-line bg-surface pl-10 pr-4 text-[15px] text-fg placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               />
             </label>
+          </div>
+          <Illustration scene="help" className="mx-auto hidden w-full max-w-[280px] lg:mr-0 lg:block" />
           </div>
         </div>
       </section>
@@ -51,8 +57,13 @@ export default function HelpHub() {
         <div className="space-y-12">
           {groups.map((g) => (
             <section key={g.key} id={g.key} aria-labelledby={`help-${g.key}`} className="scroll-mt-24">
-              <h2 id={`help-${g.key}`} className="text-[24px] font-semibold tracking-[-0.02em] text-fg">{g.label}</h2>
-              <p className="mt-1.5 text-[15px] text-fg-2">{g.text}</p>
+              <div className="flex items-center gap-3">
+                <Illustration scene={HELP_GROUP_SCENES[g.key] || 'help'} className="-ml-2 w-24 shrink-0" />
+                <div>
+                  <h2 id={`help-${g.key}`} className="text-[24px] font-semibold tracking-[-0.02em] text-fg">{g.label}</h2>
+                  <p className="mt-1.5 text-[15px] text-fg-2">{g.text}</p>
+                </div>
+              </div>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {g.articles.map((a) => (
                   <Link key={a.slug} to={`/help/${a.slug}`} className="group rounded-2xl border border-line bg-surface p-5 transition-ui hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">

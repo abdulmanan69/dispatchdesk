@@ -6,6 +6,7 @@ import { useAuth } from './AuthContext.jsx';
 import { importWithReload, isChunkError, reloadForNewVersion } from './reload.js';
 import { useSite } from '../lib/site.js';
 import { AREA_HELP, AREA_LABEL, hasArea } from '../lib/teamAreas.js';
+import Illustration from '../components/Illustration.jsx';
 
 /**
  * Building blocks for the route table in src/router.jsx: lazy page and layout loaders (with the one-time reload on a
@@ -68,7 +69,8 @@ export const area = (name) => (el) => <RequireArea name={name}>{el}</RequireArea
 
 export function NotFound() {
   return (
-    <div className="mx-auto max-w-md px-4 py-24 text-center">
+    <div className="mx-auto max-w-md px-4 py-20 text-center">
+      <Illustration scene="fleet" className="mx-auto mb-2 w-48" />
       <p className="text-5xl font-semibold text-muted/40 tabular">404</p>
       <h1 className="mt-3 text-lg font-semibold">Page not found</h1>
       <p className="mt-1 text-sm text-muted">The page you're looking for doesn't exist or was moved.</p>

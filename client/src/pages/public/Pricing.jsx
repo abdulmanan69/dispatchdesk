@@ -6,6 +6,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, Loading, ErrorState } from '../../components/ui.jsx';
 import PlanCard from '../../components/billing/PlanCard.jsx';
 import { SectionHead, FaqList, CtaBand, WALKTHROUGH_URL } from './sections.jsx';
+import Illustration from '../../components/Illustration.jsx';
+
 
 const lim = (v) => (v < 0 ? 'Unlimited' : v.toLocaleString('en-US'));
 const ROWS = [
@@ -33,6 +35,7 @@ export default function Pricing() {
     <section className="relative isolate overflow-hidden border-b border-line">
       <div aria-hidden className="pub-hero-bg absolute inset-0 -z-10" />
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+        <Illustration scene="pricing" className="mx-auto -mt-6 mb-2 w-44" />
         <p className="mb-3 text-[13px] font-semibold text-c-teal">Pricing</p>
         <h1 className="text-[34px] font-semibold tracking-[-0.025em] text-fg sm:text-[46px]">Simple plans for dispatchers</h1>
         <p className="mt-4 text-[17px] leading-7 text-fg-2">Try every Pro feature free for {q.data?.trial?.days || 14} days, no card needed. Then choose the plan that fits: higher limits, scheduled lead generation, the advanced AI dispatcher or a team.</p>

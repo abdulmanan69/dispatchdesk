@@ -220,3 +220,19 @@ body {
 /* Signature: a dashed road line joins the stops of a route (the first steps on the dashboard). */
 .route-stops { position: relative; }
 .route-stops::before { content: ""; position: absolute; left: 19px; top: 28px; bottom: 28px; border-left: 2px dashed var(--line-strong); }
+
+/* Illustrations (client/src/components/Illustration.jsx): three inks that follow the theme. */
+.iso {
+  --iso-line: #1c2227; --iso-solid: #1c2227; --iso-paper: #ffffff; --iso-mid: #d5dade;
+  --iso-accent: var(--color-brand-600); --iso-soft: var(--color-brand-100); --iso-hi: var(--color-signal-500);
+  overflow: visible;
+}
+/* Size defaults sit in the base layer so a width or "hidden" utility class on the svg still wins. */
+@layer base {
+  .iso { display: block; width: 100%; height: auto; }
+}
+.dark .iso {
+  --iso-line: #d4d4d8; --iso-solid: #0a0a0b; --iso-paper: #232325; --iso-mid: #3f3f46;
+  --iso-accent: var(--color-brand-400); --iso-soft: var(--color-brand-900); --iso-hi: var(--color-signal-400);
+}
+.iso-legal { width: 150px; margin: 0 0 4px -8px; }

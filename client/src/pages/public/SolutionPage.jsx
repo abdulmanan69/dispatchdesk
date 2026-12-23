@@ -10,6 +10,9 @@ import { NotFound } from '../../context/routes.jsx';
 import { Chip, CtaBand } from './sections.jsx';
 import { areaBySlug } from './featureIcons.js';
 import Faq from './Faq.jsx';
+import Illustration from '../../components/Illustration.jsx';
+import { sceneForSlug } from '../../../../server/src/content/illustrations/pick.js';
+
 import { SOLUTION_BY_SLUG } from '../../../../server/src/content/solutionPages.js';
 
 const LINK = /\[([^\]]+)\]\((\/[^)\s]*)\)/g;
@@ -53,7 +56,8 @@ export default function SolutionPage() {
         <div aria-hidden className="pub-hero-bg absolute inset-0 -z-10" />
         <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 lg:pb-16">
           <Breadcrumbs trail={trail} />
-          <div className="mt-10 max-w-3xl">
+          <div className="mt-10 grid items-center gap-8 lg:grid-cols-[minmax(0,48rem)_minmax(0,1fr)]">
+          <div>
             <p className="text-[13px] font-semibold text-c-teal">{p.eyebrow}</p>
             <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[46px]">{p.h1}</h1>
             <p className="mt-5 text-[18px] leading-8 text-fg-2">{p.intro}</p>
@@ -62,6 +66,8 @@ export default function SolutionPage() {
               <Button size="lg" variant="secondary" to="/features">See all features</Button>
             </div>
             <p className="mt-3 text-sm text-muted">14 days of every Pro feature, no card needed.</p>
+          </div>
+          <Illustration scene={sceneForSlug(p.slug)} className="mx-auto w-full max-w-[300px] lg:mr-0" />
           </div>
         </div>
       </section>

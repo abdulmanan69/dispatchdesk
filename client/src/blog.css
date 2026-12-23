@@ -15,8 +15,8 @@
 .blog-hero { padding: 40px 0 28px; max-width: 46rem; }
 .blog-hero h1 { font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; margin: 0; }
 @media (min-width: 640px) { .blog-hero h1 { font-size: 46px; } }
-.blog-hero > p { margin: 14px 0 0; font-size: 18px; line-height: 1.6; color: var(--fg-2); }
-.blog-hero > p a { color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 3px; }
+.blog-hero > p, .blog-hero > div > p:not(.blog-eyebrow) { margin: 14px 0 0; font-size: 18px; line-height: 1.6; color: var(--fg-2); }
+.blog-hero > p a, .blog-hero > div > p a { color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 3px; }
 .blog-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .blog-cats a { font-size: 13.5px; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg-2); text-decoration: none; transition: color .15s, border-color .15s, background-color .15s; }
 .blog-cats a:hover { border-color: var(--line-strong); color: var(--fg); }
@@ -153,4 +153,11 @@
 .blog-ssr-head nav { display: flex; gap: 16px; }
 .blog-ssr-head nav a { color: var(--fg-2); text-decoration: none; }
 
-.dark .blog-body a, .dark .blog-cta-links a, .dark .blog-author p a, .dark .blog-hero > p a, .dark .blog-empty a { color: var(--color-brand-300); }
+.dark .blog-body a, .dark .blog-cta-links a, .dark .blog-author p a, .dark .blog-hero > p a, .dark .blog-hero > div > p a, .dark .blog-empty a { color: var(--color-brand-300); }
+
+/* Illustration beside the blog headings (server/src/content/illustrations). */
+.blog-art { display: none; }
+@media (min-width: 900px) {
+  .blog-with-art { display: grid; grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); align-items: center; gap: 32px; max-width: none; }
+  .blog-art { display: block; justify-self: end; width: 100%; max-width: 250px; }
+}
