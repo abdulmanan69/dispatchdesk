@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Trash2, ArrowUp, ArrowDown, Phone, Mail, ClipboardCheck, Save, MessageSquare, Play, UserPlus, X, Sparkles } from 'lucide-react';
+import { Plus, Trash2, ArrowUp, ArrowDown, Phone, Mail, ClipboardCheck, Save, MessageSquare, Play, UserPlus, X, Sparkles, Check } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation } from '../../lib/hooks.js';
 import { dateTime, label } from '../../lib/format.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { Badge, Button, Card, Checkbox, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, Pagination, Select, Tabs, Textarea } from '../../components/ui.jsx';
+import { Badge, Button, Card, Checkbox, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, Pagination, Select, Tabs, Textarea, cx } from '../../components/ui.jsx';
 import { Modal, useConfirm } from '../../components/Modal.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import CarrierPicker from '../../components/followups/CarrierPicker.jsx';
+import { SEQUENCE_STARTERS, starterSteps, starterSummary } from './sequenceStarters.js';
 
 const DEFAULT_STEPS = [
   { dayOffset: 0, type: 'call', instructions: 'Intro call — confirm equipment, lanes and whether they need a dispatcher.' },
@@ -18,6 +19,7 @@ const DEFAULT_STEPS = [
   { dayOffset: 3, type: 'call', instructions: 'Second call — reference the email, handle objections.' },
   { dayOffset: 6, type: 'task', instructions: 'Final follow-up — text or call, then archive if no reply.' },
 ];
+const BLANK_STEPS = [{ dayOffset: 0, type: 'call', instructions: '', subject: '', body: '', templateId: '', aiMode: 'off', aiBrief: '' }];
 const ICON = { call: Phone, email: Mail, text: MessageSquare, task: ClipboardCheck };
 // Settings that re-time the upcoming steps of carriers already in the sequence (PUT /api/sequences/:id).
 const TIMING = ['respectBusinessHours', 'windowStartHour', 'windowEndHour', 'skipWeekends'];
@@ -59,6 +61,9 @@ export default function SequenceEditor() {
   const q = useQuery({ queryKey: ['sequences', id], queryFn: () => api.get(`/api/sequences/${id}`), enabled: !isNew });
   const templates = useQuery({ queryKey: ['email', 'templates'], queryFn: () => api.get('/api/email/templates'), retry: false });
   const [form, setForm] = useState(null);
+  // New sequence: the starter on screen ('blank', a starter key, or null for the default steps) and what it filled in.
+  const [starter, setStarter] = useState(null);
+  const [filled, setFilled] = useState(null);
 
   useEffect(() => {
     if (isNew) setForm({ name: '', description: '', active: true, respectBusinessHours: true, windowStartHour: 9, windowEndHour: 17, skipWeekends: true, maxEmailsPerDay: 50, steps: DEFAULT_STEPS });
@@ -117,6 +122,26 @@ export default function SequenceEditor() {
 
   const tmplItems = templates.data?.items || [];
 
+  // A starter replaces the name, description and steps. Steps the user changed since the last fill are asked about first.
+  const fillFrom = async (key) => {
+    if (key === starter) return;
+    const st = SEQUENCE_STARTERS.find((x) => x.key === key);
+    const before = filled || { name: '', description: '', steps: JSON.stringify(DEFAULT_STEPS) };
+    if (JSON.stringify(form.steps) !== before.steps && !(await confirm({
+      title: 'Replace the steps?', message: 'The steps you changed are replaced by this starter. Settings such as send hours stay.', confirmLabel: 'Replace steps',
+    }))) return;
+    const steps = st ? starterSteps(st) : BLANK_STEPS.map((s) => ({ ...s }));
+    const next = { name: st?.name || '', description: st?.description || '', steps };
+    setForm((f) => ({
+      ...f, steps,
+      // A name or description the user typed stays.
+      name: f.name.trim() && f.name !== before.name ? f.name : next.name,
+      description: f.description.trim() && f.description !== before.description ? f.description : next.description,
+    }));
+    setFilled({ ...next, steps: JSON.stringify(steps) });
+    setStarter(key);
+  };
+
   return (
     <div className="max-w-5xl">
       <PageHeader breadcrumb={<Link to="/app/sequences" className="hover:underline">Sequences</Link>} title={isNew ? 'New sequence' : form.name || 'Sequence'}
@@ -132,6 +157,7 @@ export default function SequenceEditor() {
       )}
       {tab === 'enrollments' && !isNew ? <Enrollments id={id} stats={q.data} /> : (
         <form onSubmit={submit} className="space-y-4">
+          {isNew && canEdit && <StarterPicker value={starter} onPick={fillFrom} />}
           <Card title="Settings">
             <fieldset disabled={!canEdit} className="grid gap-3 sm:grid-cols-2">
               <Field label="Name" required><Input value={form.name} onChange={(e) => set('name', e.target.value)} required maxLength={120} /></Field>
@@ -194,6 +220,36 @@ export default function SequenceEditor() {
         </form>
       )}
     </div>
+  );
+}
+
+/** Starter cards for a new sequence: one click fills in the name, description and steps. */
+function StarterPicker({ value, onPick }) {
+  const card = (on) => cx('relative rounded-lg border p-3 text-left transition-ui', on ? 'border-brand-600 bg-brand-50/60 ring-1 ring-brand-600 dark:bg-brand-900/20' : 'border-line bg-surface hover:bg-surface-2');
+  const tick = <Check className="absolute right-2.5 top-2.5 size-4 text-brand-700 dark:text-brand-300" aria-hidden />;
+  return (
+    <Card title="Start from a starter">
+      <p className="-mt-1 mb-3 text-[13px] text-fg-2">Pick one to fill in the steps, the days and the wording. Change anything after. Nothing is sent until you enroll carriers.</p>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {SEQUENCE_STARTERS.map((st) => {
+          const on = value === st.key;
+          return (
+            <button key={st.key} type="button" aria-pressed={on} onClick={() => onPick(st.key)} className={card(on)}>
+              {on && tick}
+              <span className="block pr-5 text-sm font-medium">{st.title}</span>
+              <span className="mt-0.5 block text-xs text-fg-2">{st.why}</span>
+              <span className="mt-1.5 block text-[11.5px] text-muted">{starterSummary(st)}</span>
+              <span className="block text-[11.5px] text-muted">{st.pairsWith}</span>
+            </button>
+          );
+        })}
+        <button type="button" aria-pressed={value === 'blank'} onClick={() => onPick('blank')} className={card(value === 'blank')}>
+          {value === 'blank' && tick}
+          <span className="block pr-5 text-sm font-medium">Start blank</span>
+          <span className="mt-0.5 block text-xs text-fg-2">One empty call step. Add your own steps and wording.</span>
+        </button>
+      </div>
+    </Card>
   );
 }
 

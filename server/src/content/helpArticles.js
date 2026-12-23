@@ -77,7 +77,7 @@ const SEQUENCES = [
       {
         title: 'Add the steps',
         body: [
-          { p: 'A new sequence starts with a few example steps. Change them to fit how you work.' },
+          { p: 'A new sequence starts with a few example steps. Under **Start from a starter** at the top you can click a card, such as **New MC launch** or **Re-engage a quiet lead**, to fill in its steps, days and wording, or **Start blank** for one empty step. Change anything to fit how you work.' },
           { ol: [
             'Every step has a **Day** and a **Type**: Call, Email, Text or Task.',
             'For an Email step, choose who writes it under **Written by**: **Template** (your own words), **AI writes and sends**, or **AI writes, I approve**.',
