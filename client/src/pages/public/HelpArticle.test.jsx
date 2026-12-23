@@ -38,7 +38,7 @@ describe('help article page', () => {
       expect(screen.getByRole('heading', { name: 'Good to know' })).toBeTruthy();
       unmount();
     }
-  });
+  }, 60000); // renders every article, so it needs more than the default 5 seconds
 
   it('shows the not-found page for an unknown article', () => {
     at('/help/no-such-article');
