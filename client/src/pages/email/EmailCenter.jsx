@@ -406,7 +406,7 @@ function Suppressions() {
     <Card title="Do-not-email list" bodyClass="p-0">
       {/* The add form sits in the body, not the header, so it can wrap on a phone. */}
       <div className="space-y-2 border-b border-line px-4 py-2.5">
-        <p className="text-xs text-muted">Addresses here are never emailed — manually added, unsubscribed through your email footer, or bounced. Scheduled emails to them are canceled.</p>
+        <p className="text-xs text-muted">Addresses here are never emailed: manually added, unsubscribed through your email footer, or bounced. Scheduled emails to them are canceled and your carriers with that address are marked Do not email. Removing an address here does not clear that mark on the carrier.</p>
         <div className="flex flex-wrap items-center gap-2">
           <form className="flex min-w-0 flex-1 gap-2 sm:flex-none" onSubmit={(e) => { e.preventDefault(); add.mutate({ email }); }}>
             <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@company.com" className="min-w-0 flex-1 sm:w-56 sm:flex-none" aria-label="Email to suppress" />

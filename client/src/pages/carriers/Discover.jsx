@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Save, Info, CheckCircle2, AlertTriangle, Play, Users } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useApiMutation } from '../../lib/hooks.js';
 import { US_STATES, date, dateTime } from '../../lib/format.js';
 import { Badge, Button, Card, Checkbox, DataTable, EmptyState, ErrorState, Field, Input, Loading, PageHeader, Select } from '../../components/ui.jsx';
@@ -26,6 +27,8 @@ const hiddenReasonText = (r) => HIDDEN_REASONS.filter(([k]) => r?.[k] > 0).map((
 export default function Discover() {
   const [params] = useSearchParams();
   const confirm = useConfirm();
+  // Source notes (rate limits, missing keys) are for administrators, who can act on them.
+  const admin = !!useAuth()?.can?.('admin.settings');
   // ?state=XX (from the market map) pre-fills the state filter.
   const [form, setForm] = useState(() => ({ ...INITIAL, state: /^[A-Z]{2}$/.test(params.get('state') || '') ? params.get('state') : INITIAL.state }));
   const [lead, setLead] = useState(() => ({ ...LEAD_FILTER_DEFAULTS }));
@@ -94,7 +97,7 @@ export default function Discover() {
   const mobileRow = (r, { selected: on, toggle }) => (
     <div className="flex items-start gap-3">
       {r.existsInCrm ? <span className="size-4 shrink-0" aria-hidden /> : (
-        <span onClick={(e) => e.stopPropagation()} className="pt-0.5"><Checkbox aria-label={`Select ${r.companyName}`} checked={on} onChange={toggle} /></span>
+        <span onClick={(e) => e.stopPropagation()} className="pt-0.5"><Checkbox aria-label={`Select ${r.companyName}`} checked={on} disabled={r.existsInCrm} onChange={toggle} /></span>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
@@ -145,7 +148,7 @@ export default function Discover() {
       <div className="mb-4 flex flex-wrap gap-2 text-xs">
         {census && <Badge color="green">{census.label}: available</Badge>}
         {qc && <Badge color={qc.configured ? 'green' : 'gray'}>{qc.label}: {qc.configured ? 'configured' : 'not configured'}</Badge>}
-        {census?.note && <span className="text-muted">{census.note}</span>}
+        {admin && census?.note && <span className="text-muted">{[census.note, census.adminNote, qc?.adminNote].filter(Boolean).join(' ')}</span>}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
@@ -251,6 +254,7 @@ export default function Discover() {
                   {results.data.hiddenByFilters} hidden by filters{hiddenReasonText(results.data.hiddenReasons) ? ` (${hiddenReasonText(results.data.hiddenReasons)})` : ''}.</p>
               )}
               <DataTable dense columns={columns} rows={rows} selected={selected} mobileRow={mobileRow}
+                isSelectable={(r) => !r.existsInCrm} unselectableTitle="Already in your list"
                 onSelect={(s) => setSelected(new Set([...s].filter((id) => selectable.has(id))))}
                 empty={<EmptyState title="No carriers match">Widen the filters — e.g. remove the city or fleet-size limits.</EmptyState>} />
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs text-muted">

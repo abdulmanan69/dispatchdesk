@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, Loader2, OctagonX, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { date, dateTime, num, phoneFmt } from '../../lib/format.js';
 import { Badge, Button, Card, EmptyState, ErrorState, Loading, cx } from '../ui.jsx';
 import { Modal } from '../Modal.jsx';
@@ -364,12 +365,16 @@ function DriversSection({ drivers: d, mileage: m }) {
 }
 
 const LIVE_NOTE = {
-  not_configured: 'BASIC percentiles and the live allowed-to-operate status come from FMCSA QCMobile, which needs the free FMCSA web key. An admin can add it in Admin → Integrations.',
+  not_configured: 'BASIC percentiles and the live allowed-to-operate status come from FMCSA QCMobile, which is not connected on this DispatchDesk site.',
   failed: 'Live safety data (FMCSA QCMobile) is not available right now.',
   not_found: 'FMCSA QCMobile has no safety record for this USDOT number.',
 };
 
+// Only administrators can act on a missing key, so only they are told where to add it.
+const LIVE_ADMIN_NOTE = ' Add the free FMCSA web key in Admin → Settings → Integrations.';
+
 function SafetySection({ s, anchor }) {
+  const admin = !!useAuth()?.can?.('admin.settings');
   if (!s?.available) return <Section title="Safety rating" anchor={anchor}><Unavailable /></Section>;
   return (
     <Section title="Safety rating" anchor={anchor}>
@@ -381,7 +386,7 @@ function SafetySection({ s, anchor }) {
         {s.oosDate && <Row k="Out of service"><Chip tone="red">Since {day(s.oosDate)}</Chip></Row>}
       </Rows>
       {!s.rating && <p className="text-xs text-muted">Most small carriers are never rated: FMCSA rates a carrier only after an on-site compliance review.</p>}
-      {!s.live ? <p className="text-xs text-muted">{LIVE_NOTE[s.liveStatus] || LIVE_NOTE.failed}</p> : (
+      {!s.live ? <p className="text-xs text-muted">{LIVE_NOTE[s.liveStatus] || LIVE_NOTE.failed}{admin && s.liveStatus === 'not_configured' ? LIVE_ADMIN_NOTE : ''}</p> : (
         <div>
           <h4 className="mb-1.5 text-[13px] font-medium text-fg-2">BASIC percentiles (SMS)</h4>
           {s.basics == null ? <Unavailable /> : !s.basics.length ? <p className="text-sm text-muted">No BASIC measures on record.</p> : (

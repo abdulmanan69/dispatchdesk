@@ -25,7 +25,7 @@ export default function CheckCallModal({ trip, truck, onClose, onSaved }) {
     const shift = parseHours(hours.shift);
     const cycle = parseHours(hours.cycle);
     if ([drive, shift, cycle].some((v) => Number.isNaN(v))) { setError('Write hours as 6:30 or 6.5'); return; }
-    if ((drive ?? 0) > 660 || (shift ?? 0) > 840 || (cycle ?? 0) > 4200) { setError('Hours left cannot be more than 11, 14 and 70'); return; }
+    if ((drive ?? 0) > 660 || (shift ?? 0) > 840 || (cycle ?? 0) > 4200) { setError('At most 11, 14 and 70 hours'); return; }
     setError(null);
     const hos = drive != null || shift != null || cycle != null ? { driveLeftMin: drive, shiftLeftMin: shift, cycleLeftMin: cycle } : null;
     save.mutate({

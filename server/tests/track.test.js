@@ -69,6 +69,15 @@ describe('live location via driver links', () => {
     expect((await pub().get('/api/public/track/not-a-real-token-123456')).status).toBe(410);
   });
 
+  it('driver page names the dispatcher\'s own company, never the carrier as the dispatch company', async () => {
+    // No business name on the profile and no team: nothing to show.
+    expect((await pub().get(`/api/public/track/${token}`)).body.dispatcherCompany).toBeNull();
+    await prisma.user.update({ where: { id: A.user.id }, data: { companyName: '  Dana Dispatch LLC ' } });
+    const res = await pub().get(`/api/public/track/${token}`);
+    expect(res.body).toMatchObject({ company: 'Lone Star Haulers', dispatcher: 'Dana', dispatcherCompany: 'Dana Dispatch LLC' });
+    await prisma.user.update({ where: { id: A.user.id }, data: { companyName: null } });
+  });
+
   it('consent claims the link for this phone; pings need that phone and are throttled', async () => {
     expect((await pub().post(`/api/public/track/${token}/ping`).send({ lat: 32.8, lng: -96.8 })).status).toBe(409);
     const consent = await as(pub().post(`/api/public/track/${token}/consent`), IPHONE).send({ signals: { touch: true, coarse: true, width: 390 } });

@@ -181,7 +181,7 @@ export default function ReviewQueue() {
                   </div>
                 </div>
               )}
-              empty={<EmptyState icon={ClipboardCheck} title="Nothing waiting for approval">Sequence email steps set to &quot;AI writes, I approve&quot; wait here until you approve them.</EmptyState>} />
+              empty={<EmptyState icon={ClipboardCheck} title="Nothing waiting for approval">AI emails wait here until you approve them: sequence steps set to &quot;AI writes, I approve&quot;, AI emails held back for a check, and rate negotiation emails set to approve each one.</EmptyState>} />
             <div className="px-3"><Pagination page={data.page} pages={data.pages} total={data.total} onPage={setPage} /></div>
           </>
         )}

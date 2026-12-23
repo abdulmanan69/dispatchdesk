@@ -322,8 +322,8 @@ export default function TruckPanel({ truck, onClose, onPlan, onEdit, onAdvance, 
           <div className="grid gap-2">
             <Button size="sm" variant="secondary" icon={Pencil} onClick={onEdit}>Update status or location</Button>
             <Button size="sm" variant="secondary" icon={Activity} onClick={onTrail} aria-pressed={trailOn}>{trailOn ? 'Hide' : 'Show'} last 24 h trail</Button>
-            <Button size="sm" variant="ghost" icon={StickyNote} to={`/app/carriers/${truck.id}`}>Notes</Button>
-            <Button size="sm" variant="ghost" icon={FileText} to={`/app/carriers/${truck.id}`}>Documents</Button>
+            <Button size="sm" variant="ghost" icon={StickyNote} to={`/app/carriers/${truck.id}?tab=notes`}>Notes</Button>
+            <Button size="sm" variant="ghost" icon={FileText} to={`/app/carriers/${truck.id}?tab=documents`}>Documents</Button>
             <Button size="sm" variant="ghost" icon={ExternalLink} to={`/app/carriers/${truck.id}`}>Carrier profile</Button>
           </div>
         )}

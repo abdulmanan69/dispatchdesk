@@ -55,13 +55,19 @@ export default function CallScripts() {
     requestAnimationFrame(() => { if (el) { el.focus(); el.setSelectionRange(start + token.length, start + token.length); } });
   };
 
-  const startNew = () => { setSelectedId('new'); setForm(EMPTY); setView('edit'); };
   const duplicate = () => { setSelectedId('new'); setForm({ ...form, id: null, name: `${form.name} (copy)` }); };
   const sample = {
     company: 'Ferrowyn Transport LLC', first_name: 'Marcus', contact_name: 'Marcus Hill', mc: '000000', dot: '0000000', city: 'Shreveport', state: 'LA', equipment: 'dry van',
     my_name: user?.name, my_first_name: user?.name?.split(' ')[0], my_phone: user?.phone,
   };
   const dirty = form.id ? (() => { const s = items.find((x) => x.id === form.id); return s && (s.name !== form.name || s.body !== form.body || s.category !== form.category); })() : !!(form.name || form.body);
+
+  // Opening another script or starting a new one replaces the editor: ask first when there are unsaved changes.
+  const canLeave = async () => !dirty || confirm({
+    title: 'Discard unsaved changes?', message: `Your changes to "${form.name || 'Untitled script'}" are not saved yet.`, confirmLabel: 'Discard changes', danger: true,
+  });
+  const startNew = async () => { if (!(await canLeave())) return; setSelectedId('new'); setForm(EMPTY); setView('edit'); };
+  const openScript = async (id) => { if (id === selectedId || !(await canLeave())) return; setSelectedId(id); setView('edit'); };
 
   const grouped = SCRIPT_CATEGORIES.map((c) => [c, items.filter((s) => s.category === c)]).filter(([, list]) => list.length);
 
@@ -88,7 +94,7 @@ export default function CallScripts() {
                   <div key={cat}>
                     <div className="mb-1 px-3 text-xs text-muted">{label(cat)}</div>
                     {list.map((s) => (
-                      <button key={s.id} type="button" onClick={() => { setSelectedId(s.id); setView('edit'); }}
+                      <button key={s.id} type="button" onClick={() => openScript(s.id)}
                         className={cx('block w-full truncate rounded-lg px-3 py-2 text-left text-sm transition-ui', s.id === selectedId ? 'bg-surface-2 font-medium text-fg' : 'text-fg-2 hover:bg-surface-2/60 hover:text-fg')}>
                         {s.name}
                       </button>

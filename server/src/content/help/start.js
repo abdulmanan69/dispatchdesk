@@ -363,7 +363,7 @@ export const ARTICLES = [
             '**Open the log-call form as soon as a call starts** opens the form right after your click. A timer runs from that click, so the call length is filled in for you.',
             '**Power dialer: move to the next carrier after you save** loads the next carrier in a dialer session when you save a call.',
             'The calling hours switch warns you before a call outside 8 AM to 7 PM on weekdays in the carrier’s local time. You can still call after you confirm.',
-            '**Log unanswered and busy calls automatically** works only with the Twilio bridge. It logs those calls and schedules a follow-up for the next business day.',
+            '**Log unanswered and busy calls automatically** works only with the Twilio bridge. It logs those calls and schedules a follow-up about a day later, inside business hours in the carrier’s time.',
             'Click **Save calling settings**.',
           ] },
           { img: img('how-to-set-up-calling', '05-automation.jpg', 1280, 618, 'The Automation around each call card with its four switches and the Save calling settings button marked') },
@@ -487,8 +487,8 @@ export const ARTICLES = [
         body: [
           { p: 'The **Notification preferences** card has five switches. Each one saves the moment you click it.' },
           { ol: [
-            '**In-app notifications** covers reminders in the bell inside the app.',
-            '**Email notifications** lets DispatchDesk send you email itself. The daily digest needs it when you have no mailbox connected.',
+            '**In-app notifications** covers community replies and follow-up reminders in the bell. All other notifications always show in the bell.',
+            '**Email notifications** lets the daily digest come by platform email when you have no mailbox connected. It needs a verified email address.',
             '**Follow-up reminders** alerts you when a follow-up is due, in the app and by push on devices where push is on.',
             '**Daily digest email** sends one email each morning. See the last step of this guide.',
             '**Community replies** alerts you when someone replies to your posts or comments in the Community.',
@@ -658,7 +658,7 @@ export const ARTICLES = [
       {
         title: 'Open the jump menu',
         body: [
-          { p: 'Press **Ctrl+K** on Windows or **⌘K** on a Mac, on any page. You can also click **Jump to** in the top bar, or press **/** when you are not typing in a field.' },
+          { p: 'Press **Ctrl+K** on Windows or **⌘K** on a Mac, on any page. You can also click **Jump to** in the top bar, or press **/** when you are not typing in a field. On the Follow-ups page, **/** jumps to that page’s search box instead.' },
           { ol: [
             'Type here to search. Without typing, you get the lists below.',
             '**Actions** start something: **Add carrier**, **Log a load**, **Start dialer session**, **New email**, **Ask the AI dispatcher**, **FMCSA lookup by USDOT or MC** and **Calculate rate per mile**.',
@@ -720,7 +720,7 @@ export const ARTICLES = [
         body: [
           { ul: [
             '**Alt+M** opens the market map from any page.',
-            '**N** on the Follow-ups page starts a new follow-up.',
+            '**N** on the Follow-ups page starts a new follow-up, and **/** jumps to its search box.',
             'In the AI dispatcher, **Enter** sends your message and **Shift+Enter** starts a new line.',
             '**Esc** closes the open window or menu.',
           ] },

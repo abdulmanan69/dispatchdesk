@@ -122,6 +122,8 @@ r.get('/me', ah(async (req, res) => {
       managedByTeam: !!teamOwned, isOwner: subscription.userId === req.user.id, hasPortal: !!subscription.stripeCustomerId,
       granted: !subscription.stripeSubscriptionId && !subscription.stripeCheckoutId && subscription.provider !== 'manual',
       manual: subscription.provider === 'manual',
+      // Cancel and resume work only for a subscription the payment provider runs (ownedLiveSubscription below).
+      cancelable: subscription.userId === req.user.id && !!subscription.stripeSubscriptionId,
     },
     trial: trial ? { enabled: true, active: trial.active, locked: trial.locked, endsAt: trial.endsAt, daysLeft: trial.daysLeft, planName: trial.planName } : null,
     pendingSubscription: pending && { id: pending.id, status: pending.status, planKey: pending.plan.key, createdAt: pending.createdAt },

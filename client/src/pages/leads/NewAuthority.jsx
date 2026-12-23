@@ -170,7 +170,7 @@ export default function NewAuthority() {
           </div>
         )}>
         {!/^[A-Z]{2}$/.test(state) ? (
-          <EmptyState icon={BadgePlus} title="Pick a state">New registrations come from the public FMCSA census, one state at a time.</EmptyState>
+          <EmptyState icon={BadgePlus} title="Pick a state">New registrations come from the public FMCSA census, one state at a time. Only carriers with an MC number and a phone number are listed.</EmptyState>
         ) : q.isLoading ? <Loading label="Reading the FMCSA census…" /> : q.isError ? (
           <ErrorState error={q.error} onRetry={q.refetch} title="FMCSA census search failed" />
         ) : (
@@ -198,7 +198,7 @@ export default function NewAuthority() {
               )}
               empty={<EmptyState title="No carriers in this window">The census may not have records this recent yet{q.data.newestRecord ? ` (newest in ${state}: ${date(q.data.newestRecord)})` : ''}. Try a wider window or another state.</EmptyState>} />
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs text-muted">
-              <span className="flex min-w-0 items-start gap-1.5"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />Registered is the USDOT add date in the FMCSA census; the MC grant can come later. Authority is from FMCSA licensing: active means active authority with insurance on file. Equipment is inferred from the census cargo classes. Calling an unsaved carrier saves it first so the call is logged.</span>
+              <span className="flex min-w-0 items-start gap-1.5"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />Only carriers with an active USDOT number, an MC number and a phone number are listed. Registered is the USDOT add date in the FMCSA census; the MC grant can come later. Authority is from FMCSA licensing: active means active authority with insurance on file. Equipment is inferred from the census cargo classes. Calling an unsaved carrier saves it first so the call is logged.</span>
               <span className="flex items-center gap-2">
                 <Button size="sm" variant="secondary" disabled={offset === 0} onClick={() => set({ offset: Math.max(0, offset - LIMIT) })}>Previous</Button>
                 <span className="tabular">{items.length ? `${offset + 1}–${offset + items.length}` : '0'}</span>

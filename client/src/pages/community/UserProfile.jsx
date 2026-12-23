@@ -15,7 +15,7 @@ export default function UserProfile() {
   const q = useQuery({ queryKey: ['community', 'user', userId], queryFn: () => api.get(`/api/community/users/${userId}`) });
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <Link to="/community" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" />Community</Link>
+      <Link to={user ? '/app/community' : '/community'} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" />Community</Link>
       <QueryState query={q}>
         {({ user: u, posts, listings }) => (
           <div className="grid gap-5 md:grid-cols-[260px_1fr]">

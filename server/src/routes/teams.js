@@ -94,7 +94,7 @@ async function assertSeat(teamId, { includePending = false } = {}) {
   const members = await prisma.teamMember.count({ where: { teamId } });
   const pending = includePending ? await prisma.invitation.count({ where: { teamId, status: 'pending', expiresAt: { gt: new Date() } } }) : 0;
   if (members + pending >= seats) {
-    throw paymentRequired(`Your team subscription has ${seats} seat${seats === 1 ? '' : 's'}. Add seats in Billing before inviting more members.`, { seats, members, pending });
+    throw paymentRequired(`Your team subscription has ${seats} seat${seats === 1 ? '' : 's'}. To invite more people, revoke an open invitation or remove a member first, or contact support to add seats.`, { seats, members, pending });
   }
 }
 

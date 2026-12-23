@@ -1,5 +1,5 @@
 import { decodePolyline, segmentMiles, routeGeometryOf } from './polyline.js';
-import { simulate, clocksAt, freshClocks, normalizeClocks } from './hos.js';
+import { simulate, clocksAt, freshClocks, normalizeClocks, LIMITS } from './hos.js';
 import { locate } from '../market/geo.js';
 import { DEFAULT_TZ, timezoneForState, startOfUserDay, endOfUserDay } from '../../lib/timezones.js';
 
@@ -286,6 +286,8 @@ export function planTruck({ trips, position, routes = {}, hos = null, pace = nul
   // Once a leg cannot be timed (no position, no route), later stops get no ETA rather than a made-up one.
   let ok = !!cursor;
   let prevDock = 0;
+  // Deadhead minutes and pickup window of the first trip when the truck still has to drive to that pickup.
+  let firstPickup = null;
   for (const load of list) {
     const route = routes[load.id] || null;
     const rm = routeMinutesFor(load, route);
@@ -323,9 +325,11 @@ export function planTruck({ trips, position, routes = {}, hos = null, pace = nul
       if (ok && prevDock) segments.push({ onDuty: prevDock });
       if (ok && cursor && origin) {
         const dh = crowMiles(cursor, origin);
-        if (dh > 1) segments.push({ drive: ((dh * ROAD_FACTOR) / ESTIMATE_MPH) * 60 });
+        const dhMin = dh > 1 ? ((dh * ROAD_FACTOR) / ESTIMATE_MPH) * 60 : 0;
+        if (dhMin) segments.push({ drive: dhMin });
         segments.push({ mark: `${load.id}:pickup` });
         const pw = stopWindow(load, 'pickup');
+        if (!out.length && dhMin && pw?.start) firstPickup = { dhMin, start: new Date(pw.start).getTime(), end: new Date(pw.end).getTime() };
         if (pw?.start) segments.push({ waitUntil: new Date(pw.start).getTime() });
         segments.push({ onDuty: (load.freeTimeHours ?? 2) * 60 });
       } else ok = false;
@@ -340,8 +344,17 @@ export function planTruck({ trips, position, routes = {}, hos = null, pace = nul
     out.push(trip);
   }
 
+  // A rested driver whose pickup opens later does not have to set off now: waiting at the dock would use up the
+  // 14-hour day and push a 10-hour rest into the trip. The legal plan has the truck leave in time to be there when the
+  // pickup opens (60 minutes early for a single pickup time). The drive ETA still counts from now.
+  let legalStart = now;
+  if (firstPickup && clocks.shiftLeft >= LIMITS.shift && clocks.driveLeft >= LIMITS.drive) {
+    const deadheadMs = simulate(0, [{ drive: firstPickup.dhMin }], clocks).endMs;
+    const leaveAt = Math.min(firstPickup.start, firstPickup.end - RISK_SLACK_MIN * MIN) - deadheadMs;
+    if (leaveAt > now) legalStart = leaveAt;
+  }
   const plain = simulate(now, segments, null, { legal: false });
-  const legal = simulate(now, segments, clocks, { legal: true });
+  const legal = simulate(legalStart, segments, clocks, { legal: true });
   const flat = [];
   for (const trip of out) {
     for (const s of trip.stops) {

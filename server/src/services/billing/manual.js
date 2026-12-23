@@ -6,6 +6,7 @@ import { notify } from '../../lib/activity.js';
 import { invalidatePlans } from '../../lib/plans.js';
 import { audit } from '../../lib/audit.js';
 import { tronAddress, incomingUsdt, formatMicros } from './tron.js';
+import { trialSettings, trialState } from './trial.js';
 
 /**
  * Manual payments: plans paid outside the app (bank wire, USDT, Taptap Send). The customer starts a payment and gets
@@ -153,6 +154,8 @@ export async function cancelManualPayment(user, id) {
 /**
  * An admin confirms the money arrived: the plan runs for the paid period (renewing the same plan early adds the period
  * to the current end date) and the payment is recorded. Refused while the user pays online (Stripe, Paddle or Polar).
+ * Paid during the free trial: the plan is active at once and the paid period is counted from the day the trial would
+ * have ended, so paying early loses no trial days.
  */
 export async function approveManualPayment(adminId, id, { chain = null } = {}) {
   const claim = await prisma.manualPayment.findUnique({ where: { id }, include: { plan: true, user: { select: { id: true, name: true, email: true } } } });
@@ -166,7 +169,12 @@ export async function approveManualPayment(adminId, id, { chain = null } = {}) {
     orderBy: { createdAt: 'desc' },
   });
   if (existing && existing.planId === claim.planId && !existing.currentPeriodEnd) throw conflict('This user already has this plan with no end date');
-  const base = existing && existing.planId === claim.planId && existing.currentPeriodEnd > now ? existing.currentPeriodEnd : now;
+  let base = existing && existing.planId === claim.planId && existing.currentPeriodEnd > now ? existing.currentPeriodEnd : now;
+  if (!existing) {
+    const [t, owner] = await Promise.all([trialSettings(), prisma.user.findUnique({ where: { id: claim.userId }, select: { createdAt: true, trialDays: true } })]);
+    const trial = owner ? trialState(owner, t.days, now) : null;
+    if (trial?.active) base = trial.endsAt;
+  }
   const end = new Date(base.getTime() + claim.months * MONTH_MS);
   const subData = {
     provider: 'manual', planId: claim.planId, status: 'active', seats: claim.seats, teamId: claim.teamId,

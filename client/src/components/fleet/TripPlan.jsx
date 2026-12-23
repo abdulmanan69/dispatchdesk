@@ -6,7 +6,7 @@ import { relative } from '../../lib/format.js';
 import { Badge, Button, Input, cx } from '../ui.jsx';
 import { RISK, timeIn, windowText, hoursText, parseHours, hoursInput } from './fleetApi.js';
 
-const VIA = { gps: 'GPS', check_call: 'check call', event: 'driver update', none: 'no contact yet' };
+const VIA = { gps: 'GPS', check_call: 'check call', driver_update: 'driver update', dispatch_update: 'dispatch update', event: 'load update', none: 'no contact yet' };
 
 /** Progress bar, remaining miles and both ETAs for the trip under way. */
 function Progress({ trip, stop, plan }) {

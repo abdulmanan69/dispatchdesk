@@ -280,12 +280,15 @@ export function shareView(s, now = Date.now()) {
   };
 }
 
+/** What the public driver page may know about the dispatcher: the name and the business name (team or profile), nothing else. */
+export const SHARE_OWNER_SELECT = { id: true, name: true, companyName: true, teamMembership: { select: { team: { select: { name: true } } } } };
+
 /** Resolve a public token. Returns { share } or { gone: reason }. */
 export async function findShareByToken(token) {
   if (!/^[A-Za-z0-9_-]{16,128}$/.test(String(token || ''))) return { gone: 'invalid' };
   const share = await prisma.locationShare.findUnique({
     where: { tokenHash: sha256(token) },
-    include: { carrier: true, owner: { select: { id: true, name: true } } },
+    include: { carrier: true, owner: { select: SHARE_OWNER_SELECT } },
   });
   if (!share) return { gone: 'invalid' };
   if (share.status === 'stopped') return { gone: 'stopped', share };

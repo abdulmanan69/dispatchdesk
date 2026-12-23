@@ -167,6 +167,8 @@ describe('road routes on trips', () => {
     expect((await B.agent.post(`/api/fleet/trips/${trip.id}/hos`).send({ driveLeftMin: 60 })).status).toBe(404);
     const res = await A.agent.get(`/api/fleet/carriers/${truck.id}/plan`);
     expect(res.status).toBe(200);
+    // The last contact here is the dispatcher's own status change and hours entry, not a driver update.
+    expect(res.body.checkCall).toMatchObject({ via: 'dispatch_update', due: false });
     const t0 = res.body.plan.trips[0];
     expect(t0.id).toBe(trip.id);
     expect(t0.progress.pct).toBeGreaterThan(20);

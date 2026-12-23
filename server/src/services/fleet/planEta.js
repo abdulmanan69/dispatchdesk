@@ -8,7 +8,7 @@ import { ROAD_FACTOR } from '../market/geo.js';
 import { ACTIVE_TRIP_STATUSES, pointFor, crowMiles } from './index.js';
 import { latestHos } from './insights.js';
 import { currentClocks } from './progress.js';
-import { planTrip, clocksFromHours, hoursText, LIMITS } from './hos.js';
+import { planTrip, simulate, freshClocks, clocksFromHours, hoursText, LIMITS, PLAN_RISK_SLACK_MIN } from './hos.js';
 
 /**
  * Legal ETA for a trip that is not booked yet: "can this driver legally make the delivery appointment?".
@@ -179,10 +179,20 @@ export async function planEta(user, input, { load = null, now = Date.now() } = {
   const startInput = toInstant(input.startAt, pickupTz);
   const startMs = startInput ? startInput.getTime() : deadhead ? now : pickupWindow?.start ?? now;
   const dwellMin = Math.round((input.dwellHours ?? 2) * 60);
-  const plan = planTrip({
-    startMs, deadheadMin: deadhead?.minutes || 0, pickupWindow, dwellMin, driveMin: leg.minutes, deliveryWindow,
-    clocks, clocksAtMs: clocks ? now : null,
-  });
+  const tripInput = { deadheadMin: deadhead?.minutes || 0, pickupWindow, dwellMin, driveMin: leg.minutes, deliveryWindow, clocks, clocksAtMs: clocks ? now : null };
+  let plan = planTrip({ ...tripInput, startMs });
+  // A truck with a deadhead does not have to leave now for a pickup that opens later: waiting at the dock would use up
+  // the 14-hour day. Without a typed start time, also try setting off just in time to be there when the pickup opens
+  // (60 minutes early for a single pickup time) and keep that plan when it is no later at the delivery.
+  if (deadhead?.minutes > 0 && !startInput && pickupWindow && plan.pickup?.verdict !== 'late') {
+    const deadheadLegalMs = simulate(0, [{ drive: deadhead.minutes }], freshClocks()).endMs;
+    const arriveBy = Math.min(pickupWindow.start, pickupWindow.end - PLAN_RISK_SLACK_MIN * MIN);
+    const lateStart = arriveBy - deadheadLegalMs;
+    if (lateStart > startMs) {
+      const later = planTrip({ ...tripInput, startMs: lateStart });
+      if (later.pickup?.verdict !== 'late' && later.legalEtaMs <= plan.legalEtaMs) plan = later;
+    }
+  }
 
   const assumptions = [];
   assumptions.push(leg.routeSource === 'osrm'

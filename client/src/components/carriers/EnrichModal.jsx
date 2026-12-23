@@ -5,8 +5,18 @@ import { date, label } from '../../lib/format.js';
 import { Modal } from '../Modal.jsx';
 import { Button, Checkbox, ErrorState, Loading } from '../ui.jsx';
 
-const show = (v) => {
+// Plain names for the carrier fields FMCSA can change (server: routes/carriers.js enrich FIELDS).
+const FIELD_LABEL = {
+  dbaName: 'DBA name', dotNumber: 'USDOT number', mcNumber: 'MC number', phone: 'Phone', email: 'Email', address: 'Address',
+  city: 'City', state: 'State', zip: 'ZIP', timezone: 'Time zone', fleetSize: 'Fleet size', drivers: 'Drivers',
+  authorityStatus: 'Authority status', authorityDate: 'Authority date', operatingStatus: 'Operating status',
+  classification: 'Classification', carrierOperation: 'Carrier operation',
+};
+const fieldLabel = (k) => FIELD_LABEL[k] || label(k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase());
+
+const show = (v, k) => {
   if (v == null || v === '') return <span className="text-muted">empty</span>;
+  if (k === 'authorityStatus') return label(v);
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return date(v);
   return String(v);
 };
@@ -33,7 +43,7 @@ export default function EnrichModal({ carrier, onClose }) {
   const toggle = (k) => setPicked((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
   return (
-    <Modal open onClose={onClose} size="lg" title="Enrich from FMCSA"
+    <Modal open onClose={onClose} size="lg" title="Update from FMCSA"
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button disabled={!preview} loading={apply.isPending} onClick={() => apply.mutate([...picked])}>
@@ -54,10 +64,10 @@ export default function EnrichModal({ carrier, onClose }) {
                     <tbody className="divide-y divide-line">
                       {keys.map((k) => (
                         <tr key={k} className="cursor-pointer hover:bg-surface-2/60" onClick={() => toggle(k)}>
-                          <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`Apply ${label(k)}`} checked={picked.has(k)} onChange={() => toggle(k)} /></td>
-                          <td className="px-3 py-2 font-medium">{label(k)}</td>
-                          <td className="px-3 py-2 text-muted">{show(preview.changes[k].from)}</td>
-                          <td className="px-3 py-2">{show(preview.changes[k].to)}</td>
+                          <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`Apply ${fieldLabel(k)}`} checked={picked.has(k)} onChange={() => toggle(k)} /></td>
+                          <td className="px-3 py-2 font-medium">{fieldLabel(k)}</td>
+                          <td className="px-3 py-2 text-muted">{show(preview.changes[k].from, k)}</td>
+                          <td className="px-3 py-2">{show(preview.changes[k].to, k)}</td>
                         </tr>
                       ))}
                     </tbody>

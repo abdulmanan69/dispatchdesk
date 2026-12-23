@@ -57,7 +57,7 @@ export const TOURS = {
     steps: [
       { el: any(byText('div, p, span, label', /^Dial with$/, 'section'), card(/^Session$/)), title: 'Dial with', body: 'Pick the phone service you already use, such as Google Voice or 8x8. Your choice is saved.', side: 'bottom' },
       { el: card(/^Who to work$/), title: 'Who to call', body: 'Your call queue, a prospect list or a sequence. Each carrier\'s local time and calling window are shown.', side: 'right' },
-      { el: byText('button', /^Start$/), title: 'Start the session', body: 'Click Call to open your phone service with the number filled in. Then log the outcome with keys 1 to 8, and the next carrier loads.', side: 'top' },
+      { el: byText('button', /^Start$/), title: 'Start the session', body: 'Click Call to open your phone service with the number filled in. Then log the outcome with keys 1 to 9 and 0, and the next carrier loads.', side: 'top' },
       { body: 'In a sequence, email steps open a ready-to-send email from your mailbox, and text steps open Google Voice with the message copied. Skip either one in a click.', title: 'Email and text steps' },
       { el: byText('a, button', /^Chrome extension$/), title: 'Chrome extension', body: 'Call from any website, and keep the dialer and Google Voice side by side.', side: 'bottom' },
     ],

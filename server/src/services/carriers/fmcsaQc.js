@@ -15,7 +15,9 @@ export async function status() {
   const key = await getSetting('fmcsa.webKey');
   return {
     id, label, available: !!key, configured: !!key, requiresKey: true,
-    note: key ? 'Configured.' : 'Not configured — add an FMCSA webKey (FMCSA_WEBKEY or Admin → Integrations) to enable live authority checks.',
+    note: key ? 'Configured.' : 'Not configured. Live authority checks are off.',
+    // Shown to administrators only (they are the ones who can add the key).
+    adminNote: key ? null : 'Add an FMCSA webKey (FMCSA_WEBKEY or Admin → Settings → Integrations) to turn on live authority checks.',
   };
 }
 

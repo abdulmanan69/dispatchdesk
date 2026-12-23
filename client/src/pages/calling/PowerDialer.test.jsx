@@ -114,3 +114,14 @@ describe('PowerDialer', () => {
     expect(screen.queryByText('Session finished')).not.toBeInTheDocument();
   });
 });
+
+describe('defaultScript', () => {
+  it('opens a carrier script first, not the broker script the list starts with', async () => {
+    const { defaultScript } = await import('./PowerDialer.jsx');
+    const broker = { id: 'a', category: 'broker' }; const follow = { id: 'b', category: 'follow_up' }; const cold = { id: 'c', category: 'cold_call' };
+    expect(defaultScript([broker, cold, follow])).toBe(cold);
+    expect(defaultScript([broker, follow])).toBe(follow);
+    expect(defaultScript([broker])).toBe(broker);
+    expect(defaultScript([])).toBeUndefined();
+  });
+});

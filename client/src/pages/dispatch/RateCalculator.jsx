@@ -93,7 +93,7 @@ export default function RateCalculator() {
           <Card title="Check against a carrier">
             <div className="space-y-3">
               <Field label="Carrier" hint="Pick a customer to see its rules and walk-away rate.">
-                <CarrierPicker value={form.carrierId} onChange={(v) => setForm((x) => ({ ...x, carrierId: v }))} />
+                <CarrierPicker value={form.carrierId} onChange={(v, c) => setForm((x) => ({ ...x, carrierId: v, carrierLabel: c?.companyName || '' }))} />
               </Field>
               <FitCard load={fitLoad} carrierId={form.carrierId} />
             </div>

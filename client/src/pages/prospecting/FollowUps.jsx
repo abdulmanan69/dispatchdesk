@@ -212,8 +212,9 @@ export default function FollowUps() {
       if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setQuickAdd(true); }
       else if (e.key === '/') { e.preventDefault(); searchRef.current?.focus(); }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Capture phase: this runs before the command palette's own "/" handler, which skips a key that is already handled.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
   const filters = { type: type || undefined, priority: priority === '' ? undefined : priority, q: q || undefined, scope };

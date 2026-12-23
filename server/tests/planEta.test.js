@@ -268,6 +268,32 @@ describe('POST /api/plan-eta', () => {
     expect(res.body.stops.map((s) => s.type)).toEqual(['break', 'reset']);
   });
 
+  it('with a deadhead and a pickup that opens later, the truck sets off in time instead of now', async () => {
+    stubOsrm(osrmDalMem);
+    const start = Date.now();
+    const body = {
+      origin: DAL, dest: MEM, dwellHours: 1,
+      pickupWindowStart: iso(start + 9 * H), pickupWindowEnd: iso(start + 11 * H),
+      deliveryWindowStart: iso(start + 16 * H), deliveryWindowEnd: iso(start + 18 * H),
+      deadhead: { from: { lat: 32.3513, lng: -95.3011 } },
+    };
+    const res = await A.agent.post('/api/plan-eta').send(body);
+    expect(res.status).toBe(200);
+    // Leaving now would burn the 14-hour day waiting at the dock and force a 10-hour reset on the way (late).
+    expect(res.body).toMatchObject({ verdict: 'on_time', resets: 0, pickup: { verdict: 'on_time' } });
+    expect(new Date(res.body.startAt).getTime()).toBeGreaterThan(start + 5 * H);
+    expect(new Date(res.body.pickup.legalEta).getTime()).toBeCloseTo(start + 9 * H, -4);
+    expect(new Date(res.body.legalEta).getTime() - start).toBeCloseTo((540 + 60 + 410) * MIN, -4);
+    // A typed start time is kept as it is.
+    const typed = await A.agent.post('/api/plan-eta').send({ ...body, startAt: iso(start) });
+    expect(typed.body).toMatchObject({ verdict: 'late', resets: 1 });
+    expect(new Date(typed.body.startAt).getTime()).toBeCloseTo(start, -4);
+    // A single pickup time: be there 60 minutes early, so the pickup is not "at risk".
+    const single = await A.agent.post('/api/plan-eta').send({ ...body, pickupWindowEnd: null });
+    expect(single.body.pickup.verdict).toBe('on_time');
+    expect(new Date(single.body.pickup.legalEta).getTime()).toBeCloseTo(start + 8 * H, -4);
+  });
+
   it('uses the latest hours report on the carrier’s trips when none are typed', async () => {
     const saved = await A.agent.post(`/api/fleet/trips/${tripA.id}/hos`).send({ driveLeftMin: 60, shiftLeftMin: 120, cycleLeftMin: 600 });
     expect(saved.status).toBe(201);

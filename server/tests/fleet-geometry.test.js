@@ -170,6 +170,28 @@ describe('progress, ETA and risk', () => {
     expect(lost.stops.every((s) => s.eta === null)).toBe(true);
   });
 
+  it('a rested truck with a pickup later today is not planned to wait out its 14-hour day at the dock', () => {
+    // Pickup opens in 9 h, about 2.5 h of deadhead, 2 h loading, 5 h loaded drive, delivery due 18 h from now.
+    const booked = load({
+      status: 'booked', routeMinutes: 300, pickupWindowStart: new Date(now + 540 * MIN), pickupWindowEnd: new Date(now + 660 * MIN),
+      deliveryWindowStart: new Date(now + 1020 * MIN), deliveryWindowEnd: new Date(now + 1080 * MIN),
+    });
+    const plan = planTruck({ trips: [booked], position: { lat: 32.777, lng: -98.52 }, routes: { L1: route }, now });
+    const [pickup, delivery] = plan.stops;
+    // Leaving in time for the appointment: at the dock when it opens, no 10-hour rest on the way, on time.
+    expect((pickup.legalEta - now) / MIN).toBeCloseTo(540, 0);
+    expect((delivery.legalEta - now) / MIN).toBeCloseTo(540 + 120 + 300, 0);
+    expect(plan.legal.rests).toBe(0);
+    expect(plan.risk).toBe('on_time');
+    // The drive ETA still counts from now.
+    expect((pickup.eta - now) / MIN).toBeLessThan(170);
+    // Hours left that are already running: the day has started, so waiting still counts.
+    const hos = { clocks: normalizeClocks({ driveLeftMin: 600, shiftLeftMin: 700, cycleLeftMin: 3000 }), at: new Date(now) };
+    const started = planTruck({ trips: [booked], position: { lat: 32.777, lng: -98.52 }, routes: { L1: route }, hos, now });
+    expect(started.legal.rests).toBe(1);
+    expect(started.risk).toBe('late');
+  });
+
   it('times loads typed without coordinates from the city, never from a state center or a stale route', () => {
     // Loads from the Loads page carry only city and state; a stored route whose ends moved is not used.
     const typed = { id: 'L2', status: 'booked', originCity: 'Dallas', originState: 'TX', destCity: 'Memphis', destState: 'TN', loadedMiles: 452, routeMiles: 5, routeMinutes: 10, freeTimeHours: 2, createdAt: new Date(now) };

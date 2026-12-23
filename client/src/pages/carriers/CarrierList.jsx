@@ -120,7 +120,7 @@ export default function CarrierList() {
     { key: 'authorityStatus', header: 'Authority', render: (c) => <AuthorityBadge status={c.authorityStatus} detail={c.operatingStatus} /> },
     { key: 'stage', header: 'Stage', render: (c) => <StageBadge stage={c.stage} /> },
     { key: 'lastCallAt', header: 'Last call', render: (c) => <span className="whitespace-nowrap text-[13px] text-muted">{c.lastCallAt ? relative(c.lastCallAt) : 'Never called'}</span> },
-    { key: 'lastContactedAt', header: 'Last activity', sortable: true, render: (c) => <span className="whitespace-nowrap text-[13px] text-muted">{c.lastActivityAt ? relative(c.lastActivityAt) : 'No activity'}</span> },
+    { key: 'lastContactedAt', header: <span title="Sorts by your last contact with the carrier (call, text or email)">Last activity</span>, sortable: true, render: (c) => <span className="whitespace-nowrap text-[13px] text-muted">{c.lastActivityAt ? relative(c.lastActivityAt) : 'No activity'}</span> },
     { key: 'resources', header: 'Resources', render: (c) => <ResourceLinks carrier={c} compact /> },
   ];
   if (filters.scope === 'team') columns.push({ key: 'owner', header: 'Owner', render: (c) => c.owner?.name });

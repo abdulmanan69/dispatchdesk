@@ -82,7 +82,7 @@ const CARRIER_LIST = {
           'Under the name you see the USDOT and MC numbers, **High** or **Hot** priority, and the carrier’s tags.',
           'Click the phone number to call through your own phone service. The call starts only when you click. A carrier marked do-not-call shows **Do not call** here.',
           '**Authority** is the operating authority. **Stage** is where the carrier is in your pipeline.',
-          '**Last call** and **Last activity** show how long ago you were in touch.',
+          '**Last call** and **Last activity** show how long ago you were in touch. Sorting by **Last activity** orders the list by your last call, text or email to the carrier.',
           '**Resources** opens public pages about the carrier in a new tab: SAFER, SMS, Licensing, a Google search and a map of the address.',
         ] },
         { img: img('how-to-use-the-carrier-list', '05-columns.jpg', 1280, 624, 'The full carrier table with the sortable headers, the carrier details, the phone number, the Authority and Stage columns, the last contact columns and the Resources links marked') },
@@ -347,7 +347,7 @@ const BULK_EMAIL = {
           'Click **Write email**.',
         ] },
         { img: img('how-to-bulk-email-carriers', '01-choose-email.jpg', 1280, 840, 'Carriers ticked in the Carrier list with Email with a template chosen in the bulk action bar and the Write email button') },
-        { note: 'One bulk email can go to at most 200 carriers. If you select more, DispatchDesk asks you to narrow the selection when you click **Preview**.' },
+        { note: 'One bulk email can go to at most 200 carriers. If you select more, the window tells you to narrow the selection and **Preview** stays off.' },
       ],
     },
     {
@@ -586,12 +586,12 @@ const CARRIER_PAGE = {
       title: 'Company, opportunity and tags',
       body: [
         { ol: [
-          '**Enrich from FMCSA** compares the carrier with the FMCSA record. See [How to update a carrier’s details from FMCSA](/help/how-to-update-a-carrier-from-fmcsa).',
+          '**Update from FMCSA** compares the carrier with the FMCSA record. See [How to update a carrier’s details from FMCSA](/help/how-to-update-a-carrier-from-fmcsa).',
           'The **Company** card shows equipment, authority, operating status, classification, carrier operation, the source of the lead, the date it was added and its owner.',
           'When the carrier has an opportunity, or is already a customer, a card shows it. **Open** takes you there.',
           '**Tags**: type a tag and click **Add**. Click the x on a tag to remove it.',
         ] },
-        { img: img('how-to-use-the-carrier-page', '04-company-opportunity-tags.jpg', 912, 1268, 'The Company card with the Enrich from FMCSA button, the Opportunity card and the Tags card on a carrier page') },
+        { img: img('how-to-use-the-carrier-page', '04-company-opportunity-tags.jpg', 912, 1268, 'The Company card with the Update from FMCSA button, the Opportunity card and the Tags card on a carrier page') },
       ],
     },
     {
@@ -745,14 +745,14 @@ const UPDATE_FMCSA = {
   lead: LEAD,
   steps: [
     {
-      title: 'Open the carrier and click Enrich from FMCSA',
+      title: 'Open the carrier and click Update from FMCSA',
       body: [
         { p: 'Open the carrier from the **Carrier list**. The carrier needs a USDOT or MC number, because that is how FMCSA is searched.' },
         { ol: [
-          'On the **Overview** tab, click **Enrich from FMCSA** on the **Company** card.',
+          'On the **Overview** tab, click **Update from FMCSA** on the **Company** card.',
           'In this example two fields are still empty: **Classification** and **Carrier operation**.',
         ] },
-        { img: img('how-to-update-a-carrier-from-fmcsa', '01-enrich-button.jpg', 912, 554, 'The Company card on a carrier page with the Enrich from FMCSA button and two empty fields marked') },
+        { img: img('how-to-update-a-carrier-from-fmcsa', '01-enrich-button.jpg', 912, 554, 'The Company card on a carrier page with the Update from FMCSA button and two empty fields marked') },
         { p: 'You can also click **More** at the top of the page and choose **Update from FMCSA**. Both open the same window.' },
       ],
     },
@@ -766,7 +766,7 @@ const UPDATE_FMCSA = {
           'Every row starts ticked. Untick a row to keep your own value. Here the email stays as it is.',
           'Click **Apply changes**. The button shows how many rows are ticked.',
         ] },
-        { img: img('how-to-update-a-carrier-from-fmcsa', '02-compare.jpg', 1280, 747, 'The Enrich from FMCSA window with five differences listed, the Email row unticked and the Apply 4 changes button') },
+        { img: img('how-to-update-a-carrier-from-fmcsa', '02-compare.jpg', 1280, 747, 'The Update from FMCSA window with five differences listed, the Email row unticked and the Apply 4 changes button') },
         { p: 'If nothing is different, the window says that the FMCSA record matches this carrier. The button then reads **Mark as checked**.' },
       ],
     },

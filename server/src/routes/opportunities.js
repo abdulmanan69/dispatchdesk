@@ -160,6 +160,7 @@ r.patch('/:id', ah(async (req, res) => {
   if (data.probability === null) delete data.probability;
 
   if (body.status && body.status !== opp.status) {
+    if (body.status !== 'lost') data.lostReason = null; // reopened or won: the old lost reason no longer applies
     if (body.status === 'won') {
       await changeStage(req.user, carrier, 'customer', { reason: 'opportunity won' });
       await prisma.carrier.update({ where: { id: carrier.id }, data: { isFleet: true } });

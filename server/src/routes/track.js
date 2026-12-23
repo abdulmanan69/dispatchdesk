@@ -9,7 +9,7 @@ import { randomToken } from '../lib/crypto.js';
 import { trackLimiter } from '../middleware/security.js';
 import { uploader, verifyFileSignature } from '../middleware/upload.js';
 import {
-  findShareByToken, MIN_PING_MS, MAX_PINGS_PER_DAY, PIN_MAX_ATTEMPTS, ALERT_EVERY_MS,
+  findShareByToken, SHARE_OWNER_SELECT, MIN_PING_MS, MAX_PINGS_PER_DAY, PIN_MAX_ATTEMPTS, ALERT_EVERY_MS,
   checkPin, deviceMatches, deviceHashFor, describeDevice, coarseIp, addFlags, evaluateFix, referenceFor, flagText,
 } from '../services/fleet/track.js';
 import { truckUpdateForTrip, TRIP_FLOW, nearestPlace, pointFor, routeIsCurrent } from '../services/fleet/index.js';
@@ -249,6 +249,8 @@ async function fullInfo(share, bound) {
   return {
     company: share.carrier.companyName,
     dispatcher: (share.owner?.name || '').split(/\s+/)[0] || 'Your dispatcher',
+    // The dispatcher's own business name (team name, else the profile company name); null when neither is set.
+    dispatcherCompany: (share.owner?.teamMembership?.team?.name || share.owner?.companyName || '').trim().slice(0, 120) || null,
     driverName: share.driverName,
     status: share.status,
     consentAt: share.consentAt,
@@ -296,7 +298,7 @@ r.post('/:token/pin', ah(async (req, res) => {
     throw new HttpError(403, `That PIN is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.`, { code: 'WRONG_PIN', attemptsLeft: left });
   }
   const deviceSecret = await claimDevice(share, req, body.signals, { pinVerified: true });
-  const fresh = await prisma.locationShare.findUnique({ where: { id: share.id }, include: { carrier: true, owner: { select: { id: true, name: true } } } });
+  const fresh = await prisma.locationShare.findUnique({ where: { id: share.id }, include: { carrier: true, owner: { select: SHARE_OWNER_SELECT } } });
   res.json({ ...(await fullInfo(fresh, true)), deviceSecret });
 }));
 

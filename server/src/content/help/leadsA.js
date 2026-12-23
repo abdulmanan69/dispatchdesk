@@ -986,9 +986,9 @@ const IMPORT_CSV = {
         { p: 'A row is a duplicate when its USDOT number, MC number or phone matches a carrier in your list, or an earlier row in the same file.' },
         { ol: [
           '**Skip it** leaves your carrier as it is.',
-          '**Update empty/changed fields** writes the values from the file onto your carrier. Empty cells in the file change nothing, and the company name is never changed.',
+          '**Update it from the file** writes the values from the file onto your carrier. Every filled cell replaces the value you had. Empty cells in the file change nothing, and the company name is never changed.',
         ] },
-        { img: img('how-to-import-carriers-from-csv', '05-duplicate-choice.jpg', 1008, 346, 'The When a carrier already exists menu open with the Skip it and Update empty/changed fields choices marked') },
+        { img: img('how-to-import-carriers-from-csv', '05-duplicate-choice.jpg', 1008, 346, 'The When a carrier already exists menu open with the Skip it and Update it from the file choices marked') },
       ],
     },
     {
@@ -1010,7 +1010,7 @@ const IMPORT_CSV = {
           '**Errors**: rows that could not be imported.',
           '**Mapped** shows which of your columns went to which field. **Ignored** lists the columns that were left out.',
           'The table gives the line number in your file and the problem for each row with an error. A row needs a company name or a USDOT number.',
-          '**View carrier list** opens your list. **Start prospecting** opens the **Prospecting** page with today’s calls.',
+          '**View carrier list** opens your list. **Open Prospecting** opens the **Prospecting** page with today’s calls. Imported carriers show there only if you put them in the **Prospecting** stage.',
         ] },
         { img: img('how-to-import-carriers-from-csv', '07-results.jpg', 1280, 679, 'The Import results card with the Created, Updated, Skipped and Errors numbers, the mapped columns, the problem table and the two buttons marked') },
       ],

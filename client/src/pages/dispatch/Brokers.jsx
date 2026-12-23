@@ -34,7 +34,7 @@ export default function Brokers() {
         </>} />
       <Card bodyClass="p-0" title={
         <div className="flex flex-wrap gap-2">
-          <Input type="search" className="h-8 w-full sm:w-60" placeholder="Search name, contact, MC, email" aria-label="Search brokers" defaultValue={filters.q || ''}
+          <Input type="search" className="h-8 w-full sm:w-60" placeholder="Search name, contact, MC, email, phone" aria-label="Search brokers" defaultValue={filters.q || ''}
             onKeyDown={(e) => { if (e.key === 'Enter') setF({ q: e.target.value }); }} onBlur={(e) => e.target.value !== (filters.q || '') && setF({ q: e.target.value })} />
           <Select aria-label="State" className="h-8 w-28" value={filters.state || ''} onChange={(e) => setF({ state: e.target.value })}>
             <option value="">All states</option>{US_STATES.map((s) => <option key={s}>{s}</option>)}

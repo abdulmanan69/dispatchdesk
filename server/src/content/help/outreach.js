@@ -269,7 +269,7 @@ export const ARTICLES = [
             'A Gmail mailbox connected with **Continue with Google** sends one-to-one email only. Sequence emails, bulk email and truck posts never go out through it. This follows the rules Google sets for Gmail.',
             'A Gmail mailbox connected with **Gmail (app password)** can send everything: one-to-one email, sequences, bulk email and truck posts.',
             'A mailbox connected with **Continue with Microsoft** can send everything too.',
-            'Replies and bounces are detected only for a mailbox connected with an app password, with **Detect replies and bounces** turned on.',
+            'Replies and bounces are detected for a mailbox connected with an app password, with **Detect replies and bounces** turned on. A mailbox connected with **Continue with Microsoft** can detect them too, after you allow Microsoft to let DispatchDesk read mail. A **Continue with Google** mailbox cannot.',
           ] },
           { note: 'If you plan to run sequences from Gmail, connect it with **Gmail (app password)**.' },
         ],
@@ -375,7 +375,7 @@ export const ARTICLES = [
       {
         title: 'Turn it on when you connect a mailbox',
         body: [
-          { p: 'Detection works for mailboxes connected with an app password. In the connect form, below the address and password:' },
+          { p: 'Detection works for mailboxes connected with an app password. A mailbox connected with **Continue with Microsoft** can also detect replies: open the reply detection row on its card, click **Turn on with Microsoft** and allow DispatchDesk to read mail. For an app-password mailbox, in the connect form, below the address and password:' },
           { ol: [
             'Turn on **Detect replies and bounces**.',
             '**IMAP server** is filled in for the listed providers. For another provider, type the IMAP server your mail host gives you.',
@@ -1116,7 +1116,7 @@ export const ARTICLES = [
       'A rule with **Move to stage** can set off your stage rules in turn. The app stops such a chain after a few steps, so two rules cannot move a carrier back and forth forever.',
       'A sequence still follows its own rules when a rule enrolls a carrier: for example, a carrier marked **Do not email** gets no email.',
       'How many automations you can have depends on your plan. See **Billing** in the app or [the pricing page](/pricing).',
-      'On a team, your role must allow automations. If the page says **Automations are not included in your role**, ask your team admin.',
+      'Your account role must allow automations. If the page says **Automations are not included in your role**, ask an administrator.',
     ],
     related: ['how-to-use-sequences', 'how-to-use-email', 'how-to-use-templates', 'how-to-use-the-ai-dispatcher'],
   },

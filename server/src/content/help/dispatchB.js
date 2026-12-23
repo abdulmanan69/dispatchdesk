@@ -112,7 +112,7 @@ const fleetMap = {
         { ol: [
           '**Update status or location** opens the truck editor (next step).',
           '**Show last 24 h trail** draws where the truck has been in the last 24 hours as a green line. The trail comes from live GPS fixes. Click **Hide last 24 h trail** to remove it.',
-          '**Notes**, **Documents** and **Carrier profile** open the carrier page.',
+          '**Notes** and **Documents** open the carrier page on that tab. **Carrier profile** opens the carrier page.',
         ] },
         { img: img('how-to-use-the-fleet-map', '07-more-tab.jpg', 1280, 1292, 'The More tab of a truck with Update status or location, the 24 hour trail and links to the carrier page') },
       ],
@@ -255,11 +255,11 @@ const planTrip = {
         { ol: [
           'Where the miles come from. **Road route** means the route was worked out on the road network (OSRM on OpenStreetMap data). It does not include traffic. If routing is not available, you see **Straight-line estimate × 1.18**: the straight-line distance times 1.18, driven at 50 mph.',
           '**Loaded mi** is pickup to delivery. **Deadhead mi** is from the truck to the pickup, and turns amber above 150. **Total mi** is both together.',
-          '**RPM loaded** is the rate divided by the loaded miles. **RPM all-in** is the rate divided by the total miles, and turns red below $2. **ETA** is the pickup time plus the drive time, with no time for loading or breaks.',
+          '**RPM loaded** is the rate divided by the loaded miles. **RPM all-in** is the rate divided by the total miles, and turns red below $2. **Drive ETA** is the pickup time plus the drive time, with no time for loading or breaks.',
           'Gallons are the total miles divided by your MPG. Fuel is gallons times the diesel price. **After fuel** is the rate minus fuel.',
           'The weather now at pickup and delivery: temperature, conditions, wind, and up to two active weather alerts for each place.',
         ] },
-        { img: img('how-to-plan-a-trip', '04-trip-numbers.jpg', 856, 662, 'The Trip numbers box with loaded, deadhead and total miles, rate per mile, ETA, fuel cost and weather') },
+        { img: img('how-to-plan-a-trip', '04-trip-numbers.jpg', 856, 662, 'The Trip numbers box with loaded, deadhead and total miles, rate per mile, drive ETA, fuel cost and weather') },
       ],
     },
     {
@@ -269,7 +269,7 @@ const planTrip = {
         { ol: [
           '**Drive ETA** is driving only. **Legal ETA** adds the stops the hours-of-service rules require: 11 hours of driving, a 14-hour day, a 30-minute break after 8 hours of driving, a 10-hour rest, and 70 hours in 8 days with a 34-hour restart.',
           'When the truck is not at the pickup yet, this line shows when it can reach the pickup.',
-          'Open **How this is worked out** to read every assumption. The planner counts 2 hours for loading. The empty miles to the pickup are a straight-line estimate (× 1.18 at 50 mph), and the truck is taken to leave for the pickup right now.',
+          'Open **How this is worked out** to read every assumption. The planner counts 2 hours for loading. The empty miles to the pickup are a straight-line estimate (× 1.18 at 50 mph), and the truck is taken to leave in time to be at the pickup when it opens, one hour early for a single pickup time. If that time has passed, it leaves now.',
           'Without hours from the driver, a rested driver with full hours is assumed. Click **Hours left** and type the **Drive**, **Duty** and **Cycle** hours (as 6:30 or 6.5) for a better answer.',
           '**Load check** compares the trip with the saved rules of a customer and shows your own rates on this lane from the last 90 days. Warnings never stop you from saving.',
           'Click **Save planned trip**. It needs a carrier, a pickup and a delivery with a state, and a rate.',
@@ -295,7 +295,7 @@ const planTrip = {
   goodToKnow: [
     'All numbers in the planner are planning estimates, not a log and not a promise. The driver\'s ELD stays the record for hours.',
     'The legal ETA takes it that the driver drives whenever the rules allow. It does not count a sleeper-berth split, traffic, weather or extra stops.',
-    'If the delivery time you set is earlier than the estimated arrival, a warning appears under the trip numbers. You can still save.',
+    'If the delivery time you set is earlier than the drive ETA, a warning appears under the trip numbers. You can still save.',
     'The weather lines need the weather service. If it cannot be reached, the planner says so and still works.',
     'A planned trip does not change the truck status. The truck becomes **Loaded** when the trip moves to in transit.',
   ],
@@ -761,10 +761,10 @@ const weatherParking = {
         { p: 'Open the Fleet map. The layer buttons are in the bar at the top of the map.' },
         { ol: [
           'Click **Weather**. Click it again to turn the layer off.',
-          'A truck with an active weather alert at its position gets a red ring.',
+          'A truck with an active weather alert at its position gets a red ring, with the name of the alert above it.',
           'Several trucks can be marked at the same time. A truck without a ring has no active alert where it is now.',
         ] },
-        { note: 'The ring tells you that there is an alert, not what it says. The trip planner shows the weather and the alerts at a pickup and a delivery.' },
+        { note: 'The ring names one alert. If there are more at that place, it names the first one. The trip planner shows the weather and the alerts at a pickup and a delivery.' },
         { img: img('how-to-find-truck-parking-and-weather-on-the-map', '01-weather-layer.jpg', 1280, 942, 'The Fleet map with the Weather layer on and red rings around three trucks that have a weather alert') },
       ],
     },
@@ -806,7 +806,7 @@ const weatherParking = {
     },
   ],
   goodToKnow: [
-    'The Weather layer checks the first 20 trucks on the map that have a position. Use the search or the status filters to check other trucks.',
+    'The Weather layer checks the first 20 trucks in the list that have a position. With more trucks, a note on the map says so. Use the search or the filters to check other trucks.',
     'If the weather service cannot be reached, the bar shows **Weather service not connected**.',
     'The parking list needs a road route. A trip that only has a straight-line estimate gets no list.',
     'Details such as showers or the number of truck spaces are shown only when they are mapped in OpenStreetMap. A place without them may still have them.',

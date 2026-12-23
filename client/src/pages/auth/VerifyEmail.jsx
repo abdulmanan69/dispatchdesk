@@ -33,7 +33,7 @@ export default function VerifyEmail() {
       {state.status === 'error' && (
         <div className="space-y-4 text-sm">
           <p className="text-red-600">{state.message}</p>
-          <p className="text-muted">Log in and use “Resend verification email” from the banner to get a fresh link.</p>
+          <p className="text-muted">Log in and click “Resend link” in the line under the top bar to get a fresh link.</p>
           <Button variant="secondary" to={user ? '/app' : '/login'} className="w-full">Continue</Button>
         </div>
       )}

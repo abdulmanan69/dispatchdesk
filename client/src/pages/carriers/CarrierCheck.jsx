@@ -118,6 +118,7 @@ function CrmAction({ dot, hint }) {
   const confirm = useConfirm();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [savedId, setSavedId] = useState(null);
   const state = useQuery({
     queryKey: ['carrier-check', `USDOT ${dot}`],
     queryFn: ({ signal }) => api.get('/api/carrier-profile/search', { q: `USDOT ${dot}` }, { signal, timeoutMs: 60_000 }),
@@ -127,13 +128,17 @@ function CrmAction({ dot, hint }) {
   });
   const rec = hint || state.data?.items?.[0];
   if (!rec) return null;
+  if (savedId) return <Button size="sm" variant="secondary" to={`/app/carriers/${savedId}`}>Open in my list</Button>;
   if (rec.existsInCrm && rec.existingId) return <Button size="sm" variant="secondary" to={`/app/carriers/${rec.existingId}`}>Open in my list</Button>;
   const save = async () => {
     setBusy(true);
     try {
       const res = await saveCensusLeads({ dots: [dot], confirm });
-      const saved = (res.items || []).find((i) => i.dotNumber === dot && i.carrierId);
+      // The save result lists each USDOT with the carrier's `id` (no leading zeros in dotNumber).
+      const want = String(dot).replace(/^0+/, '');
+      const saved = (res.items || []).find((i) => String(i.dotNumber) === want && i.id);
       if (saved) {
+        setSavedId(saved.id);
         toast.success(`${rec.companyName} saved to your list`);
         qc.invalidateQueries({ queryKey: ['carrier-check'] });
         qc.invalidateQueries({ queryKey: ['carriers'] });

@@ -47,7 +47,7 @@ export default function Automations() {
   const remove = useApiMutation((id) => api.del(`/api/automations/${id}`), { invalidate: [['automations']], success: 'Automation deleted' });
 
   if (!can('automation.use')) {
-    return (<><PageHeader title="Automations" /><Card><EmptyState icon={Workflow} title="Automations are not included in your role">Ask an admin to upgrade your role to Dispatcher.</EmptyState></Card></>);
+    return (<><PageHeader title="Automations" /><Card><EmptyState icon={Workflow} title="Automations are not included in your role">Your role does not allow creating sequences and automations. Ask an administrator to give you a role that does.</EmptyState></Card></>);
   }
 
   const set = (k) => (e) => setEditing({ ...editing, [k]: e.target.value });

@@ -182,10 +182,13 @@ export async function saveCheckCallSettings(userId, { hours, enabled }) {
   return { hours, enabled };
 }
 
+const EVENT_VIA = { driver_link: 'driver_update', dispatcher: 'dispatch_update' };
+
 /**
  * Last time anyone heard from each load's truck: a dispatcher check call, a driver check-in or document, a GPS fix on the
  * truck's live link, a dispatcher status change or stop time, or hours left reported for the driver. System events
  * (alerts) and the dispatcher's own notes (tracking link made for the broker, detention, TONU) do not count.
+ * via says who it came from: check_call, gps, driver_update (the driver's link), dispatch_update (the dispatcher), or event.
  * loads: [{ id, carrierId, lastCheckCallAt, updatedAt }] -> { [loadId]: { at: Date|null, via } }
  */
 export async function lastContacts(loads) {
@@ -194,7 +197,7 @@ export async function lastContacts(loads) {
   const carrierIds = [...new Set(loads.map((l) => l.carrierId).filter(Boolean))];
   const [evs, shares] = await Promise.all([
     prisma.loadEvent.groupBy({
-      by: ['loadId'],
+      by: ['loadId', 'source'],
       where: { loadId: { in: ids }, source: { not: 'system' }, OR: [{ type: { not: 'note' } }, { data: { contains: '"hos"' } }] },
       _max: { at: true },
     }),
@@ -202,14 +205,20 @@ export async function lastContacts(loads) {
       ? prisma.locationShare.findMany({ where: { carrierId: { in: carrierIds }, status: { in: ['sharing', 'paused'] } }, select: { carrierId: true, lastAt: true } })
       : Promise.resolve([]),
   ]);
-  const evAt = Object.fromEntries(evs.map((e) => [e.loadId, e._max.at]));
+  const evAt = {};
+  const evVia = {};
+  for (const e of evs) {
+    if (!e._max.at || (evAt[e.loadId] && evAt[e.loadId] >= e._max.at)) continue;
+    evAt[e.loadId] = e._max.at;
+    evVia[e.loadId] = EVENT_VIA[e.source] || 'event';
+  }
   const pingAt = {};
   for (const s of shares) if (s.lastAt && (!pingAt[s.carrierId] || s.lastAt > pingAt[s.carrierId])) pingAt[s.carrierId] = s.lastAt;
   const out = {};
   for (const l of loads) {
     const cands = [
       [l.lastCheckCallAt, 'check_call'],
-      [evAt[l.id], 'event'],
+      [evAt[l.id], evVia[l.id]],
       [l.carrierId ? pingAt[l.carrierId] : null, 'gps'],
     ].filter(([d]) => d);
     cands.sort((a, b) => new Date(b[0]) - new Date(a[0]));

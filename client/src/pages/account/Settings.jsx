@@ -155,7 +155,7 @@ function InvoiceBranding() {
     upload.mutate(file);
   };
   const onRemove = async () => {
-    if (await confirm({ title: 'Remove your logo?', message: 'Invoices and statements print without a logo until you upload one again.', confirmLabel: 'Remove', danger: true })) remove.mutate();
+    if (await confirm({ title: 'Remove your logo?', message: 'Dispatch fee invoices and weekly statements print without a logo until you upload one again.', confirmLabel: 'Remove', danger: true })) remove.mutate();
   };
 
   return (
@@ -184,7 +184,7 @@ function InvoiceBranding() {
             )}
         </div>
         <div className="space-y-3">
-          <p className="text-sm text-fg-2">Printed at the top of your invoices and weekly statements, including the statements carriers open from their portal link.</p>
+          <p className="text-sm text-fg-2">Printed at the top of your dispatch fee invoices and weekly statements, including the statements carriers open from their portal link. Freight invoices are issued in the carrier's name and print without it.</p>
           <div>
             <p className="text-xs text-muted">Company name</p>
             <p className="text-sm font-medium">{companyName || user.name}</p>
@@ -236,8 +236,8 @@ function NotificationPrefs() {
   const { user } = useAuth();
   const save = useSaveProfile('Preferences saved');
   const items = [
-    ['notifyInApp', 'In-app notifications', 'Bell notifications inside the app'],
-    ['notifyEmail', 'Email notifications', 'Important account and team messages by email (requires platform email)'],
+    ['notifyInApp', 'In-app notifications', 'Community replies and follow-up reminders in the bell. With this off, follow-up reminders still come while push is on. All other notifications always show in the bell.'],
+    ['notifyEmail', 'Email notifications', 'Lets the daily digest come by platform email when you have no connected mailbox. It needs a verified email address.'],
     ['notifyFollowUps', 'Follow-up reminders', 'Remind me in the app, and by push on devices where push is on, when follow-ups are due. By email, only in the daily digest.'],
     ['notifyDigest', 'Daily digest email', "One email at 7 AM your time listing overdue and today's follow-ups, sequence steps and loads that need attention. Nothing is sent on days with nothing due."],
     ['notifyCommunity', 'Community replies', 'When someone replies to my posts or comments'],
@@ -536,7 +536,7 @@ function Integrations() {
             ))}
           </QueryState>
         </ul>
-        <p className="mt-2 text-xs text-muted">Platform-wide API keys (AI, Stripe, FMCSA, OAuth) are managed by administrators and never shown in the browser.</p>
+        <p className="mt-2 text-xs text-muted">Platform-wide API keys (AI, FMCSA, sign-in with Google) are managed by administrators and never shown in the browser.</p>
       </Card>
     </div>
   );

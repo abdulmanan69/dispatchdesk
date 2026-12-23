@@ -1,6 +1,6 @@
 // Service worker: context menus, the workspace layout and side-panel hand-off.
 // All network calls use the personal access token from storage. Nothing dials without a click.
-import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, googleVoiceUrl, findVoiceTab } from './lib.js';
+import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, googleVoiceUrl, findVoiceTab, isOutsideHours } from './lib.js';
 
 const MENU_CALL = 'dd-call';
 const MENU_LOOKUP = 'dd-lookup';
@@ -144,7 +144,17 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     if (info.menuItemId === MENU_CALL) {
       const phone = usPhone(text);
       if (!phone) return notify('No phone number', `“${text}” doesn’t look like a US phone number.`);
-      const res = await dial({ phone });
+      let res;
+      try {
+        res = await dial({ phone });
+      } catch (err) {
+        if (!isOutsideHours(err)) throw err;
+        // Outside the carrier's calling hours. A notification cannot ask "Call anyway", so the carrier goes to the
+        // side panel (opened above), where Call shows the warning with that button. Nothing is dialed here.
+        const found = await api('GET', `/api/carriers?q=${encodeURIComponent(phone)}&pageSize=1`).catch(() => null);
+        await focusPanel({ carrierId: found?.items?.[0]?.id || null, phone, attemptId: null });
+        return notify('Outside calling hours', `${err.message} To call anyway, click Call in the side panel.`);
+      }
       await focusPanel({ carrierId: res.carrier?.id || null, phone, attemptId: res.attempt?.id || null });
       notify(`Calling ${prettyPhone(phone)}`, res.message);
     }

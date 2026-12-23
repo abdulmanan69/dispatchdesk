@@ -84,4 +84,16 @@ describe('TruckPosts preview', () => {
     expect(within(dialog).getByText(/None of these emails can be queued yet/)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: /Queue emails/ })).toBeDisabled();
   });
+
+  it('says which kind of mailbox is needed when only a Google one-click mailbox is connected', async () => {
+    post.mockResolvedValue({ ...PREVIEW, mailbox: null, otherMailbox: true, capacity: null });
+    renderIt();
+    await waitFor(() => expect(screen.getAllByLabelText('Select Peach Logistics').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByLabelText('Select Peach Logistics')[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Preview/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/app password or with Microsoft sign-in, not Google one-click/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/No mailbox is connected/)).toBeNull();
+    expect(within(dialog).getByRole('button', { name: /Queue emails/ })).toBeDisabled();
+  });
 });

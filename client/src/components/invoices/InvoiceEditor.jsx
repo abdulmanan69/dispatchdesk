@@ -48,8 +48,9 @@ export default function InvoiceEditor({ id, onClose }) {
   const q = useQuery({ queryKey: ['invoices', 'one', id], queryFn: () => api.get(`/api/invoices/${id}`), enabled: !!id });
   const inv = q.data?.invoice;
   const { user } = useAuth();
-  // Printouts carry the invoice owner's logo; the preview shows it only on the signed-in user's own invoices.
-  const own = !!inv && inv.ownerId === user?.id;
+  // Only dispatch-fee invoices print the owner's logo (freight invoices are issued in the carrier's name), so the
+  // preview shows it only there, and only on the signed-in user's own invoices.
+  const own = !!inv && inv.ownerId === user?.id && inv.kind === 'dispatch_fee';
   const logo = useQuery({ queryKey: ['settings', 'invoice-logo'], queryFn: fetchInvoiceLogo, staleTime: 5 * 60_000, enabled: own, retry: false });
   const [rows, setRows] = useState([]);
   const [f, setF] = useState({});

@@ -44,7 +44,7 @@ export const ARTICLES = [
           ] },
           { img: img('plans-and-billing', '09-paid-plan.jpg', 762, 692, 'The Current plan card of a paid plan with the end date, the paid manually note and the Pay for the next period button marked') },
           { ul: [
-            'If your trial has ended and you have no plan, the card says when the trial ended. Your data is kept and you can still view it.',
+            'If your trial has ended and you have no plan, the card is headed **Trial ended** with a **Read-only** badge and says when the trial ended. Your data is kept and you can still view it.',
             'If your team owner pays for a Teams plan, the card says **Provided by your team. The team owner manages this subscription.**',
             'A plan from a code or a gift says **Given to you by an administrator.** No payment is taken for it.',
           ] },
@@ -77,7 +77,7 @@ export const ARTICLES = [
           { p: 'The lower part of each card lists what the plan includes and has the button for that plan:' },
           { ol: [
             'The list shows the plan’s limits and features.',
-            '**Current plan** marks the plan you have now. During the free trial this is the Pro card, because the trial gives you the Pro features.',
+            '**Current plan** marks the plan you have now. During the free trial no card is marked, because the trial is not a paid plan yet.',
             '**Pay for Annual** starts a payment for that plan.',
           ] },
           { img: img('plans-and-billing', '05-plan-features-and-buttons.jpg', 1280, 617, 'The feature lists of two plan cards with the Current plan button and the Pay for Annual button marked') },
@@ -88,7 +88,7 @@ export const ARTICLES = [
             'The line under the cards lists the ways you can pay. Plans start when the payment is confirmed, and they do not renew by themselves.',
           ] },
           { img: img('plans-and-billing', '11-teams-plan.jpg', 1280, 743, 'The Teams plan card with the team features, the Pay for Teams button and the note about manual payment marked') },
-          { note: 'While your free trial is running, the Pro card shows **Current plan**, so you cannot start a Pro payment yet. **Pay for Pro** shows when the trial has ended. Annual and Teams can be paid for at any time.' },
+          { note: 'You can pay for any plan while your free trial is still running, Pro included. The period you pay for is counted from the day your trial would have ended, so you lose no trial days.' },
         ],
       },
       {
@@ -166,7 +166,7 @@ export const ARTICLES = [
             'Or click **Pay for Annual** to pay for a year. The team owner also has **Pay for Teams** on the Teams card.',
           ] },
           { img: img('how-to-pay-for-a-plan', '01-choose-a-plan.jpg', 1280, 617, 'Two plan cards on the Billing page with the Pay for Pro and Pay for Annual buttons marked') },
-          { note: 'During the free trial the Pro card shows **Current plan** and has no pay button. **Pay for Pro** shows when the trial has ended. Annual and Teams can be paid for at any time.' },
+          { note: 'You do not have to wait for your free trial to end. If you pay during the trial, the period you pay for is counted from the day the trial would have ended, so you lose no trial days. The pay window says so.' },
         ],
       },
       {
@@ -212,7 +212,7 @@ export const ARTICLES = [
       {
         title: 'Come back to an open payment',
         body: [
-          { p: 'If you clicked **Later**, the Billing page shows a yellow banner the next time you open it. It says it is waiting for your payment.' },
+          { p: 'If you clicked **Later**, the Billing page shows a yellow banner at once. It says it is waiting for your payment, and it stays there when you come back later.' },
           { ol: [
             'Your reference is shown again.',
             'Click **Pay or report payment** to open the window again and tell us you paid.',
@@ -309,7 +309,7 @@ export const ARTICLES = [
       {
         title: 'Choose a plan to keep working',
         body: [
-          { p: 'Open **Billing**. The **Current plan** card shows the day your trial ended (marked).' },
+          { p: 'Open **Billing**. The **Current plan** card is headed **Trial ended**, with a **Read-only** badge, and shows the day your trial ended (marked).' },
           { img: img('how-to-use-the-free-trial', '05-ended-on-billing.jpg', 656, 692, 'The Current plan card on the Billing page after the trial ended with the text giving the end date marked') },
           { p: 'Scroll down to **Plans** and pick one.' },
           { ol: [
@@ -325,7 +325,7 @@ export const ARTICLES = [
       'The trial counts from the day you created your account, not from your first sign-in.',
       'If you signed up through a partner link, your trial can be longer. The days left on your screen are always the right number.',
       'You get a reminder in the app and by email 3 days before the trial ends, 1 day before, and once more when it has ended.',
-      'During the trial the Pro card shows **Current plan**, so **Pay for Pro** only shows after the trial has ended. **Pay for Annual** works at any time.',
+      'You can pay for a plan before the trial ends: **Pay for Pro**, **Pay for Annual** and **Pay for Teams** work during the trial. The period you pay for is counted from the day the trial would have ended, so you lose no trial days.',
       'Your data stays in your account after the trial ends. You can download it from **Settings**, on the **Data & account** tab.',
       'If you join a team that has a plan, you work on the team plan and the trial no longer matters.',
     ],
@@ -445,7 +445,7 @@ export const ARTICLES = [
             'Click **Save profile**.',
           ] },
           { img: img('how-to-use-settings', '02-profile.jpg', 1280, 678, 'The Profile tab with the photo upload, name and phone, company name, time zone, bio and the Save profile button marked') },
-          { p: 'Below the profile, the **Invoice branding** card holds the logo printed on your invoices and weekly statements.' },
+          { p: 'Below the profile, the **Invoice branding** card holds the logo printed on your dispatch fee invoices and weekly statements. Freight invoices are issued in the carrier’s name and print without it.' },
           { ol: [
             'Click **Upload logo** and choose a PNG or JPEG file. You can also drop the file on the box at the left.',
           ] },
@@ -478,8 +478,8 @@ export const ARTICLES = [
         body: [
           { p: 'The **Notifications** tab has a switch for each kind of message. A switch saves when you click it.' },
           { ol: [
-            '**In-app notifications** are the ones behind the bell at the top of the app.',
-            '**Email notifications** are important account and team messages by email.',
+            '**In-app notifications** covers community replies and follow-up reminders in the bell at the top of the app. With it off, follow-up reminders still come while push is on. All other notifications always show in the bell.',
+            '**Email notifications** lets the daily digest come by email from DispatchDesk itself when you have no connected mailbox. It needs a verified email address.',
             '**Follow-up reminders** remind you when follow-ups are due.',
             '**Daily digest email** is one email at 7 AM your time with the follow-ups, sequence steps and loads that need attention. Nothing is sent on a day with nothing due.',
             '**Community replies** tell you when someone replies to your posts or comments.',
@@ -866,7 +866,7 @@ export const ARTICLES = [
           { ul: [
             'Click **Find** instead to open the carrier with that phone number in DispatchDesk. If there is none, the window says so.',
             'A carrier marked do-not-call is never called. The extension shows a message instead.',
-            'If you turned on the warning for calls outside business hours, a call outside those hours in the carrier’s local time is not started from the extension. Start it from DispatchDesk, where you can confirm it.',
+            'If you turned on the warning for calls outside business hours, a call outside those hours in the carrier’s local time does not start right away. The extension shows the warning with a **Call anyway** button, and the call starts only when you click it. After a right-click call, the carrier opens in the call panel: click **Call** there, then **Call anyway**.',
             'You can also select a phone number on any page, right-click it and choose the menu item that starts with **Call** and ends with **with DispatchDesk**.',
           ] },
           { note: 'A call never starts by itself. Every call starts from your click.' },

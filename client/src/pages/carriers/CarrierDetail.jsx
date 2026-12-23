@@ -121,7 +121,7 @@ export default function CarrierDetail() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
             <ContactCard carrier={c} canWrite={canWrite} save={(body) => patch.mutateAsync(body)} onEmail={() => setModal('compose')} />
-            <Card title="Company" actions={canWrite && (c.dotNumber || c.mcNumber) && <Button size="sm" variant="secondary" icon={RefreshCw} onClick={() => setModal('enrich')}>Enrich from FMCSA</Button>}>
+            <Card title="Company" actions={canWrite && (c.dotNumber || c.mcNumber) && <Button size="sm" variant="secondary" icon={RefreshCw} onClick={() => setModal('enrich')}>Update from FMCSA</Button>}>
               <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <Item k="Equipment">{equipmentLabel(c.equipment)}</Item>
                 <Item k="Authority"><AuthorityBadge status={c.authorityStatus} detail={c.operatingStatus} /> {c.authorityDate && <span className="ml-1 text-muted">since {date(c.authorityDate)}</span>}</Item>

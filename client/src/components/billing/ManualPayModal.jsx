@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation } from '../../lib/hooks.js';
-import { money } from '../../lib/format.js';
+import { money, date } from '../../lib/format.js';
 import { useToast } from '../Toast.jsx';
 import { Modal } from '../Modal.jsx';
 import { Button, Field, Input, Select, Textarea, cx } from '../ui.jsx';
@@ -31,8 +31,9 @@ function AddressQr({ address }) {
 /**
  * Pay for a plan outside the app: the amount, the reference to include, the details of each payment method the admin
  * offers, then "I've paid" with the transaction ID. The plan starts when an admin confirms the payment.
+ * `trialEndsAt` (set while the free trial runs): the paid period is counted from that day (services/billing/manual.js).
  */
-export default function ManualPayModal({ claim, methods = [], note, onClose, onDone }) {
+export default function ManualPayModal({ claim, methods = [], note, trialEndsAt = null, onClose, onDone }) {
   const toast = useToast();
   const [method, setMethod] = useState(claim.method || methods[0]?.key || '');
   const [transactionRef, setTransactionRef] = useState(claim.transactionRef || '');
@@ -130,7 +131,7 @@ export default function ManualPayModal({ claim, methods = [], note, onClose, onD
             </Field>
           </div>
         </div>
-        <p className="text-xs text-muted">Your plan starts when we confirm the payment, usually within one business day. It runs for the period you paid and does not renew by itself.</p>
+        <p className="text-xs text-muted">Your plan starts when we confirm the payment, usually within one business day. It runs for the period you paid and does not renew by itself.{trialEndsAt ? ` You are still on the free trial: the period you pay for is counted from ${date(trialEndsAt)}, the day your trial ends, so you lose no trial days.` : ''}</p>
       </div>
     </Modal>
   );

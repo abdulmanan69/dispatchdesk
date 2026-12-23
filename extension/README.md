@@ -2,11 +2,11 @@
 
 Calls carriers through your DispatchDesk calling provider, works your call queue from a side panel, tiles DispatchDesk next to Google Voice, and adds USDOT/MC numbers to your CRM from any web page. It's a Manifest V3 extension for Chrome and Edge (version 116 or later), with no build step and no remote code.
 
-Version 1.1.0.
+The version number is in `manifest.json` and on the download button in DispatchDesk.
 
 ## Install
 
-1. In DispatchDesk, open **Browser extension** and click **Download extension**. The zip already points at your server (`config.json`).
+1. In DispatchDesk, open **Browser extension** and click the **Download** button (the button also shows the version number). The zip already points at your server (`config.json`).
 2. Unzip it.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and turn on **Developer mode**.
 4. Click **Load unpacked** and pick the unzipped `dispatchdesk-clicker-<version>` folder.
@@ -36,7 +36,7 @@ Open it with **Call panel** in the popup. It also opens by itself when you call 
 
 - **Carrier:** the current carrier from today's call queue, or the one you just called from a web page. Its name, MC/DOT, location, local time and calling window are shown.
 - **Script:** the first lines of your call script, with merge fields filled in.
-- **Call:** dials through your provider. Google Voice loads in your already-open, signed-in Voice tab for the account chosen in Options (u/0, u/1, …), or in the workspace window, or in one reused tab. You still press Call in Google Voice.
+- **Call:** dials through your provider. If the outside-hours warning is on in your calling settings and it is outside the carrier's calling hours, the panel shows the warning with a **Call anyway** button, and nothing is dialed until you click it. Google Voice loads in your already-open, signed-in Voice tab for the account chosen in Options (u/0, u/1, …), or in the workspace window, or in one reused tab. You still press Call in Google Voice.
 - **Outcome:** buttons for the ten outcomes, also on keys <kbd>1</kbd>–<kbd>9</kbd> and <kbd>0</kbd>, plus notes. **Wrong number** (<kbd>9</kbd>) schedules no call-back. **Do not call** (<kbd>0</kbd>) turns on do-not-call for the carrier and stops its sequences.
 - **Follow-up:** Automatic, Tomorrow 9 AM (carrier's local time), Next week, Pick a time, or None. **Save and next** (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) logs the call with its attempt, so the provider and duration are kept, then moves on.
 - **Send email:** sends a saved template through your connected mailbox. Without a mailbox, it opens Email → Mailboxes in the app.
@@ -45,10 +45,10 @@ Open it with **Call panel** in the popup. It also opens by itself when you call 
 ### Page scan and right-click
 
 - **Toolbar button:** lists the phone, USDOT and MC numbers on the current page.
-  - **Call** places the call with the provider you chose in DispatchDesk and opens the call panel for that carrier, so logging the outcome is one click.
+  - **Call** places the call with the provider you chose in DispatchDesk and opens the call panel for that carrier, so logging the outcome is one click. Outside the carrier's calling hours (with the warning on), the popup shows the warning with **Call anyway**.
   - **Find** opens the carrier if it's already in your CRM.
   - **Add to CRM** fetches the record from the FMCSA census and saves it to your carrier list.
-- **Right-click selected text:** call it (opens the call panel too), or look up a USDOT/MC number.
+- **Right-click selected text:** call it (opens the call panel too), or look up a USDOT/MC number. Outside the carrier's calling hours (with the warning on), the right-click call is not placed: the carrier opens in the call panel, where **Call** offers **Call anyway**.
 
 ## Permissions
 
@@ -64,7 +64,7 @@ Open it with **Call panel** in the popup. It also opens by itself when you call 
 
 - **Page access:** pages are read only when you click the toolbar button (`activeTab`). There are no content scripts on websites.
 - **Token:** stored in `chrome.storage.local` in this browser only.
-  - It can't open admin, settings, billing, team, token or account-security endpoints.
+  - It can't open admin, Settings, AI key, team, token, push, calendar link or account-security endpoints, and it can't start, change or cancel a plan. It also can't make public links (carrier portal, tracking, driver location), send invoices or statements, or export CSV files.
   - Revoke it any time in DispatchDesk.
 - **Network:** the extension only talks to the DispatchDesk server you connected.
 - **Calls:** a call is placed only after you click. The extension never dials by itself, and texts are never sent by it.

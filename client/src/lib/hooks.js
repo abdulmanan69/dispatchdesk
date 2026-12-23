@@ -32,8 +32,12 @@ export function useApiMutation(fn, { success, invalidate = [], onSuccess, onErro
       onSuccess?.(data, vars);
     },
     onError: (err, vars) => {
-      if (onError) onError(err, vars);
-      else errorToast(toast, err);
+      if (onError) {
+        onError(err, vars);
+        // A handler that shows the error inside its dialog has no link there: the trial-ended message also comes as a
+        // toast with "See plans" (the toast shows once even when the handler raised the same message itself).
+        if (err?.status === 402 && (err?.details?.code || err?.code) === 'TRIAL_ENDED') errorToast(toast, err);
+      } else errorToast(toast, err);
     },
   });
 }

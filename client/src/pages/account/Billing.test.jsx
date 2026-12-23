@@ -79,3 +79,42 @@ describe('Billing page for a monthly Pro subscriber', () => {
     expect(mutations.calls.at(-1)).toBe('/api/billing/cancel {"reason":"too_expensive"}');
   });
 });
+
+describe('Billing page with manual payments', () => {
+  const base = data.me(0);
+  const pro = { ...base.plan, key: 'pro', name: 'Pro', description: 'For working dispatchers', priceCents: 1499, interval: 'month', purchasable: true };
+  const free = { ...base.plan, description: 'CRM and pipeline. Free forever.' };
+  const methods = [{ key: 'bank', label: 'Bank wire (SWIFT)', details: 'Example Bank' }];
+  async function setup(me) {
+    const { api } = await import('../../lib/api.js');
+    api.get.mockImplementation(async (url) => (url === '/api/billing/me'
+      ? { ...base, provider: 'manual', paymentsEnabled: true, manual: { methods, note: null, claims: [] }, ...me }
+      : { plans: [free, pro], provider: 'manual', paymentsEnabled: true, trial: { days: 14, planKey: 'pro' } }));
+    renderPage();
+  }
+
+  it('lets a trial user pay for Pro before the trial ends', async () => {
+    await setup({ plan: pro, trial: { enabled: true, active: true, locked: false, endsAt: '2030-01-15T00:00:00Z', daysLeft: 9, planName: 'Pro' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay for Pro' }));
+    expect(mutations.calls.at(-1)).toBe('/api/billing/checkout "pro"');
+    expect(screen.queryByRole('button', { name: 'Current plan' })).not.toBeInTheDocument();
+    expect(screen.getByText('Your plan, usage and payments')).toBeInTheDocument();
+  });
+
+  it('says the trial ended and the account is read-only, not "Free forever"', async () => {
+    await setup({ plan: free, trial: { enabled: true, active: false, locked: true, endsAt: '2020-01-15T00:00:00Z', daysLeft: 0, planName: null } });
+    expect(await screen.findByText('Trial ended')).toBeInTheDocument();
+    expect(screen.getByText('Read-only')).toBeInTheDocument();
+    expect(screen.getByText(/Your free trial ended on/)).toBeInTheDocument();
+    expect(screen.queryByText(/Free forever/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pay for Pro' })).toBeInTheDocument();
+  });
+
+  it('shows no cancel button for a plan from a code or a gift, which the server would refuse', async () => {
+    const granted = { id: 's2', status: 'active', seats: 1, planKey: 'pro', isOwner: true, hasPortal: false, granted: true, manual: false, cancelable: false, cancelAtPeriodEnd: false, managedByTeam: false, provider: 'stripe', currentPeriodEnd: '2030-03-01T00:00:00Z' };
+    await setup({ plan: pro, subscription: granted, trial: null });
+    expect(await screen.findByText(/Given to you by an administrator/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel subscription' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Keep my subscription' })).not.toBeInTheDocument();
+  });
+});

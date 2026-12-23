@@ -118,7 +118,11 @@ export default function Billing() {
   // Stripe and Polar return a page to go to; Paddle returns what its checkout overlay needs.
   const [manualPay, setManualPay] = useState(null); // { claim, methods, note }
   const onCheckout = (r) => {
-    if (r?.provider === 'manual') return setManualPay({ claim: r.claim, methods: r.methods, note: r.note });
+    if (r?.provider === 'manual') {
+      // The payment exists as soon as the pay window opens: refresh so "Waiting for your payment" shows right after "Later".
+      me.refetch();
+      return setManualPay({ claim: r.claim, methods: r.methods, note: r.note });
+    }
     if (r?.provider !== 'paddle') return go(r);
     openPaddleCheckout(r.checkout).catch((e) => toast.error(e.message));
   };
@@ -155,8 +159,15 @@ export default function Billing() {
   const offerAnnual = !!(annual && monthlyPro && sub?.isOwner && !sub.granted && !sub.cancelAtPeriodEnd && !sub.managedByTeam && payable);
   const planList = (plans.data?.plans || []).filter((p) => !(trial?.enabled && p.key === 'free'));
 
+  // After the trial with no plan the account is read-only: the card says so instead of "Free".
+  const trialEnded = !sub && !!trial?.locked;
+  // Only a subscription the payment provider runs can be canceled or resumed here (the server refuses the others:
+  // plans from a code or a gift, and plans paid manually).
+  const cancelable = !!sub?.isOwner && (sub.cancelable ?? (!sub.manual && !sub.granted));
+
   const actionFor = (p) => {
-    if (p.key === d.plan.key) return <Button variant="secondary" className="w-full" disabled>Current plan</Button>;
+    // During the free trial the trial plan (Pro) is not a paid plan yet: it can be paid for at any time.
+    if (p.key === d.plan.key && !trial?.active) return <Button variant="secondary" className="w-full" disabled>Current plan</Button>;
     if (sub?.granted) return null; // plan given by an admin: no checkout changes from here
     if (p.key === 'free') return sub && sub.isOwner && !sub.cancelAtPeriodEnd ? <Button variant="secondary" className="w-full" onClick={onCancel}>Downgrade to Free</Button> : null;
     if (!p.purchasable || !payable) return <Button variant="secondary" className="w-full" disabled title="This plan is not available for online checkout yet">Not available yet</Button>;
@@ -176,7 +187,7 @@ export default function Billing() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Billing" subtitle="Your plan, usage, invoices and payment settings" />
+      <PageHeader title="Billing" subtitle={manualProvider ? 'Your plan, usage and payments' : 'Your plan, usage, invoices and payment settings'} />
 
       {checkout === 'success' && (
         <div className={cx('flex items-start gap-2 rounded-lg border px-4 py-3 text-sm', activated ? 'border-green-200 bg-green-50 text-green-900 dark:border-green-900 dark:bg-green-950/40 dark:text-green-200' : 'border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200')}>
@@ -216,10 +227,11 @@ export default function Billing() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Current plan" className="lg:col-span-1">
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-medium">{d.plan.name}</span>
+            <span className="text-2xl font-medium">{trialEnded ? 'Trial ended' : d.plan.name}</span>
             {sub && <Badge color={STATUS_COLOR[sub.status]}>{label(sub.status)}</Badge>}
+            {trialEnded && <Badge color="amber">Read-only</Badge>}
           </div>
-          <p className="mt-1 text-sm text-muted">{d.plan.description}</p>
+          {!trialEnded && <p className="mt-1 text-sm text-muted">{d.plan.description}</p>}
           {sub ? (
             <dl className="mt-4 space-y-1.5 text-sm">
               {sub.trialEndsAt && sub.status === 'trialing' && <div className="flex justify-between"><dt className="text-muted">Trial ends</dt><dd>{date(sub.trialEndsAt)}</dd></div>}
@@ -239,8 +251,8 @@ export default function Billing() {
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             {sub?.isOwner && sub.hasPortal && <Button variant="secondary" size="sm" icon={ExternalLink} loading={portal.isPending} onClick={() => portal.mutate()}>Payment methods & invoices</Button>}
-            {sub?.isOwner && !sub.manual && !sub.cancelAtPeriodEnd && <Button variant="ghost" size="sm" className="text-red-600" loading={cancel.isPending} onClick={onCancel}>Cancel subscription</Button>}
-            {sub?.isOwner && !sub.manual && sub.cancelAtPeriodEnd && <Button size="sm" loading={resume.isPending} onClick={() => resume.mutate()}>Keep my subscription</Button>}
+            {cancelable && !sub.cancelAtPeriodEnd && <Button variant="ghost" size="sm" className="text-red-600" loading={cancel.isPending} onClick={onCancel}>Cancel subscription</Button>}
+            {cancelable && sub.cancelAtPeriodEnd && <Button size="sm" loading={resume.isPending} onClick={() => resume.mutate()}>Keep my subscription</Button>}
             {sub?.isOwner && sub.manual && manualProvider && !openClaim && <Button size="sm" loading={startCheckout.isPending} onClick={() => startCheckout.mutate(d.plan.key)}>Pay for the next period</Button>}
           </div>
           {offerAnnual && (
@@ -269,7 +281,7 @@ export default function Billing() {
             )}
           </div>
           {d.storage && d.storage.limitBytes > 0 && d.storage.usedBytes / d.storage.limitBytes >= 0.9 && (
-            <p className="mt-3 text-xs text-muted">Storage is almost full. Documents, avatars, AI knowledge files and listing images all count. Delete files you no longer need, or upgrade for more space.</p>
+            <p className="mt-3 text-xs text-muted">Storage is almost full. Documents, avatars and AI knowledge files all count. Delete files you no longer need, or upgrade for more space.</p>
           )}
         </Card>
       </div>
@@ -322,7 +334,7 @@ export default function Billing() {
       <Card title="Payment history" bodyClass="p-0">
         <DataTable
           rows={d.payments}
-          empty={<EmptyState icon={FileText} title="No payments yet">Invoices appear here once {providerName} confirms a payment.</EmptyState>}
+          empty={<EmptyState icon={FileText} title="No payments yet">{manualProvider ? 'Payments appear here once we confirm them.' : `Invoices appear here once ${providerName} confirms a payment.`}</EmptyState>}
           columns={[
             { key: 'date', header: 'Date', render: (p) => date(p.paidAt || p.createdAt) },
             { key: 'description', header: 'Description', render: (p) => p.description || 'Subscription' },
@@ -333,7 +345,7 @@ export default function Billing() {
           ]}
         />
       </Card>
-      {manualPay && <ManualPayModal claim={manualPay.claim} methods={manualPay.methods || d.manual?.methods || []} note={manualPay.note ?? d.manual?.note} onClose={() => setManualPay(null)} />}
+      {manualPay && <ManualPayModal claim={manualPay.claim} methods={manualPay.methods || d.manual?.methods || []} note={manualPay.note ?? d.manual?.note} trialEndsAt={trial?.active ? trial.endsAt : null} onClose={() => setManualPay(null)} />}
       {canceling && <CancelModal readOnlyAfter={trialOn} loading={cancel.isPending} onClose={() => setCanceling(false)} onConfirm={(body) => cancel.mutate(body)} />}
       {celebrate && <PlanCelebration plan={celebrate.plan} note={celebrate.note} onClose={() => setCelebrate(null)} />}
     </div>

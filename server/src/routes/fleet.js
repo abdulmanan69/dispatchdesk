@@ -607,7 +607,7 @@ r.post('/trips/:id/tracking-links', ah(async (req, res) => {
     exact: z.boolean().default(false),
   }), req.body || {});
   const active = await prisma.loadShare.count({ where: { loadId: load.id, revokedAt: null, expiresAt: { gt: new Date() } } });
-  if (active >= 10) throw badRequest('This load already has 10 active tracking links. Revoke one first.');
+  if (active >= 10) throw badRequest('This load already has 10 active tracking links. Turn one off first.');
   const token = newLoadShareToken(body.exact);
   const expiresAt = body.days ? new Date(Date.now() + body.days * 86400000) : defaultExpiry(load);
   const label = body.label || load.broker?.companyName || null;

@@ -63,7 +63,7 @@ const OPPORTUNITIES = {
         { p: 'When the carrier is in another time zone, the **Next follow-up** field shows two small buttons, **Carrier time** and **My time**. Use them to choose whose clock the time you type is in. Clearing the date cancels that follow-up.' },
         { p: 'The buttons at the bottom:' },
         { ol: [
-          '**Remove** deletes the opportunity. The carrier goes back to Prospecting. Call and email history is kept.',
+          '**Remove** deletes the opportunity. A carrier in the Opportunities or Trial stage goes back to Prospecting. In any other stage it stays where it is. Call and email history is kept.',
           '**Mark lost** closes the deal with a reason.',
           '**Save** stores your changes, including a new stage.',
           '**Convert to customer** signs the carrier. See the last step.',
@@ -645,7 +645,7 @@ const STATEMENTS = {
     {
       title: 'Give the carrier a portal link',
       body: [
-        { p: 'The **Carrier portal link** card sits next to the weekly list. The portal is a private, read-only page for the carrier. Click **Create link**.' },
+        { p: 'The **Carrier portal link** card sits under the weekly list, or next to it on a wide screen. The portal is a private, read-only page for the carrier. Click **Create link**.' },
         { ol: [
           'The link appears. It is shown only once, so copy it now.',
           '**Copy** puts the link on your clipboard. Send it to the carrier in an email or a message.',

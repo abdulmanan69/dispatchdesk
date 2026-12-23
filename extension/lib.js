@@ -16,7 +16,7 @@ export async function getConfig() {
 }
 
 export class ApiError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, code = null) { super(message); this.status = status; this.code = code; }
 }
 
 /** Authenticated JSON request to the DispatchDesk API using the personal access token. */
@@ -34,7 +34,7 @@ export async function api(method, path, body) {
     throw new ApiError(0, `Cannot reach ${appUrl}. Check the URL and that the extension has permission for it.`);
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(res.status, data?.error || `Request failed (${res.status})`, data?.code || data?.details?.code || null);
   return data;
 }
 
@@ -119,13 +119,37 @@ export async function openDialUrl(url) {
 /**
  * Place a call through the user's configured provider (server decides: tel/Google Voice/… link or Twilio bridge).
  * Always the result of a user click. Returns { message, attempt, carrier }.
+ * With the outside-hours warning on, the server refuses a call outside the carrier's calling hours (ApiError with
+ * code 'outside_hours'): show its message and offer "Call anyway", which calls this again with force.
  */
-export async function dial({ phone, carrierId }) {
-  const out = await api('POST', '/api/telephony/dial', carrierId ? { carrierId } : { phone });
+export async function dial({ phone, carrierId, force = false }) {
+  const out = await api('POST', '/api/telephony/dial', { ...(carrierId ? { carrierId } : { phone }), ...(force ? { force: true } : {}) });
   const url = out.url || out.link || out.dialUrl;
   if (url) await openDialUrl(url);
   const message = out.message || (out.mode === 'bridge' ? 'Your phone will ring first, then the call connects' : 'Call started');
   return { message, attempt: out.attempt || null, carrier: out.attempt?.carrier || null, mode: out.mode };
+}
+
+/** True when the server refused a call because it is outside the carrier's calling hours (the user may call anyway). */
+export const isOutsideHours = (err) => err?.code === 'outside_hours';
+
+/**
+ * Show the server's outside-hours warning in a message element with a "Call anyway" button. The call is placed only
+ * when the user clicks that button (`onConfirm`).
+ */
+export function askCallAnyway(el, err, onConfirm) {
+  el.textContent = `${err.message} `;
+  el.dataset.tone = 'error';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn small';
+  btn.textContent = 'Call anyway';
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try { await onConfirm(); } catch (e) { el.textContent = e.message; el.dataset.tone = 'error'; el.hidden = false; }
+  });
+  el.append(btn);
+  el.hidden = false;
 }
 
 /** Hand a carrier (and the call attempt, if any) to the side panel so disposition is one click away. */

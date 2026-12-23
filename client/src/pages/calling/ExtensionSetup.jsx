@@ -135,18 +135,19 @@ export default function ExtensionSetup() {
           <Card title="What it does">
             <ul className="space-y-3 text-sm text-fg-2">
               <li><span className="text-fg">Lists numbers on the page.</span> Phone, USDOT and MC numbers appear in the toolbar popup.</li>
-              <li><span className="text-fg">Click to call.</span> Uses the calling provider you set in Power dialer settings: phone app, Google Voice, Teams, Twilio and others.</li>
+              <li><span className="text-fg">Click to call.</span> Uses the calling provider you set in Settings, on the Calling tab (the same setting as Calling setup in the power dialer): phone app, Google Voice, Teams, Twilio and others.</li>
               <li><span className="text-fg">Adds carriers.</span> Fetches the record from the FMCSA census and saves it to your carrier list.</li>
               <li><span className="text-fg">Right-click.</span> Select a number on any page to call it or look it up.</li>
               <li><span className="text-fg">Workspace.</span> Open workspace (<kbd className="font-mono text-xs">Alt+Shift+D</kbd>) places the power dialer and Google Voice side by side, 50/50 or 60/40.</li>
-              <li><span className="text-fg">Side panel.</span> Shows the next carrier, script and local time. Log the outcome with keys 1–8, add notes, set a follow-up and send a template email without leaving the call.</li>
+              <li><span className="text-fg">Side panel.</span> Shows the next carrier, script and local time. Log the outcome with keys 1 to 9 and 0, add notes, set a follow-up and send a template email without leaving the call.</li>
             </ul>
           </Card>
           <Card title={<span className="flex items-center gap-2 text-sm font-medium"><ShieldCheck className="size-4 text-muted" strokeWidth={1.75} />Privacy</span>}>
             <ul className="space-y-2 text-sm text-fg-2">
               <li>The extension reads a page only when you click its toolbar button.</li>
               <li>It talks only to this server. Nothing runs on websites in the background.</li>
-              <li>Tokens can’t open admin, billing, team or account-security settings.</li>
+              <li>Tokens can’t open admin, team, token or AI key pages, your Settings, push devices, your calendar link or account security (password, sessions, Google sign-in).</li>
+              <li>Tokens can’t start, change or cancel a plan, make public links (carrier portal, tracking, driver location), send invoices or statements, or export CSV files.</li>
               <li>A call starts only when you click Call.</li>
             </ul>
           </Card>

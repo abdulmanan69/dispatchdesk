@@ -63,7 +63,7 @@ export const PROVIDERS = [
   {
     key: 'twilio', label: 'Twilio bridge (automatic logging)', kind: 'bridge', needs: ['twilioAccountSid', 'twilioAuthToken', 'callerId', 'myNumber'],
     description: 'One click rings your phone first, then connects the carrier when you answer. Ringing, answer and duration are tracked, and unanswered calls can be logged automatically.',
-    setup: ['Create a Twilio account and buy or verify a phone number to use as caller ID.', 'Enter your Account SID and Auth Token from the Twilio console.', 'Enter your own phone number — Twilio rings it first.', 'Twilio must reach this app at APP_URL for status updates, so APP_URL must be a public https address.'],
+    setup: ['Create a Twilio account and buy or verify a phone number to use as caller ID.', 'Enter your Account SID and Auth Token from the Twilio console.', 'Enter your own phone number. Twilio rings it first.'],
   },
 ];
 

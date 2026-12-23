@@ -170,7 +170,7 @@ describe('FmcsaProfile', () => {
     expect(within(tractors).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Tractors', '0', '2', '0']);
     expect(within(section('Drivers and mileage')).getByText('50,000 miles in 2024')).toBeInTheDocument();
     expect(within(section('Operation and cargo')).getByText('Other: Appliances')).toBeInTheDocument();
-    expect(within(section('Safety rating')).getByText(/needs the free FMCSA web key/)).toBeInTheDocument();
+    expect(within(section('Safety rating')).getByText(/not connected on this DispatchDesk site/)).toBeInTheDocument();
     expect(within(section('Related carriers')).getByText('MYRICK HAULING').closest('li')).toHaveTextContent('Same phone');
     expect(within(section('Compliance')).getByText('Nov 5, 2025')).toBeInTheDocument();
 

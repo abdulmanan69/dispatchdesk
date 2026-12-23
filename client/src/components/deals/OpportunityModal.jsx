@@ -96,7 +96,7 @@ export function OpportunityModal({ id, onClose }) {
   return (
     <Modal open={!!id} onClose={onClose} size="lg" title={o ? o.carrier.companyName : 'Opportunity'}
       footer={o && f && <>
-        <Button variant="ghost" icon={Trash2} className="mr-auto text-red-600" onClick={async () => { if (await confirm({ title: 'Remove opportunity?', message: 'The carrier returns to Prospecting. Call and email history is kept.', danger: true, confirmLabel: 'Remove' })) remove.mutate(); }}>Remove</Button>
+        <Button variant="ghost" icon={Trash2} className="mr-auto text-red-600" onClick={async () => { if (await confirm({ title: 'Remove opportunity?', message: 'A carrier in the Opportunities or Trial stage returns to Prospecting. In any other stage it stays where it is. Call and email history is kept.', danger: true, confirmLabel: 'Remove' })) remove.mutate(); }}>Remove</Button>
         {o.status !== 'lost' && o.status !== 'won' && <Button variant="secondary" onClick={() => setLost({ open: true, reason: '', archive: false })}>Mark lost</Button>}
         <Button variant="secondary" loading={save.isPending} onClick={() => save.mutate({ ...toBody(f), status: f.status })}>Save</Button>
         {o.status !== 'won' && <Button icon={BadgeCheck} loading={convert.isPending} onClick={() => convert.mutate()}>Convert to customer</Button>}

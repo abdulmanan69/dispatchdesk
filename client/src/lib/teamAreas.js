@@ -7,7 +7,7 @@ export const AREAS = ['sales', 'dispatch'];
 export const AREA_LABEL = { sales: 'Leads & sales', dispatch: 'Dispatch' };
 export const AREA_HELP = {
   sales: 'Lead generator, find carriers, new authority, CSV import, prospecting, power dialer, call scripts, sequences, opportunities and automations',
-  dispatch: 'Today, loads, fleet map, brokers, invoices, reports, truck posts and dispatch tools',
+  dispatch: 'Today, loads, rate calculator, fleet map, brokers, invoices, reports, truck posts and dispatch tools',
 };
 
 /** App pages that belong to an area (a page and everything under it). */

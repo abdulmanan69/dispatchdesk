@@ -1231,7 +1231,7 @@ Shot counts for the main articles come from the inventory. The others are estima
 ### To check (Account)
 
 - Billing: the production billing provider and which manual methods are filled in are database settings. Confirm before writing "bank wire, USDT or Taptap Send".
-- Billing: how a manual subscriber changes plan or adds Teams seats. The page offers **Pay for {other plan}**, but the server refuses a different plan while one is active.
+- Billing: how a manual subscriber adds Teams seats (no control for a running plan). Changing plan works: the page offers **Pay for {other plan}**, and the server accepts it for a manually paid plan (`routes/billing.js`, `renewingManual`). When that payment is approved, the new plan starts that day and replaces the current one; it is refused only for a plan paid online or given by a code or gift.
 - Billing: the Partner empty state points to a "Contact page", but the app has no `/contact` route. Possible copy bug.
 - Billing: manual payments seem to have no "Invoice" link in "Payment history". Inferred, not tested.
 - Billing: **Cancel subscription** shows for a plan given by an admin, but the server would refuse it. Possible bug; do not document.

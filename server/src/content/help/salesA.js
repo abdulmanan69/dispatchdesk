@@ -507,7 +507,7 @@ export const ARTICLES = [
         title: 'Use the script and the history',
         body: [
           { ol: [
-            'With more than one script, pick the one you want.',
+            'With more than one script, pick the one you want. The dialer keeps your choice for the next carriers.',
             'The script, with the carrier’s name, MC number and your own name filled in. Details that are missing show in square brackets.',
             '**History** shows the last three calls and the last three notes, newest first.',
           ] },
@@ -608,7 +608,7 @@ export const ARTICLES = [
             'Click **Save script**. The button works once the script has a name and some text.',
           ] },
           { img: img('how-to-use-call-scripts', '05-new-script.jpg', 1280, 1832, 'A new call script being written, with New script, a field button, the text, the Unsaved changes note and Save script marked') },
-          { p: 'Save before you open another script. Unsaved changes are dropped without a warning when you switch.' },
+          { p: 'If you open another script or click **New script** with unsaved changes, DispatchDesk asks **Discard unsaved changes?** first. Click **Cancel** to go back and save, or **Discard changes** to drop them.' },
         ],
       },
       {
@@ -638,7 +638,7 @@ export const ARTICLES = [
     goodToKnow: [
       'Scripts are yours alone. Teammates keep their own library.',
       'A script can be up to 20,000 characters long. A name can be up to 120 characters.',
-      'The Power dialer shows one script when a session starts, and it may not be the one you want. Pick another one in the **Script** card.',
+      'The Power dialer starts with a cold call script when you have one. Pick another one in the **Script** card and the dialer remembers it on this device.',
       'The first name comes from the carrier’s contact. Add a contact on the carrier page to make your opening line personal.',
       'Scripts are for calls only. For emails and texts, use **Templates**.',
     ],

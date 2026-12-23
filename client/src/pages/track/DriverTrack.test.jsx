@@ -95,3 +95,23 @@ describe('driver page with a consolidated trip', () => {
     expect(JSON.parse(calls.find((c) => c.url.endsWith('/checkin')).body)).toMatchObject({ event: 'loaded', loadId: 'B' });
   });
 });
+
+describe('driver page greeting', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const serve = (info) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(info), { status: 200 })));
+
+  it('names the dispatcher\'s own company, not the carrier, as the dispatch company', async () => {
+    serve({ ...INFO, dispatcherCompany: 'Summit Dispatch' });
+    renderPage();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ivy at Summit Dispatch' })).toBeInTheDocument();
+    expect(screen.getByText(/Your location goes to Summit Dispatch\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Granite Peak Hauling dispatch/)).toBeNull();
+  });
+
+  it('without a dispatcher company it says who the dispatcher works for', async () => {
+    serve({ ...INFO, dispatcherCompany: null });
+    renderPage();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ivy, dispatcher for Granite Peak Hauling' })).toBeInTheDocument();
+    expect(screen.getByText(/Your location goes to your dispatcher\./)).toBeInTheDocument();
+  });
+});

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDownUp, ExternalLink, MapPin, Plus, Search, Truck, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useApiMutation } from '../../lib/hooks.js';
 import { date } from '../../lib/format.js';
 import { Badge, Button, ComboInput, Field, Input, cx } from '../ui.jsx';
@@ -30,6 +31,7 @@ export function SourceLink({ href, children }) {
 
 /** Details for one state: time, carriers, your coverage, diesel for its EIA region, and next steps. */
 export function StatePanel({ code, summary, onClose }) {
+  const admin = !!useAuth()?.can?.('admin.settings');
   const s = BY_CODE[code];
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t); }, []);
@@ -65,7 +67,7 @@ export function StatePanel({ code, summary, onClose }) {
         <div className="col-span-2 rounded-lg border border-line p-3">
           <dt className="text-xs text-muted">Diesel{d?.regionLabel ? ` · ${d.regionLabel}` : ''}</dt>
           {d?.configured === false ? (
-            <dd className="mt-1 text-[13px] text-fg-2">Not connected. An admin can add a free EIA API key in Admin → Settings.</dd>
+            <dd className="mt-1 text-[13px] text-fg-2">{admin ? 'Not connected. Add a free EIA API key in Admin → Settings → Integrations.' : 'Not connected on this DispatchDesk site yet.'}</dd>
           ) : d?.price != null ? (
             <>
               <dd className="mt-1 text-lg font-medium tabular">{usd(d.price, 3)}<span className="text-sm font-normal text-muted"> /gal</span></dd>
@@ -169,7 +171,7 @@ export function TripPlanner({ onRoute, compact }) {
           </div>
           <div className="space-y-1 border-t border-line pt-3 text-xs text-muted">
             {result.legs.map((l, i) => <div key={i} className="flex justify-between gap-3"><span>{String.fromCharCode(65 + i)} to {String.fromCharCode(66 + i)} · {l.from} to {l.to}</span><span className="tabular">{int(l.miles)} mi{l.precision === 'state' ? ' · state center' : ''}</span></div>)}
-            <p>{result.method}</p>
+            <p>{result.estimate ? result.method : 'The totals use the miles you entered. The miles for each leg above are still estimates.'}</p>
           </div>
         </div>
       )}

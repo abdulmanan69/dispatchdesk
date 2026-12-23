@@ -442,7 +442,7 @@ export default function DriverTrack() {
     <Shell company={info.company}>
       <section className="space-y-1">
         <p className="text-sm text-muted">{info.driverName ? `Hi ${info.driverName}` : 'Hi'}</p>
-        <h1 className="text-2xl font-medium leading-tight">{info.dispatcher} at {info.company} dispatch</h1>
+        <h1 className="text-2xl font-medium leading-tight">{info.dispatcherCompany ? `${info.dispatcher} at ${info.dispatcherCompany}` : info.dispatcher === 'Your dispatcher' ? `Dispatch for ${info.company}` : `${info.dispatcher}, dispatcher for ${info.company}`}</h1>
       </section>
 
       {/* Sharing */}
@@ -471,7 +471,7 @@ export default function DriverTrack() {
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 size-6 shrink-0 text-c-green" aria-hidden />
               <p className="text-[15px] leading-relaxed text-fg-2">
-                <span className="font-medium text-fg">{info.company}</span> will see your location while this page is open{expires ? <>, until <span className="font-medium text-fg">{expires}</span></> : ''}. Stop anytime.
+                <span className="font-medium text-fg">{info.dispatcherCompany || 'Your dispatcher'}</span> will see your location while this page is open{expires ? <>, until <span className="font-medium text-fg">{expires}</span></> : ''}. Stop anytime.
                 {' '}If your dispatcher shares a tracking page with the broker, the broker sees the city you are near (your exact position only if your dispatcher turns that on) and the arrival estimate, never your name or phone number.
               </p>
             </div>
@@ -606,7 +606,7 @@ export default function DriverTrack() {
         <PodSignature stop={signing} driverName={info.driverName} company={info.company} getPosition={recentFix} onClose={() => setSigning(null)} onSave={savePod} />
       )}
 
-      <p className="pb-6 text-center text-xs text-muted">Your location goes to {info.company} dispatch. If they share a tracking page for this load, the broker sees the nearest city (the exact position only if dispatch turns that on) and the arrival estimate. Location history is deleted after 30 days.</p>
+      <p className="pb-6 text-center text-xs text-muted">Your location goes to {info.dispatcherCompany || 'your dispatcher'}. If they share a tracking page for this load, the broker sees the nearest city (the exact position only if dispatch turns that on) and the arrival estimate. Location history is deleted after 30 days.</p>
     </Shell>
   );
 }

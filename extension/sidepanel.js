@@ -1,5 +1,5 @@
 // Side panel: the call companion. Shows the current carrier, dials on click, and logs the outcome.
-import { api, dial, getConfig, prettyPhone, CALL_OUTCOMES, outcomeKey, label, dropdown, chips } from './lib.js';
+import { api, dial, getConfig, prettyPhone, CALL_OUTCOMES, outcomeKey, label, dropdown, chips, isOutsideHours, askCallAnyway } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { queue: [], index: 0, focus: null, carrier: null, reason: '', attemptId: null, outcome: '', saving: false, scripts: [], user: null };
@@ -172,18 +172,20 @@ async function nextCarrier() {
 }
 
 // ---------------- Actions ----------------
-async function call() {
+async function call(force = false) {
   const c = state.carrier;
   const phone = c?.phone || state.focus?.phone;
   if (!phone || c?.doNotCall) return;
   $('call').disabled = true;
   showMessage('');
   try {
-    const res = await dial(c ? { carrierId: c.id } : { phone });
+    const res = await dial({ ...(c ? { carrierId: c.id } : { phone }), force });
     state.attemptId = res.attempt?.id || null;
     $('call-status').textContent = res.message;
   } catch (err) {
-    showMessage(err.message, 'error');
+    // Outside the carrier's calling hours: show the warning; the call is placed only if the user clicks "Call anyway".
+    if (!force && isOutsideHours(err)) askCallAnyway($('message'), err, () => call(true));
+    else showMessage(err.message, 'error');
   } finally {
     $('call').disabled = false;
   }
@@ -237,7 +239,7 @@ async function init() {
   $('template-slot').append(templates.el);
   $('followup').append(followUp.el);
   $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
-  $('call').addEventListener('click', call);
+  $('call').addEventListener('click', () => call());
   $('save').addEventListener('click', save);
   $('skip').addEventListener('click', () => { showMessage(''); nextCarrier(); });
   $('send-email').addEventListener('click', sendEmail);

@@ -44,6 +44,18 @@ beforeEach(() => {
 });
 
 describe('FollowUps', () => {
+  it('"/" focuses the page search and marks the key handled, so the command palette stays closed', async () => {
+    renderPage();
+    const box = await screen.findByLabelText('Search follow-ups');
+    const later = vi.fn((e) => e.defaultPrevented);
+    window.addEventListener('keydown', later); // a bubble-phase listener, like the command palette's
+    const ev = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
+    act(() => { document.body.dispatchEvent(ev); });
+    window.removeEventListener('keydown', later);
+    expect(document.activeElement).toBe(box);
+    expect(later).toHaveReturnedWith(true);
+  });
+
   it('opens the tab named in ?view= (links from reminder notifications)', async () => {
     renderPage('/app/follow-ups?view=overdue');
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/api/follow-ups', expect.objectContaining({ view: 'overdue' }), expect.anything()));

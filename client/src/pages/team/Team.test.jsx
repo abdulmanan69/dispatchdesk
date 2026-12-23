@@ -71,6 +71,18 @@ describe('Team page', () => {
     await vi.waitFor(() => expect(calls.post).toContainEqual(['/api/teams/handoffs/c1/assign', { userId: 'u-disp' }]));
   });
 
+  it('hides the Team board tab from members when the team does not show it to everyone', async () => {
+    const before = { team: team.team, me: team.me };
+    team.team = { ...team.team, leaderboardEnabled: false };
+    team.me = { role: 'dispatcher', canManage: false, isLead: false, areas: ['dispatch'], toAssign: 0 };
+    try {
+      renderAt();
+      expect(await screen.findByRole('tab', { name: /Leaderboard/ })).toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: /Team board/ })).toBeNull();
+      expect(screen.getByText(/you are a dispatcher/)).toBeInTheDocument();
+    } finally { Object.assign(team, before); }
+  });
+
   it('asks who receives the work when removing a member', async () => {
     renderAt();
     fireEvent.click(await screen.findByRole('button', { name: 'Remove Sales Sam' }));

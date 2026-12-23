@@ -8,7 +8,7 @@ import { healFleetFlags } from '../services/fleet/flags.js';
 import { withLock, LockBusyError } from '../lib/locks.js';
 import { audit } from '../lib/audit.js';
 import { queueUserEmail } from '../services/email/compose.js';
-import { pickOutreachAccount, noOutreachMailboxReason } from '../services/email/index.js';
+import { pickAccount, pickOutreachAccount, noOutreachMailboxReason } from '../services/email/index.js';
 import { renderContent, renderPreview } from '../services/email/render.js';
 import { stateOf } from '../services/market/geo.js';
 import * as census from '../services/carriers/fmcsaCensus.js';
@@ -214,7 +214,9 @@ r.post('/preview', ah(async (req, res) => {
       skip: !broker.email ? 'No email address' : null,
     };
   });
-  res.json({ items, values, mailbox: account ? { id: account.id, fromEmail: account.fromEmail, label: account.label } : null, capacity: account ? await sendCapacity(req.user, account) : null });
+  // A mailbox exists but may not send posts (Google one-click): the page then says which kind is needed.
+  const otherMailbox = !account && !!(await pickAccount(req.user.id));
+  res.json({ items, values, mailbox: account ? { id: account.id, fromEmail: account.fromEmail, label: account.label } : null, otherMailbox, capacity: account ? await sendCapacity(req.user, account) : null });
 }));
 
 r.post('/send', ah(async (req, res) => {

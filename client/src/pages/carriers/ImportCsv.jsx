@@ -81,10 +81,10 @@ export default function ImportCsv() {
               </div>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="When a carrier already exists">
+              <Field label="When a carrier already exists" hint={mode === 'update' ? 'Every filled cell in the file replaces the value on your carrier. Empty cells change nothing, and the company name is never changed.' : undefined}>
                 <Select value={mode} onChange={(e) => setMode(e.target.value)}>
                   <option value="skip">Skip it</option>
-                  <option value="update">Update empty/changed fields</option>
+                  <option value="update">Update it from the file</option>
                 </Select>
               </Field>
               <Field label="Put new carriers in">
@@ -120,10 +120,10 @@ export default function ImportCsv() {
               {result.errorCount > result.errors.length && <p className="px-3 py-2 text-xs text-muted">Showing the first {result.errors.length} of {result.errorCount} problems.</p>}
             </div>
           )}
-          <div className="mt-4 flex gap-2"><Button to="/app/carriers">View carrier list</Button><Button variant="secondary" to="/app/prospecting">Start prospecting</Button></div>
+          <div className="mt-4 flex gap-2"><Button to="/app/carriers">View carrier list</Button><Button variant="secondary" to="/app/prospecting">Open Prospecting</Button></div>
         </Card>
       )}
-      <p className="mt-4 text-xs text-muted">Imported records are marked with source “CSV import”. They are not verified against FMCSA until you run <Link to="/app/carriers" className="underline">Enrich</Link> on them.</p>
+      <p className="mt-4 text-xs text-muted">Imported records are marked with source “CSV import”. They are not checked against FMCSA. To check one, open it from your <Link to="/app/carriers" className="underline">Carrier list</Link> and click Update from FMCSA.</p>
     </div>
   );
 }

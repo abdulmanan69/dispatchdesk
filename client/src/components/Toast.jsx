@@ -24,13 +24,20 @@ export function ToastProvider({ children }) {
   const dismiss = useCallback((id) => setItems((xs) => xs.filter((x) => x.id !== id)), []);
   const push = useCallback((type, message, ms = 4500, action = null) => {
     const id = nextId++;
-    setItems((xs) => [...xs.slice(-4), { id, type, message, action }]);
+    setItems((xs) => {
+      // The same message twice (two handlers reporting one failure) shows once; a link the first one lacked is added.
+      const same = xs.find((x) => x.type === type && x.message === message);
+      if (same) return action && !same.action ? xs.map((x) => (x === same ? { ...x, action } : x)) : xs;
+      return [...xs.slice(-4), { id, type, message, action }];
+    });
     if (ms) setTimeout(() => dismiss(id), action ? Math.max(ms, 8000) : ms);
     return id;
   }, [dismiss]);
   const api = useMemo(() => ({
     success: (m, opts) => push('success', m, 4500, opts?.action),
-    error: (m, opts) => push('error', typeof m === 'string' ? m : m?.message || 'Something went wrong', 7000, opts?.action),
+    // A plan-limit or trial-ended error (402) passed as the error object always gets a link to Billing.
+    error: (m, opts) => push('error', typeof m === 'string' ? m : m?.message || 'Something went wrong', 7000,
+      opts?.action || (typeof m === 'object' && m?.status === 402 ? { label: 'See plans', href: '/app/billing' } : null)),
     info: (m, opts) => push('info', m, 4500, opts?.action),
     dismiss,
   }), [push, dismiss]);

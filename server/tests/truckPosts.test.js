@@ -144,6 +144,13 @@ describe('truck posts API', () => {
     expect(tooMany.status).toBe(400);
   });
 
+  it('tells the page when the only mailbox is a Google one-click mailbox, which cannot send posts', async () => {
+    expect((await U.agent.post('/api/truck-posts/preview').send(post())).body).toMatchObject({ mailbox: null, otherMailbox: false });
+    const gmail = await prisma.emailAccount.create({ data: { userId: U.user.id, provider: 'gmail', label: 'Gmail', fromEmail: 'dana@gmail.test', status: 'connected', isDefault: true } });
+    expect((await U.agent.post('/api/truck-posts/preview').send(post())).body).toMatchObject({ mailbox: null, otherMailbox: true });
+    await prisma.emailAccount.delete({ where: { id: gmail.id } });
+  });
+
   it('queues one email per broker with a timeline entry, and does not repeat within 12 hours', async () => {
     const none = await U.agent.post('/api/truck-posts/send').send(post());
     expect(none.status).toBe(400);

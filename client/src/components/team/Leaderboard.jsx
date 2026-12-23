@@ -17,7 +17,7 @@ export function MetricsTable({ rows, totals, showRank, highlightMe }) {
         <thead>
           <tr className="border-b border-line text-left text-[12px] text-muted">
             {showRank && <th className="w-10 px-3 py-2 font-medium">#</th>}
-            <th className="px-3 py-2 font-medium">Dispatcher</th>
+            <th className="px-3 py-2 font-medium">Member</th>
             {METRIC_COLS.map(([k, l]) => <th key={k} className="px-3 py-2 text-right font-medium">{l}</th>)}
           </tr>
         </thead>

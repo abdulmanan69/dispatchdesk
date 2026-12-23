@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CloudSun, MapPin, Search, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { US_STATES, date, dateTime, relative } from '../../lib/format.js';
 import { Badge, Card, Input, Select, Spinner, cx } from '../ui.jsx';
 import { SourceLink, Change } from './panels.jsx';
@@ -32,12 +33,13 @@ const delta = (v) => (v == null ? <span className="text-muted">—</span>
 
 /** Diesel + gasoline, national with a 12-week line, and a by-region table. */
 export function FuelCards({ diesel, gasoline }) {
+  const admin = !!useAuth()?.can?.('admin.settings');
   if (!diesel.configured) {
     return (
       <Card>
         <p className="text-sm font-medium">Fuel prices are not connected</p>
-        <p className="mt-1 text-[13px] text-fg-2">Weekly retail diesel and gasoline come from the U.S. Energy Information Administration. An admin can add a free EIA API key in Admin → Settings → Integrations.</p>
-        <div className="mt-3"><SourceLink href="https://www.eia.gov/opendata/register.php">Get a free EIA key</SourceLink></div>
+        <p className="mt-1 text-[13px] text-fg-2">Weekly retail diesel and gasoline come from the U.S. Energy Information Administration. {admin ? 'Add a free EIA API key in Admin → Settings → Integrations.' : 'This source is not connected on this DispatchDesk site yet.'}</p>
+        {admin && <div className="mt-3"><SourceLink href="https://www.eia.gov/opendata/register.php">Get a free EIA key</SourceLink></div>}
       </Card>
     );
   }
@@ -235,6 +237,7 @@ function NotConnected({ children, keyUrl }) {
 }
 
 export function Indicators() {
+  const admin = !!useAuth()?.can?.('admin.settings');
   const q = useQuery({ queryKey: ['market', 'indicators'], queryFn: () => api.get('/api/market/indicators'), staleTime: 3600000, retry: false });
   const t = q.data?.truckTonnage;
   const u = q.data?.usdaTruckRates;
@@ -245,7 +248,7 @@ export function Indicators() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(280px,1fr)_2fr]">
       <Card title="Truck tonnage" actions={t && <SourceLink href={t.sourceUrl}>FRED · ATA</SourceLink>}>
-        {q.isLoading ? <Spinner /> : !t?.configured ? <NotConnected keyUrl="https://fred.stlouisfed.org/docs/api/api_key.html">Monthly for-hire truck tonnage index from the American Trucking Associations, via FRED. An admin can add a free FRED key in Admin → Settings → Integrations.</NotConnected>
+        {q.isLoading ? <Spinner /> : !t?.configured ? <NotConnected keyUrl={admin ? 'https://fred.stlouisfed.org/docs/api/api_key.html' : null}>Monthly for-hire truck tonnage index from the American Trucking Associations, via FRED. {admin ? 'Add a free FRED key in Admin → Settings → Integrations.' : 'This source is not connected on this DispatchDesk site yet.'}</NotConnected>
           : t.error ? <p className="text-sm text-muted">{t.error}</p> : (
             <>
               <div className="flex items-end justify-between gap-3">
@@ -309,7 +312,7 @@ export function DataSources() {
           </table>
         </div>
       )}
-      <p className="px-5 py-3 text-[11.5px] text-muted">Map and place data © OpenStreetMap contributors. Routes by OSRM. Weather by Open-Meteo.com (CC BY 4.0) and the National Weather Service. Fuel by EIA.</p>
+      <p className="px-5 py-3 text-[11.5px] text-muted">Map and place data © OpenStreetMap contributors. Road routes on the Fleet map by OSRM. The trip cost tool on this page estimates miles from straight-line distance. Weather by Open-Meteo.com (CC BY 4.0) and the National Weather Service. Fuel by EIA.</p>
     </Card>
   );
 }

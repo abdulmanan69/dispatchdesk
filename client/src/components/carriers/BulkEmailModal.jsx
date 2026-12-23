@@ -9,6 +9,9 @@ import TemplatePicker from '../templates/TemplatePicker.jsx';
 import { fieldList } from '../templates/templateApi.js';
 import { insertAtCursor } from './bulkSelection.js';
 
+/** Most carriers one bulk email takes (server: BULK_EMAIL_MAX in routes/carriers.js). */
+export const BULK_EMAIL_MAX = 200;
+
 const TOKENS = ['company', 'first_name', 'mc', 'dot', 'city', 'state', 'equipment', 'my_name', 'my_phone', 'signature'];
 
 /** "About 18 can go out today (mailbox 50 a day, plan 20 a day)" from the server's capacity numbers. */
@@ -51,7 +54,8 @@ export default function BulkEmailModal({ open, onClose, target, count, onDone })
 
   // Fields with no value for at least one recipient (the server leaves those emails out of the queue).
   const unresolved = [...new Set([...(review?.missingFields || []), ...(review?.samples || []).flatMap((s) => [...(s.unresolved || []), ...(s.unknown || [])])])];
-  const canPreview = subject.trim() && body.trim() && !preview.isPending;
+  const tooMany = count > BULK_EMAIL_MAX;
+  const canPreview = subject.trim() && body.trim() && !preview.isPending && !tooMany;
 
   return (
     <Modal open={open} onClose={onClose} size="lg" title={`Email ${count.toLocaleString('en-US')} carrier${count === 1 ? '' : 's'}`}
@@ -73,6 +77,12 @@ export default function BulkEmailModal({ open, onClose, target, count, onDone })
       {!review ? (
         <div className="space-y-4">
           <p className="text-sm text-fg-2">Each carrier gets its own email from your mailbox, with fields like {'{{company}}'} and {'{{first_name}}'} filled in for them. Nothing is sent until you confirm on the next step.</p>
+          {tooMany && (
+            <p role="alert" className="flex items-start gap-2 rounded-lg border border-c-amber/30 bg-c-amber-soft px-3 py-2 text-[13px] text-fg-2">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-c-amber" aria-hidden />
+              One bulk email goes to at most {BULK_EMAIL_MAX} carriers, and you selected {count.toLocaleString('en-US')}. Close this window and narrow the selection first.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <TemplatePicker channel="email" category="carrier" label="Use a template"
               onPick={({ subject: s, body: b, template }) => { setSubject(s || ''); setBody(b || ''); setTemplateId(template?.id || null); }} />

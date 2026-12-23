@@ -269,7 +269,11 @@ export default function TruckPosts() {
             {!preview.mailbox ? (
               <p className="flex items-start gap-2 rounded-lg border border-c-amber/30 bg-c-amber-soft px-3 py-2 text-[13px] text-fg-2">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-c-amber" aria-hidden />
-                <span>No mailbox is connected, so nothing can be sent. <Link to="/app/email" className="font-medium text-fg underline-offset-2 hover:underline">Connect your mailbox</Link> first.</span>
+                {preview.otherMailbox ? (
+                  <span>Your mailbox cannot send truck posts. They need a mailbox connected with an app password or with Microsoft sign-in, not Google one-click. <Link to="/app/email" className="font-medium text-fg underline-offset-2 hover:underline">Connect one on the Email page</Link>.</span>
+                ) : (
+                  <span>No mailbox is connected, so nothing can be sent. <Link to="/app/email" className="font-medium text-fg underline-offset-2 hover:underline">Connect your mailbox</Link> first.</span>
+                )}
               </p>
             ) : (
               <p className="text-sm text-fg-2">From {preview.mailbox.fromEmail}. {queueable ? capacityLine(preview.capacity, queueable) : 'None of these emails can be queued yet.'}</p>

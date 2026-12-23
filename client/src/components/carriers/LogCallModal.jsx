@@ -92,7 +92,7 @@ export default function LogCallModal({ open, onClose, carrier, onLogged, attempt
           <Input type="number" min="0" step="0.5" value={minutes} onChange={(e) => setMinutes(e.target.value)} className="w-40" />
         </Field>
         {showWhen && (
-          <Field label="Follow up at" hint="Leave empty for the next business day">
+          <Field label="Follow up at" hint="Leave empty for about a day later, on a weekday between 9 AM and 5 PM in the carrier’s time">
             {(id) => <CarrierTimeInput id={id} value={followUpAt} onChange={setFollowUpAt} timezone={tz} aria-label="Follow up at" />}
           </Field>
         )}

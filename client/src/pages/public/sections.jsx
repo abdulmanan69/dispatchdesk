@@ -267,7 +267,7 @@ export function WorkflowStrip() {
 
 export const FEATURES = [
   { icon: Crosshair, hue: 'blue', title: 'Lead generator', text: 'Saved FMCSA Census searches that add fresh, scored carriers to your CRM, by hand or on a schedule.', to: '/features/lead-generator' },
-  { icon: PhoneOutgoing, hue: 'green', title: 'Power dialer', text: 'Work the queue with click-to-call through your own phone provider, scripts and 1–8 outcome keys.', to: '/features/power-dialer' },
+  { icon: PhoneOutgoing, hue: 'green', title: 'Power dialer', text: 'Work the queue with click-to-call through your own phone provider, scripts and ten outcome keys.', to: '/features/power-dialer' },
   { icon: ListOrdered, hue: 'purple', title: 'Sequences', text: 'Call, email and text steps on a schedule. Emails send from your mailbox; texts wait for you.', to: '/features/sequences' },
   { icon: CalendarClock, hue: 'pink', title: 'Follow-ups', text: 'Overdue, today and upcoming in one place, with priorities, repeats, reminders and snooze.', to: '/features/follow-ups' },
   { icon: MapPinned, hue: 'amber', title: 'Fleet map', text: 'Every truck on a live street map. Plan the next trip with road miles, deadhead, fuel and weather.', to: '/features/fleet-map' },

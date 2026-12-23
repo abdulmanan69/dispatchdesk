@@ -175,7 +175,7 @@ const BROKERS = {
           'Click **Brokers** in the left menu, under Dispatch.',
           'Click **Add broker** to save a new broker.',
           '**Post a truck to brokers** opens Post trucks, where you email your broker contacts about an empty truck.',
-          'Type in the search box and press Enter to find a broker by name, contact, MC number or email.',
+          'Type in the search box and press Enter to find a broker by name, contact, MC number, email or phone.',
           'Narrow the list with **All states**. Use the sort list beside it to order brokers by name, by **Recently added** or by **Recently updated**.',
         ] },
         { img: img('how-to-use-brokers', '01-brokers-page.jpg', 1280, 860, 'The Brokers page with the Brokers menu link, the Add broker and Post a truck to brokers buttons, the search box and the state and sort lists marked') },

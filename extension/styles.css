@@ -64,6 +64,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 500; }
 .message { margin: 0 16px 8px; padding: 8px 12px; border-radius: 8px; font-size: 12px; background: var(--surface-2); color: var(--fg); }
 .message[data-tone="error"] { color: var(--err); }
 .message[data-tone="ok"] { color: var(--ok); }
+.message .btn { margin-left: 4px; vertical-align: middle; }
 .foot { display: flex; justify-content: space-between; padding: 8px 16px 12px; border-top: 1px solid var(--line); }
 
 /* Options */

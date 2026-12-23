@@ -147,6 +147,15 @@ describe('opportunities and customers', () => {
     expect(await stageOf(carrier.id)).toBe('archived');
   });
 
+  it('clears the lost reason when a lost opportunity is reopened', async () => {
+    const carrier = await makeCarrier(owner.user.id);
+    const opp = (await owner.agent.post('/api/opportunities').send({ carrierId: carrier.id })).body.opportunity;
+    await owner.agent.patch(`/api/opportunities/${opp.id}`).send({ status: 'lost', lostReason: 'Went quiet' });
+    const reopened = await owner.agent.patch(`/api/opportunities/${opp.id}`).send({ status: 'open' });
+    expect(reopened.body.opportunity).toMatchObject({ status: 'open', lostReason: null, closedAt: null });
+    expect(await stageOf(carrier.id)).toBe('opportunity');
+  });
+
   it('removing an opportunity returns the carrier to prospecting', async () => {
     const carrier = await makeCarrier(owner.user.id);
     const opp = (await owner.agent.post('/api/opportunities').send({ carrierId: carrier.id })).body.opportunity;

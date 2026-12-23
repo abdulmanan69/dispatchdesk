@@ -3,6 +3,7 @@ import { Copy, Handshake, MousePointerClick, UserPlus, Wallet, BadgeDollarSign }
 import { api } from '../../lib/api.js';
 import { date, money, num } from '../../lib/format.js';
 import { useToast } from '../../components/Toast.jsx';
+import { useSite } from '../../lib/site.js';
 import { Button, Card, DataTable, EmptyState, PageHeader, QueryState, StatCard } from '../../components/ui.jsx';
 import { commissionText } from '../../components/admin/Partners.jsx';
 
@@ -11,6 +12,7 @@ const monthName = (k) => new Date(`${k}-01T12:00:00Z`).toLocaleDateString('en-US
 /** /app/partner: a partner's own link and numbers. Totals only: the people who signed up are not listed. */
 export default function Partner() {
   const toast = useToast();
+  const { supportEmail } = useSite();
   const q = useQuery({ queryKey: ['partner', 'me'], queryFn: () => api.get('/api/partner/me') });
   const copy = async (link) => {
     try { await navigator.clipboard.writeText(link); toast.success('Link copied'); } catch { toast.error('Copy failed. Select the link and copy it.'); }
@@ -19,7 +21,7 @@ export default function Partner() {
     return (
       <div>
         <PageHeader title="Partner program" />
-        <EmptyState icon={Handshake} title="This account is not a partner account">Partners earn a share of what the people they refer pay. To become one, write to us from the Contact page.</EmptyState>
+        <EmptyState icon={Handshake} title="This account is not a partner account">Partners earn a share of what the people they refer pay. To become one, {supportEmail ? <>email us at <a href={`mailto:${supportEmail}`} className="underline">{supportEmail}</a>.</> : 'ask the DispatchDesk team.'}</EmptyState>
       </div>
     );
   }

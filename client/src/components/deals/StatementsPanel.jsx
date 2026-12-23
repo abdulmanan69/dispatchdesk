@@ -121,8 +121,9 @@ export default function StatementsPanel({ customer }) {
   const print = (week) => { if (!openPrintable(`/api/customers/${customer.id}/statements/${week}/print`)) toast.info('Allow pop-ups for this site to print the statement.'); };
   const owed = q.data?.owedCents || 0;
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <Card title="Weekly statements" bodyClass="p-0"
+    <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_320px]">
+      {/* min-w-0: the table scrolls inside the card on a narrow window instead of pushing the card wider than the page. */}
+      <Card title="Weekly statements" className="min-w-0" bodyClass="p-0"
         actions={q.data && (owed > 0 ? <Badge color="amber">Owes you {money(owed)}</Badge> : q.data.items.some((w) => w.fees?.status === 'paid') ? <Badge color="green">Fees paid</Badge> : null)}>
         {q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
           <>

@@ -300,6 +300,21 @@ function followUpDate(choice, tz, customAt) {
   return null;
 }
 
+const scriptKey = (userId) => `dd.dialer.script.${userId || 'me'}`;
+function readScriptChoice(userId) {
+  try { return window.localStorage.getItem(scriptKey(userId)) || ''; } catch { return ''; }
+}
+function saveScriptChoice(userId, id) {
+  try { window.localStorage.setItem(scriptKey(userId), id); } catch { /* blocked storage: the choice lasts for this carrier only */ }
+}
+/**
+ * The script shown before the user picks one. The list comes sorted by category, which puts the broker script first,
+ * but the dialer calls carriers: prefer a cold-call script, then any script that is not for brokers.
+ */
+export function defaultScript(list) {
+  return list.find((x) => x.category === 'cold_call') || list.find((x) => x.category !== 'broker') || list[0];
+}
+
 function Session({ session, setSession, autoAdvance, provider }) {
   const { user } = useAuth();
   const toast = useToast();
@@ -318,7 +333,9 @@ function Session({ session, setSession, autoAdvance, provider }) {
   const [saving, setSaving] = useState(false);
   const [savedCall, setSavedCall] = useState(null);
   const [marking, setMarking] = useState(false);
-  const [scriptId, setScriptId] = useState('');
+  // The script the user picked last stays selected for the next carrier and the next session.
+  const [scriptId, setScriptId] = useState(() => readScriptChoice(user?.id));
+  const chooseScript = (id) => { setScriptId(id); saveScriptChoice(user?.id, id); };
   const dialedFor = useRef(null);
 
   const detail = useQuery({ queryKey: ['carrier', c.id], queryFn: () => api.get(`/api/carriers/${c.id}`) });
@@ -329,7 +346,7 @@ function Session({ session, setSession, autoAdvance, provider }) {
     initialData: item.seq ? { item: item.seq } : undefined,
   });
   const scriptList = scripts.data?.items || [];
-  const script = scriptList.find((x) => x.id === scriptId) || scriptList[0];
+  const script = scriptList.find((x) => x.id === scriptId) || defaultScript(scriptList);
   const seqItem = enrollment.data?.item;
   // Which kind of work this carrier needs right now. Non-sequence items are always calls.
   const stage = !eid ? 'call' : seqItem ? (seqItem.step?.type || 'done') : (item.step?.type || 'call');
@@ -501,9 +518,9 @@ function Session({ session, setSession, autoAdvance, provider }) {
 
         <Card>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              {/* New tab: the session stays where it is. */}
-              <Link to={`/app/carriers/${c.id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xl font-medium tracking-[-0.01em] hover:underline">
+            <div className="min-w-0 flex-1">
+              {/* New tab: the session stays where it is. A long name is cut short, so the clock on the right keeps its place. */}
+              <Link to={`/app/carriers/${c.id}`} target="_blank" rel="noopener" title={c.companyName} className="inline-flex max-w-full items-center gap-1.5 text-xl font-medium tracking-[-0.01em] hover:underline">
                 <span className="truncate">{c.companyName}</span><ExternalLink className="size-3.5 shrink-0 text-muted" aria-label="Opens in a new tab" />
               </Link>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-2">
@@ -625,7 +642,7 @@ function Session({ session, setSession, autoAdvance, provider }) {
 
       <div className="min-w-0 space-y-4">
         <Card title="Script" actions={scriptList.length > 1 && (
-          <Select aria-label="Choose script" value={script?.id || ''} onChange={(e) => setScriptId(e.target.value)} className="h-8 w-44">
+          <Select aria-label="Choose script" value={script?.id || ''} onChange={(e) => chooseScript(e.target.value)} className="h-8 w-44">
             {scriptList.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </Select>
         )}>

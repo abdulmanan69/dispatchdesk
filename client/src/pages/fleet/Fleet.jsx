@@ -55,6 +55,8 @@ function readyBy(t, when) {
   return t.truckStatus === 'available';
 }
 
+// Weather is looked up per truck; the cap keeps the weather services polite.
+const WEATHER_MAX = 20;
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 
 /** Road geometry for every trip on the map, fetched once per route version and kept for the session. */
@@ -207,7 +209,8 @@ export default function Fleet() {
   const parkingRoute = useMemo(() => (layers.parking && selected && !panel ? routeAhead(selected, tripRoutes, deadheads) : null), [layers.parking, selected, panel, tripRoutes, deadheads]);
 
   // Weather alerts for trucks (only when the layer is on; capped to keep the weather service polite).
-  const located = useMemo(() => visible.filter((t) => t.location?.lat != null).slice(0, 20), [visible]);
+  const locatedAll = useMemo(() => visible.filter((t) => t.location?.lat != null), [visible]);
+  const located = useMemo(() => locatedAll.slice(0, WEATHER_MAX), [locatedAll]);
   const wx = useQueries({
     queries: located.map((t) => ({
       queryKey: ['fleet', 'weather', t.location.lat.toFixed(2), t.location.lng.toFixed(2)],
@@ -289,7 +292,7 @@ export default function Fleet() {
             {q.isLoading && <li><Loading className="py-8" /></li>}
             {!q.isLoading && visible.length === 0 && (
               <li className="px-4 py-8 text-center text-sm text-muted">
-                {trucks.length ? 'No trucks match these filters.' : <>No trucks yet. Customers appear here automatically. Turn on <span className="text-fg">All carriers</span> to place any carrier on the map.</>}
+                {trucks.length ? 'No trucks match these filters.' : <>No trucks yet. Customers appear here automatically, and so does any carrier with a trip, a truck status, a location or a live link. Turn on <span className="text-fg">All carriers</span> to place any carrier on the map.</>}
               </li>
             )}
             {visible.map((t) => <TruckRow key={t.id} t={t} selected={selectedId === t.id} onClick={() => focusTruck(t)} />)}
@@ -319,6 +322,7 @@ export default function Fleet() {
               ))}
             </span>
             {pickMode && <span className="rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm">Click the map to place the truck</span>}
+            {layers.weather && !weatherDown && locatedAll.length > WEATHER_MAX && <span className="rounded-lg border border-line bg-surface/95 px-2.5 py-1.5 text-xs text-muted shadow-sm">Weather covers the first {WEATHER_MAX} trucks in the list. Filter the list to see others.</span>}
             {weatherDown && <span className="rounded-lg border border-line bg-surface/95 px-2.5 py-1.5 text-xs text-muted shadow-sm">Weather service not connected</span>}
             {layers.parking && <ParkingNote />}
           </div>

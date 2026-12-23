@@ -92,6 +92,46 @@ describe('manual payments (bank wire, USDT, Taptap Send)', () => {
     expect(after.body.payments.filter((p) => p.status === 'paid')).toHaveLength(2);
   });
 
+  it('counts the paid period from the end of the free trial when a plan is paid during the trial', async () => {
+    const DAY = 86_400_000;
+    await setSetting('app.trialDays', '14'); // the test default is no trial
+    invalidatePlans();
+    try {
+      await trialCase(DAY);
+    } finally {
+      await setSetting('app.trialDays', '');
+      invalidatePlans();
+    }
+  });
+
+  async function trialCase(DAY) {
+    const pay = async (U) => {
+      const start = await U.agent.post('/api/billing/checkout').send({ planKey: 'pro' });
+      expect(start.status).toBe(200); // Pro can be paid for while the trial (with Pro features) still runs
+      await U.agent.post(`/api/billing/manual/${start.body.claim.id}/submit`).send({ method: 'usdt', transactionRef: `0xtrial${start.body.claim.id}` });
+      expect((await admin.agent.post(`/api/admin/manual-payments/${start.body.claim.id}/approve`)).status).toBe(200);
+      return (await U.agent.get('/api/billing/me')).body;
+    };
+    // New account: about 14 trial days left, so one month paid now ends about 44 days from now.
+    const early = await registerUser();
+    const trialEnd = new Date((await early.agent.get('/api/billing/me')).body.trial.endsAt).getTime();
+    const a = await pay(early);
+    expect(a.plan.key).toBe('pro');
+    expect(a.subscription).toMatchObject({ provider: 'manual', status: 'active', cancelable: false });
+    expect(new Date(a.subscription.currentPeriodEnd).getTime() - trialEnd).toBeGreaterThan(30 * DAY);
+    expect(new Date(a.subscription.currentPeriodEnd).getTime() - trialEnd).toBeLessThan(31 * DAY);
+    expect(new Date(a.payments[0].periodStart).getTime()).toBe(trialEnd);
+    // Trial already over: the month starts now.
+    const late = await registerUser();
+    await prisma.user.update({ where: { id: late.user.id }, data: { createdAt: new Date(Date.now() - 400 * DAY) } });
+    invalidatePlans();
+    expect((await late.agent.get('/api/billing/me')).body.trial).toMatchObject({ locked: true });
+    const b = await pay(late);
+    const left = new Date(b.subscription.currentPeriodEnd).getTime() - Date.now();
+    expect(left).toBeGreaterThan(30 * DAY);
+    expect(left).toBeLessThan(31 * DAY);
+  }
+
   it('tells the customer when a payment is rejected and reminds before a paid period ends', async () => {
     const U = await registerUser();
     const claim = (await U.agent.post('/api/billing/checkout').send({ planKey: 'pro' })).body.claim;

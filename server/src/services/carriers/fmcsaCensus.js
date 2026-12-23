@@ -42,7 +42,9 @@ export const cargoForEquipment = (eq) => Object.keys(CARGO_EQUIPMENT).filter((k)
 
 export async function status() {
   const token = await getSetting('fmcsa.socrataAppToken');
-  return { id, label, available: true, configured: true, requiresKey: false, note: token ? 'Using Socrata app token (higher rate limit).' : 'Anonymous access — rate limited. Add a Socrata app token in Admin → Integrations for higher limits.' };
+  return { id, label, available: true, configured: true, requiresKey: false, note: token ? 'Using Socrata app token (higher rate limit).' : 'Anonymous access, rate limited.',
+    // Shown to administrators only (they are the ones who can add the token).
+    adminNote: token ? null : 'Add a Socrata app token in Admin → Settings → Integrations for higher limits.' };
 }
 
 const DRY_FREIGHT = ['crgo_genfreight', 'crgo_paperprod', 'crgo_beverages'];
@@ -210,7 +212,7 @@ export { buildWhere };
 const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_ROWS = 5000;
 const RATE_LIMIT_BACKOFF_MS = 30_000;
-const RATE_LIMIT_MESSAGE = 'FMCSA Census rate limit reached. Wait a minute, or add a Socrata app token in Admin → Integrations.';
+const RATE_LIMIT_MESSAGE = 'FMCSA Census rate limit reached. Wait a minute and try again.';
 const cache = new Map(); // url -> { at, ttl, rows }
 const inflight = new Map(); // url -> Promise<rows>
 let cachedRows = 0;

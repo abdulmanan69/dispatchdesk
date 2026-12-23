@@ -13,11 +13,14 @@ import {
   Card, PageHeader, Tabs, Button, Input, Select, Field, Switch, Badge, Avatar, Loading, ErrorState, EmptyState, QueryState, Pagination, IconButton, StatCard, cx,
 } from '../../components/ui.jsx';
 import Leaderboard, { MetricsTable } from '../../components/team/Leaderboard.jsx';
+import { equipmentLabel } from '../../components/carriers/shared.jsx';
 
 const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', sales: 'Sales', dispatcher: 'Dispatcher' };
+/** The role inside a sentence: "you are the owner", "invited as a dispatcher". */
+const ROLE_PHRASE = { owner: 'the owner', manager: 'a manager', sales: 'a salesperson', dispatcher: 'a dispatcher' };
 const ROLE_COLOR = { owner: 'amber', manager: 'brand', sales: 'blue', dispatcher: 'green' };
 const ROLE_HELP = {
-  sales: 'Finds and signs carriers. Starts with the Leads & sales tools.',
+  sales: 'Finds and signs carriers. Starts with the Leads & sales tools. Carriers they sign are handed to a dispatcher, even if you also give them the Dispatch tools.',
   dispatcher: 'Dispatches signed carriers. Starts with the Dispatch tools.',
   manager: 'Sees the team, assigns carriers, and sets roles and tools.',
 };
@@ -43,7 +46,7 @@ function NoTeam({ data }) {
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div>
                   <p className="font-medium">{i.team}</p>
-                  <p className="text-xs text-muted">Invited by {i.invitedBy} as {(ROLE_LABEL[i.role] || label(i.role)).toLowerCase()} · expires {date(i.expiresAt)}</p>
+                  <p className="text-xs text-muted">Invited by {i.invitedBy} as {ROLE_PHRASE[i.role] || label(i.role)} · expires {date(i.expiresAt)}</p>
                 </div>
                 <Button size="sm" loading={accept.isPending && accept.variables === i.id} onClick={() => accept.mutate(i.id)}>Accept</Button>
               </li>
@@ -77,7 +80,8 @@ function TeamView({ data }) {
   const tabs = [
     { value: 'members', label: 'Members', count: data.members.length },
     ...(me.isLead ? [{ value: 'assign', label: 'To assign', count: me.toAssign || undefined }, { value: 'overview', label: 'Overview' }] : []),
-    { value: 'board', label: 'Team board' },
+    // The team board is for everyone only when the team shows it; the Leaderboard tab stays for a member's own numbers.
+    ...(me.isLead || team.leaderboardEnabled ? [{ value: 'board', label: 'Team board' }] : []),
     { value: 'leaderboard', label: 'Leaderboard' },
     { value: 'activity', label: 'Activity' },
     { value: 'settings', label: 'Settings' },
@@ -86,7 +90,7 @@ function TeamView({ data }) {
   const setTab = (v) => setParams(v === 'members' ? {} : { tab: v });
   return (
     <div className="space-y-5">
-      <PageHeader title={team.name} subtitle={`${data.members.length} member${data.members.length === 1 ? '' : 's'}${data.seats ? ` · ${data.seats} paid seats` : ''} · you are ${(ROLE_LABEL[me.role] || label(me.role)).toLowerCase()}`} />
+      <PageHeader title={team.name} subtitle={`${data.members.length} member${data.members.length === 1 ? '' : 's'}${data.seats ? ` · ${data.seats} paid seats` : ''} · you are ${ROLE_PHRASE[me.role] || label(me.role)}`} />
       {me.isLead && me.toAssign > 0 && tab !== 'assign' && (
         <button type="button" onClick={() => setTab('assign')}
           className="flex w-full items-center gap-3 rounded-xl border border-c-amber/30 bg-c-amber-soft px-4 py-3 text-left text-sm transition-ui hover:brightness-[0.98]">
@@ -100,7 +104,7 @@ function TeamView({ data }) {
       {tab === 'assign' && <ToAssign />}
       {tab === 'overview' && <Overview />}
       {tab === 'board' && <Board />}
-      {tab === 'leaderboard' && <Leaderboard hasTeam />}
+      {tab === 'leaderboard' && <Leaderboard hasTeam={me.isLead || team.leaderboardEnabled} />}
       {tab === 'activity' && <Activity />}
       {tab === 'settings' && <TeamSettings data={data} />}
     </div>
@@ -323,7 +327,7 @@ function ToAssign() {
                       <div className="min-w-0 flex-1">
                         <Link to={`/app/carriers/${c.id}`} className="font-medium hover:underline">{c.companyName}</Link>
                         <p className="text-xs text-muted">
-                          {[c.dotNumber && `DOT ${c.dotNumber}`, c.mcNumber && `MC ${c.mcNumber}`, [c.city, c.state].filter(Boolean).join(', '), c.equipment, c.fleetSize ? `${c.fleetSize} truck${c.fleetSize === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}
+                          {[c.dotNumber && `DOT ${c.dotNumber}`, c.mcNumber && `MC ${c.mcNumber}`, [c.city, c.state].filter(Boolean).join(', '), c.equipment && equipmentLabel(c.equipment), c.fleetSize ? `${c.fleetSize} truck${c.fleetSize === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}
                         </p>
                         <p className="text-xs text-muted">Signed by {c.soldBy?.name || 'a team member'}{c.signedAt ? ` ${relative(c.signedAt)}` : ''}{c.dispatchFeePercent != null ? ` · ${c.dispatchFeePercent}% fee` : ''}</p>
                       </div>
@@ -366,7 +370,7 @@ function Overview() {
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-fg-2">Since {date(d.since)}</p>
-            <Tabs value={range} onChange={setRange} tabs={[{ value: 'week', label: 'This week' }, { value: 'month', label: 'Last 30 days' }]} />
+            <Tabs value={range} onChange={setRange} tabs={[{ value: 'week', label: 'Last 7 days' }, { value: 'month', label: 'Last 30 days' }]} />
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <StatCard label="Calls" value={num(d.totals.dials)} icon={PhoneCall} />
@@ -426,7 +430,7 @@ function Overview() {
 function Board() {
   const q = useQuery({ queryKey: ['team', 'board'], queryFn: () => api.get('/api/teams/board') });
   return (
-    <Card title="This week" actions={q.data && <span className="text-xs text-muted">since {date(q.data.since)}</span>} bodyClass="p-0">
+    <Card title="Last 7 days" actions={q.data && <span className="text-xs text-muted">since {date(q.data.since)}</span>} bodyClass="p-0">
       <QueryState query={q}>{(d) => <MetricsTable rows={d.rows} totals={d.totals} />}</QueryState>
     </Card>
   );
@@ -499,6 +503,7 @@ function TeamSettings({ data }) {
               <Switch checked={form.membersSeeAll} disabled={!isOwner} onChange={(v) => setForm({ ...form, membersSeeAll: v })} label="Everyone sees all team carriers" />
               <Switch checked={form.managersSeeAll} disabled={!isOwner} onChange={(v) => setForm({ ...form, managersSeeAll: v })} label="Managers see every member's carriers" />
               <Switch checked={form.leaderboardEnabled} onChange={(v) => setForm({ ...form, leaderboardEnabled: v })} label="Show team board and leaderboard to all members" />
+              <p className="pl-[2.875rem] text-xs text-muted">When this is off, other members do not see the Team board tab, and their Leaderboard shows only their own numbers.</p>
             </div>
             <div className="space-y-1">
               <Switch checked={form.keepWorkOnLeave} disabled={!isOwner} onChange={(v) => setForm({ ...form, keepWorkOnLeave: v })} label="Work stays with the team when someone leaves" />

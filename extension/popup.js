@@ -1,4 +1,4 @@
-import { api, dial, focusPanel, getConfig, usPhone, prettyPhone } from './lib.js';
+import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, isOutsideHours, askCallAnyway } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -77,9 +77,16 @@ async function openPanel() {
 }
 
 /** Call from a click: open the side panel for disposition, dial, then hand the carrier to the panel. */
-async function callNumber(phone) {
+async function callNumber(phone, force = false) {
   const panel = openPanel().catch(() => null);
-  const res = await dial({ phone });
+  let res;
+  try {
+    res = await dial({ phone, force });
+  } catch (err) {
+    // Outside the carrier's calling hours: show the warning; the call is placed only if the user clicks "Call anyway".
+    if (!force && isOutsideHours(err)) return askCallAnyway($('message'), err, () => callNumber(phone, true));
+    throw err;
+  }
   await focusPanel({ carrierId: res.carrier?.id || null, phone, attemptId: res.attempt?.id || null });
   await panel;
   showMessage(res.carrier ? `${res.message}. Log the outcome in the side panel.` : res.message, 'ok');

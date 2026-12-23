@@ -22,11 +22,11 @@ const REVIEW = {
   missingFields: ['mc'],
 };
 
-function renderIt() {
+function renderIt(count = 2) {
   const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}><MemoryRouter>
-      <BulkEmailModal open onClose={() => {}} target={{ ids: ['c1', 'c2'] }} count={2} />
+      <BulkEmailModal open onClose={() => {}} target={{ ids: ['c1', 'c2'] }} count={count} />
     </MemoryRouter></QueryClientProvider>,
   );
 }
@@ -44,6 +44,14 @@ describe('BulkEmailModal', () => {
     expect(post).toHaveBeenCalledWith('/api/carriers/bulk/email', expect.objectContaining({ ids: ['c1', 'c2'], subject: 'MC {{mc}}', dryRun: true }));
     expect(screen.getByText(/\{\{mc\}\} has no value for some carriers\. Their emails are not queued/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Queue 1 email' })).toBeEnabled();
+  });
+
+  it('says up front that one bulk email takes at most 200 carriers', () => {
+    renderIt(350);
+    expect(screen.getByRole('alert')).toHaveTextContent('One bulk email goes to at most 200 carriers, and you selected 350.');
+    fireEvent.change(screen.getByLabelText(/Subject/), { target: { value: 'Hello' } });
+    fireEvent.change(screen.getByLabelText(/Message/), { target: { value: 'Hi' } });
+    expect(screen.getByRole('button', { name: /Preview/ })).toBeDisabled();
   });
 
   it('explains when the emails go out', () => {

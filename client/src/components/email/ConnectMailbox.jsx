@@ -62,7 +62,7 @@ function Picker({ options, onPick }) {
           ))}
         </div>
       </section>
-      <p className="flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Passwords and tokens are encrypted at rest and never shown again. Sign-in connections only get permission to send mail, so reply and bounce detection needs an app-password connection.</p>
+      <p className="flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Passwords and tokens are encrypted at rest and never shown again. Google sign-in only gets permission to send mail, so reply and bounce detection for Gmail needs an app-password connection. With Microsoft sign-in you can turn detection on afterwards: Microsoft asks you once to allow reading mail.</p>
     </div>
   );
 }

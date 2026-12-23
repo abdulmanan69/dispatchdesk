@@ -385,12 +385,14 @@ export function LocalClock({ timezone, className }) {
  * mobileRow?(row, { selected, toggle }): on phones (below sm) render each row as a card instead of a wide table, so
  * the status and actions in the last columns stay on screen.
  */
-export function DataTable({ columns, rows, rowKey = 'id', sort, onSort, selected, onSelect, onRowClick, empty, dense, mobileRow }) {
-  const allSelected = selected && rows.length > 0 && rows.every((r) => selected.has(r[rowKey]));
+export function DataTable({ columns, rows, rowKey = 'id', sort, onSort, selected, onSelect, onRowClick, empty, dense, mobileRow, isSelectable, unselectableTitle }) {
+  // Rows `isSelectable` refuses get a disabled checkbox and are left out of "Select all".
+  const pickable = isSelectable ? rows.filter(isSelectable) : rows;
+  const allSelected = selected && pickable.length > 0 && pickable.every((r) => selected.has(r[rowKey]));
   const toggleAll = () => {
     const next = new Set(selected);
-    if (allSelected) rows.forEach((r) => next.delete(r[rowKey]));
-    else rows.forEach((r) => next.add(r[rowKey]));
+    if (allSelected) pickable.forEach((r) => next.delete(r[rowKey]));
+    else pickable.forEach((r) => next.add(r[rowKey]));
     onSelect(next);
   };
   const toggle = (id) => {
@@ -416,7 +418,7 @@ export function DataTable({ columns, rows, rowKey = 'id', sort, onSort, selected
           <thead>
             <tr className="border-b border-line text-xs text-muted">
               {selected && (
-                <th className="w-10 px-3 py-2"><input type="checkbox" aria-label="Select all" checked={allSelected} onChange={toggleAll} className={CHECK} /></th>
+                <th className="w-10 px-3 py-2"><input type="checkbox" aria-label="Select all" checked={allSelected} disabled={!pickable.length} onChange={toggleAll} className={CHECK} /></th>
               )}
               {columns.map((c) => {
                 const active = sort?.field === c.key;
@@ -439,7 +441,7 @@ export function DataTable({ columns, rows, rowKey = 'id', sort, onSort, selected
                 className={cx('border-b border-line last:border-0', onRowClick && 'cursor-pointer transition-ui hover:bg-surface-2/70', selected?.has(row[rowKey]) && 'bg-surface-2')}>
                 {selected && (
                   <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-                    <input type="checkbox" aria-label="Select row" checked={selected.has(row[rowKey])} onChange={() => toggle(row[rowKey])} className={CHECK} />
+                    <input type="checkbox" aria-label="Select row" checked={selected.has(row[rowKey])} disabled={isSelectable ? !isSelectable(row) : false} title={isSelectable && !isSelectable(row) ? unselectableTitle : undefined} onChange={() => toggle(row[rowKey])} className={CHECK} />
                   </td>
                 )}
                 {columns.map((c) => (

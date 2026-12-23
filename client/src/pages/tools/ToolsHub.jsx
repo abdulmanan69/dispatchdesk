@@ -14,6 +14,20 @@ import { saveCensusLeads } from '../../components/carriers/saveLeads.js';
 
 // ----------------------------------------------------------------- shared bits
 
+// Names of the FMCSA sources the lookup answers with (server: services/carriers/providers.js).
+const SOURCE_LABELS = { fmcsa_qc: 'FMCSA QCMobile', fmcsa_licensing: 'FMCSA licensing (L&I and Motus)' };
+/** The extra sources of a lookup in plain words; the census is always named first, so it is left out here. */
+function sourceNote(sources) {
+  if (!Array.isArray(sources)) return '';
+  const name = (s) => (typeof s === 'string' ? s : s.label || s.name || s.key || '');
+  const parts = sources.map(name).filter((s) => s && s.split(':')[0] !== 'fmcsa_census').map((s) => {
+    const [id, err] = s.split(':');
+    const text = SOURCE_LABELS[id] || id;
+    return err === 'error' ? `${text} did not answer` : text;
+  });
+  return parts.length ? `, ${parts.join(', ')}` : '';
+}
+
 const n = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? '—' : `${v.toFixed(d)}%`);
 const money = (v, d = 2) => (v == null || !Number.isFinite(v) ? '—' : dollars(v, d));
@@ -439,7 +453,7 @@ function LookupTool() {
               ))}
             </dl>
             <p className="border-t border-line px-5 py-3 text-xs text-muted">
-              Source: FMCSA Company Census (data.transportation.gov){Array.isArray(sources) && sources.length ? ` · ${sources.map((s) => (typeof s === 'string' ? s : s.label || s.name || s.key)).join(', ')}` : ''} · retrieved {new Date(state.data.retrievedAt).toLocaleString()}.
+              Source: FMCSA Company Census (data.transportation.gov){sourceNote(sources)} · retrieved {new Date(state.data.retrievedAt).toLocaleString()}.
               USDOT status is registration status. Operating authority comes from FMCSA licensing (L&amp;I and Motus): active means active authority with liability insurance on file.
             </p>
           </div>

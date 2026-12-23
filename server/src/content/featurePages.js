@@ -64,7 +64,7 @@ export const FEATURE_PAGES = [
     seoTitle: 'Power dialer for truck dispatching',
     description: 'A dialer for truck dispatching: call carriers through Google Voice, 8x8, RingCentral or your phone app, in their local time, and log each call with one key.',
     text: 'A dialer built for truck dispatching: a daily call queue ordered by priority and each carrier’s local time. Call with your own phone service and log the outcome with one key.',
-    points: ['Google Voice, 8x8, RingCentral, Dialpad, Teams, Zoom Phone, Twilio or your phone app', 'Calling-hours and do-not-call guards', 'Call scripts library', 'Outcome keys 1–8, notes and next follow-up', 'Nothing is ever dialed without your click'],
+    points: ['Google Voice, 8x8, RingCentral, Dialpad, Teams, Zoom Phone, Twilio or your phone app', 'Calling-hours and do-not-call guards', 'Call scripts library', 'Ten outcome keys, notes and next follow-up', 'Nothing is ever dialed without your click'],
     steps: [
       'Pick who to work: today’s call queue, a sequence or a prospect list.',
       'Choose how you dial: Google Voice, 8x8, RingCentral or your phone app.',

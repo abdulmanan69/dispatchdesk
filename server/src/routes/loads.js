@@ -512,7 +512,7 @@ r.post('/:id/fit-ack', ah(async (req, res) => {
 const DISPATCHER_EVENTS = ['arrived_pickup', 'loaded', 'departed_pickup', 'arrived_delivery', 'delivered', 'check_call', 'issue', 'note'];
 const EVENT_LABEL = {
   arrived_pickup: 'Arrived at pickup', loaded: 'Loaded', departed_pickup: 'Departed pickup', arrived_delivery: 'Arrived at delivery',
-  delivered: 'Departed delivery (unloaded)', check_call: 'Check call', issue: 'Issue', note: 'Note',
+  delivered: 'Unloaded and departed', check_call: 'Check call', issue: 'Issue', note: 'Note',
 };
 
 /** Record a stop time or check call from the dispatcher (driver check-ins arrive from the driver link). */

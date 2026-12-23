@@ -173,7 +173,7 @@ export default function TripPlanner({ trucks, initialCarrierId, initialOrigin, o
             <Metric label="Total mi" value={f1(calc.total)} />
             <Metric label="RPM loaded" value={calc.rpmLoaded != null ? `$${f1(calc.rpmLoaded, 2)}` : '—'} tone="text-brand-700 dark:text-brand-300" />
             <Metric label="RPM all-in" value={calc.rpmAll != null ? `$${f1(calc.rpmAll, 2)}` : '—'} tone={calc.rpmAll != null && calc.rpmAll < 2 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'} />
-            <Metric label="ETA" value={calc.eta ? calc.eta.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '—'} />
+            <Metric label="Drive ETA" value={calc.eta ? calc.eta.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '—'} />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-2">
             <span className="flex items-center gap-1"><Fuel className="size-3.5 text-amber-500" aria-hidden />{calc.gallons != null ? `${f1(calc.gallons)} gal` : '—'} · fuel {calc.fuelCost != null ? money(Math.round(calc.fuelCost * 100), { digits: 0 }) : '—'}</span>
@@ -186,7 +186,7 @@ export default function TripPlanner({ trucks, initialCarrierId, initialOrigin, o
           </div>
         </div>
       )}
-      {calc.eta && delivery && new Date(delivery) < calc.eta && <p className="text-xs text-amber-700 dark:text-amber-300">Delivery is earlier than the estimated arrival ({dateTime(calc.eta)}).</p>}
+      {calc.eta && delivery && new Date(delivery) < calc.eta && <p className="text-xs text-amber-700 dark:text-amber-300">Delivery is earlier than the drive ETA ({dateTime(calc.eta)}), which counts driving only, with no time for loading or breaks.</p>}
 
       {origin?.state && dest?.state && <LegalEtaCard className="rounded-xl border border-line p-3" input={etaInput} />}
 

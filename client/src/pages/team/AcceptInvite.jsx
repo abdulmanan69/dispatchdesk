@@ -7,6 +7,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { date, label } from '../../lib/format.js';
 import { Button, Loading, ErrorState } from '../../components/ui.jsx';
 
+const ROLE_PHRASE = { manager: 'a manager', sales: 'a salesperson', dispatcher: 'a dispatcher' };
+
 export default function AcceptInvite() {
   const { token } = useParams();
   const { user, refresh, loading } = useAuth();
@@ -26,7 +28,7 @@ export default function AcceptInvite() {
         {loading || q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} title="Invitation not available" /> : (
           <>
             <h1 className="text-lg font-medium">Join {q.data.team}</h1>
-            <p className="mt-1 text-sm text-muted">{q.data.invitedBy} invited <span className="font-medium text-fg">{q.data.email}</span> to join as {label(q.data.role).toLowerCase()}.</p>
+            <p className="mt-1 text-sm text-muted">{q.data.invitedBy} invited <span className="font-medium text-fg">{q.data.email}</span> to join as {ROLE_PHRASE[q.data.role] || label(q.data.role)}.</p>
             {q.data.status !== 'pending' ? (
               <p className="mt-4 rounded-md bg-surface-2 px-3 py-2 text-sm">This invitation is {q.data.status}. Ask the team owner for a new link.</p>
             ) : !user ? (

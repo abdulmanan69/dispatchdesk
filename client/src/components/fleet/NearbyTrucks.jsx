@@ -61,8 +61,8 @@ export default function NearbyTrucks({ onClose, onFocus, onPlan, initialPlace = 
               <span className="w-5 text-right font-mono text-xs text-muted">{i + 1}</span>
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: STATUS[t.truckStatus]?.color }} />
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onFocus(t)}>
-                <div className="truncate text-sm font-medium">{t.companyName}</div>
-                <div className="truncate text-xs text-muted">{placeLabel(t.location)} · {t.distanceMiles} mi away · ~{t.deadheadEstimate} mi deadhead</div>
+                <div className="break-words text-sm font-medium">{t.companyName}</div>
+                <div className="truncate text-xs text-muted" title={`${placeLabel(t.location)} · ${t.distanceMiles} mi away · ~${t.deadheadEstimate} mi deadhead`}>{placeLabel(t.location)} · {t.distanceMiles} mi away · ~{t.deadheadEstimate} mi deadhead</div>
                 <FitLine fit={t.fit} />
               </button>
               <span className={cx('shrink-0 text-xs', t.availableInTime ? 'text-green-700 dark:text-green-400' : 'text-muted')}>

@@ -61,7 +61,7 @@ export default function ContactConsentCard({ carrier, canWrite }) {
             {s?.status === 'consented' && <span className="text-fg-2">{channelsText(s.channels)} · since {date(s.since)}</span>}
           </div>
           {!items.length ? (
-            <p className="text-sm text-muted">No consent on file. Automated calls and texts need the carrier&apos;s consent first. Ask for it on the agreement link, or record one the carrier gave you in writing or on a recorded call.</p>
+            <p className="text-sm text-muted">No consent on file. Get the carrier&apos;s consent before you use automated calls or texts. Ask for it on the agreement link, or record one the carrier gave you in writing or on a recorded call. This card is a record only: DispatchDesk does not block calls or texts when no consent is on file.</p>
           ) : (
             <ul className="space-y-2">
               {items.map((c) => (
@@ -197,7 +197,7 @@ export function RevokeConsentModal({ consent, carrierId, onClose }) {
         <Button variant="danger" loading={revoke.isPending} onClick={() => revoke.mutate()}>Revoke</Button>
       </>}>
       <div className="space-y-3">
-        <p className="text-sm text-fg-2">No automated calls or texts to {consent.phoneDisplay} after this. The record and its proof are kept.</p>
+        <p className="text-sm text-fg-2">After this, do not send automated calls or texts to {consent.phoneDisplay}. DispatchDesk keeps the record and its proof, but it does not block calls or texts for you.</p>
         <Field label="Reason or how they asked" hint="Optional. For example: asked us to stop texting on a call.">
           <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
         </Field>

@@ -64,9 +64,9 @@ export function FactoringCompanyModal({ company, ownerId, onClose, onSaved }) {
         <Button type="submit" form="factoring-company-form" loading={save.isPending} disabled={!f.name.trim()}>Save</Button>
       </>}>
       <form id="factoring-company-form" className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
-        <Field label="Name" required className="sm:col-span-2"><Input value={f.name} onChange={on('name')} maxLength={120} placeholder="e.g. Apex Capital" /></Field>
-        <Field label="Submission email" hint="Where invoice packets are emailed" className="sm:col-span-2"><Input type="email" value={f.submitEmail} onChange={on('submitEmail')} maxLength={254} placeholder="invoices@factor.com" /></Field>
-        <Field label="Remit-to address" hint="Printed on this carrier’s invoices under a notice of assignment" className="sm:col-span-2"><Textarea rows={3} value={f.remitTo} onChange={on('remitTo')} maxLength={500} placeholder={'PO Box 961029\nFort Worth, TX 76161'} /></Field>
+        <Field label="Name" required className="sm:col-span-2"><Input value={f.name} onChange={on('name')} maxLength={120} placeholder="e.g. Your factoring company" /></Field>
+        <Field label="Submission email" hint="Where invoice packets are emailed" className="sm:col-span-2"><Input type="email" value={f.submitEmail} onChange={on('submitEmail')} maxLength={254} placeholder="invoices@example.com" /></Field>
+        <Field label="Remit-to address" hint="Printed on this carrier’s invoices under a notice of assignment" className="sm:col-span-2"><Textarea rows={3} value={f.remitTo} onChange={on('remitTo')} maxLength={500} placeholder={'PO Box 1234\nDallas, TX 75201'} /></Field>
         <Field label="Phone"><Input type="tel" value={f.phone} onChange={on('phone')} maxLength={40} /></Field>
         <Field label="Website"><Input type="url" value={f.website} onChange={on('website')} maxLength={300} placeholder="https://" /></Field>
         <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} value={f.notes} onChange={on('notes')} maxLength={2000} /></Field>

@@ -104,7 +104,8 @@ export default function CommandPalette() {
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen((o) => !o); return; }
-      if (e.key === '/' && !open && !isTyping(document.activeElement)) { e.preventDefault(); setOpen(true); }
+      // A page that has its own "/" search (Follow-ups) handles the key first, in the capture phase, and wins.
+      if (e.key === '/' && !e.defaultPrevented && !open && !isTyping(document.activeElement)) { e.preventDefault(); setOpen(true); }
     };
     const onOpen = () => setOpen(true);
     window.addEventListener('keydown', onKey);

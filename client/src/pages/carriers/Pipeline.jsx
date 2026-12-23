@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { LayoutGrid, Table2, MoreHorizontal } from 'lucide-react';
@@ -104,23 +105,64 @@ export default function Pipeline() {
   );
 }
 
-/** Keyboard-accessible alternative to drag-and-drop. */
+/**
+ * Keyboard-accessible alternative to drag-and-drop. The menu is drawn on the page body at a fixed position, so the
+ * column's own scroll area never clips it (a short column used to cut it off). It opens upward when there is more room.
+ */
 function MoveMenu({ carrier, current, onMove }) {
-  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const btn = useRef(null);
+  const menu = useRef(null);
+  const open = !!pos;
+  const targets = STAGES.filter((s) => s.key !== current);
+  const toggle = () => {
+    if (open) { setPos(null); return; }
+    const r = btn.current.getBoundingClientRect();
+    const height = 36 + targets.length * 34; // estimate: the "Move to" line plus one row per stage
+    const below = window.innerHeight - r.bottom - 8;
+    const up = below < height && r.top > below;
+    setPos({
+      left: Math.max(8, Math.min(r.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8)),
+      ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }),
+      maxHeight: Math.max(120, (up ? r.top : below) - 8),
+    });
+  };
+  useEffect(() => {
+    if (!open) return undefined;
+    menu.current?.querySelector('button')?.focus({ preventScroll: true });
+    const close = () => setPos(null);
+    const down = (e) => { if (!btn.current?.contains(e.target) && !menu.current?.contains(e.target)) close(); };
+    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); btn.current?.focus(); } };
+    const scrolled = (e) => { if (!menu.current?.contains(e.target)) close(); };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('keydown', esc, true);
+    window.addEventListener('scroll', scrolled, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('keydown', esc, true);
+      window.removeEventListener('scroll', scrolled, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [open]);
   return (
     <div className="relative">
-      <button type="button" aria-label={`Move ${carrier.companyName}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} onBlur={(e) => { if (!e.currentTarget.parentElement.contains(e.relatedTarget)) setOpen(false); }}
+      <button ref={btn} type="button" aria-label={`Move ${carrier.companyName}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle}
         className="rounded p-0.5 text-muted hover:bg-surface-2 hover:text-fg"><MoreHorizontal className="size-4" /></button>
-      {open && (
-        <div role="menu" className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-line bg-surface py-1 shadow-lg">
+      {open && createPortal(
+        <div ref={menu} role="menu" style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: MENU_WIDTH, maxHeight: pos.maxHeight }}
+          onBlur={(e) => { if (!menu.current?.contains(e.relatedTarget) && e.relatedTarget !== btn.current) setPos(null); }}
+          className="fixed z-40 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
           <p className="px-3 py-1 text-[11px] text-muted">Move to</p>
-          {STAGES.filter((s) => s.key !== current).map((s) => (
-            <button key={s.key} role="menuitem" type="button" onClick={() => { setOpen(false); onMove(s.key); }} className="block w-full px-3 py-1.5 text-left text-sm hover:bg-surface-2">
+          {targets.map((s) => (
+            <button key={s.key} role="menuitem" type="button" onClick={() => { setPos(null); onMove(s.key); }} className="block w-full px-3 py-1.5 text-left text-sm hover:bg-surface-2">
               <StageBadge stage={{ ...s, color: undefined }} />
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
 }
+const MENU_WIDTH = 176;

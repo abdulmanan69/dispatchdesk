@@ -15,15 +15,15 @@ const LABELS = {
 export const outcomeLabel = (o) => LABELS[o] || String(o || '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export const OUTCOME_HINTS = {
-  no_answer: 'Schedules a call-back next business day (carrier local time).',
-  busy: 'Schedules a call-back next business day.',
-  voicemail: 'Schedules a call-back next business day.',
-  interested: 'Moves the carrier to Opportunities and ends active sequences.',
+  no_answer: 'Schedules a call-back about a day later, on a weekday between 9 AM and 5 PM in the carrier’s time.',
+  busy: 'Schedules a call-back about a day later, on a weekday between 9 AM and 5 PM in the carrier’s time.',
+  voicemail: 'Schedules a call-back about a day later, on a weekday between 9 AM and 5 PM in the carrier’s time.',
+  interested: 'Moves the carrier to Opportunities, ends active sequences and schedules a follow-up call.',
   not_interested: 'Stops sequences and tags the carrier "Not interested".',
-  call_back: 'Schedules a follow-up at the time you pick (default: tomorrow).',
-  follow_up: 'Schedules a follow-up at the time you pick (default: tomorrow).',
+  call_back: 'Schedules a follow-up at the time you pick. With no time, it lands about a day later, on a weekday between 9 AM and 5 PM in the carrier’s time.',
+  follow_up: 'Schedules a follow-up at the time you pick. With no time, it lands about a day later, on a weekday between 9 AM and 5 PM in the carrier’s time.',
   converted: 'Marks the carrier as a signed customer.',
-  wrong_number: 'No call-back is scheduled. Update the phone number on the carrier profile or enrich it from FMCSA.',
+  wrong_number: 'No call-back is scheduled, and sequences that still have call or text steps stop. Update the phone number on the carrier profile or enrich it from FMCSA.',
   do_not_call: 'Turns on do-not-call for this carrier and stops its sequences. The request is kept in the call history.',
 };
 

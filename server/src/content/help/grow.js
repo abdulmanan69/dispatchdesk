@@ -219,6 +219,7 @@ const ROLES = {
     'A member with **Manages members** who is not a manager cannot change roles or tools.',
     'You can turn both chips off for a member. They then keep only the shared pages.',
     'Tools are more than a menu setting. The main tools of a set that is turned off, such as loads, invoices, the lead generator and automations, are also refused if the member tries to reach them another way.',
+    'A member with the **Sales** role always hands signed carriers to a dispatcher, even with **Dispatch** on. To let someone dispatch the carriers they sign, give them the **Dispatcher** role and turn **Leads & sales** on.',
     'Tools decide who gets signed carriers. Carriers go to members who have **Dispatch** on. See [How to hand signed carriers to a dispatcher](/help/how-to-hand-signed-carriers-to-dispatchers).',
     'If you work alone and are not on a team, you see every page.',
   ],
@@ -444,7 +445,7 @@ const TEAMS = {
         { p: 'The **Overview** tab shows what each member did, for sales and for dispatch.' },
         { ol: [
           'Click the **Overview** tab.',
-          'Switch between **This week** (the last 7 days) and **Last 30 days**. The date the period starts is on the left.',
+          'Switch between **Last 7 days** and **Last 30 days**. The date the period starts is on the left.',
           'The team totals: **Calls**, **Carriers added**, **Carriers signed**, **Waiting to assign**, **Loads booked** and **Delivered revenue**.',
           '**By member** has one row per person. The left columns are sales numbers: **Calls**, **Added**, **In touch** and **Signed**. The right columns are dispatch numbers: **Carriers dispatched**, **Loads** and **Revenue**.',
         ] },
@@ -511,7 +512,7 @@ const TEAMS = {
         { ul: [
           'With **Everyone sees all team carriers** off, members see their own carriers and the ones assigned to them. The owner always sees everything.',
           'With **Managers see every member’s carriers** off, a manager sees other members’ carriers only if **Sees team data** is on for that manager.',
-          'With **Show team board and leaderboard to all members** off, only the owner and managers can open the Team board and the team Leaderboard.',
+          'With **Show team board and leaderboard to all members** off, only the owner and managers see the **Team board** tab and the team Leaderboard. Other members keep the **Leaderboard** tab with their own numbers only.',
           'Only the owner can change **Everyone sees all team carriers**, **Managers see every member’s carriers** and **Work stays with the team when someone leaves**. A manager sees them greyed out.',
         ] },
       ],
@@ -533,7 +534,7 @@ const TEAMS = {
       body: [
         { p: 'A salesperson or dispatcher sees a shorter Team page.' },
         { ol: [
-          'The tabs are **Members**, **Team board**, **Leaderboard**, **Activity** and **Settings**. The Members table is read-only for them.',
+          'The tabs are **Members**, **Team board**, **Leaderboard**, **Activity** and **Settings**. The Members table is read-only for them. The **Team board** tab is missing when the team board switch is off.',
           'In **Settings** they can click **Leave team**. The card says what happens to their carriers.',
         ] },
         { img: img('how-to-use-teams', '13-member-view.jpg', 1280, 477, 'The Team page of a dispatcher with the shorter tab row and the Leave team button marked') },
@@ -545,9 +546,9 @@ const TEAMS = {
     'The owner can do everything. A manager can invite salespeople and dispatchers, set roles and tools, assign carriers, remove salespeople and dispatchers, and change the team name, the handoff choice and the team board switch.',
     'Only the owner can make or remove a manager, set **Manages members**, change who sees what, transfer ownership and delete the team.',
     'When you make someone else the owner, the new owner controls billing and roles.',
-    '**This week** on the Overview and the Team board means the last 7 days, not the calendar week.',
+    '**Last 7 days** on the Overview and the Team board counts back 7 days from now. It is not the calendar week.',
     'A member who leaves keeps their own account. With **Work stays with the team when someone leaves** on, the carriers they added while in the team go to the owner.',
-    'On a Teams plan with a set number of seats, you cannot invite more people than you have seats. The seats and your plan are on the **Billing** page. See [the pricing page](/pricing) for the plans.',
+    'On a Teams plan with a set number of seats, you cannot invite more people than you have seats. To invite more people, revoke an open invitation or remove a member, or contact support to add seats. Your plan is on the **Billing** page. See [the pricing page](/pricing) for the plans.',
   ],
   related: ['how-to-invite-your-team', 'how-to-set-team-roles-and-work-areas', 'how-to-hand-signed-carriers-to-dispatchers'],
 };

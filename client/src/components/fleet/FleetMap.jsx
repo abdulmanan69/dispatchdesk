@@ -249,6 +249,7 @@ export default function FleetMap({
     TRIP_LAYERS.forEach((id) => vis(id, L.trips !== false));
     vis('origin-dot', L.origins !== false);
     vis('alert-dot', L.weather === true);
+    vis('alert-label', L.weather === true);
     // Other trucks' trips step back while one truck is selected.
     const sel = latest.current.selectedId;
     const fade = (on) => (sel ? ['case', ['==', ['get', 'carrierId'], sel], on, on * 0.35] : on);
@@ -301,6 +302,8 @@ export default function FleetMap({
     map.addLayer({ id: 'cons-stop-city', type: 'symbol', source: 'consolidation-stops', minzoom: 5, layout: { 'text-field': ['get', 'city'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.35], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': isDark ? '#e4e4e7' : '#27272a', 'text-halo-color': casing, 'text-halo-width': 1.5 } });
     map.addLayer({ id: 'origin-dot', type: 'circle', source: 'origins', paint: { 'circle-radius': 7, 'circle-color': casing, 'circle-stroke-color': '#7c3aed', 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'alert-dot', type: 'circle', source: 'alerts', paint: { 'circle-radius': 18, 'circle-color': '#dc2626', 'circle-opacity': 0.16, 'circle-stroke-color': '#dc2626', 'circle-stroke-width': 1.5 } });
+    // Name of the weather alert under its red ring (the truck pin sits in the middle of the ring).
+    map.addLayer({ id: 'alert-label', type: 'symbol', source: 'alerts', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, -2.1], 'text-anchor': 'bottom', 'text-max-width': 12, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': isDark ? '#fca5a5' : '#b91c1c', 'text-halo-color': casing, 'text-halo-width': 1.5 } });
     map.addLayer({ id: 'clusters', type: 'circle', source: 'trucks', filter: ['has', 'point_count'], paint: { 'circle-color': '#0f7d73', 'circle-opacity': 0.92, 'circle-radius': ['step', ['get', 'point_count'], 18, 10, 22, 30, 28], 'circle-stroke-color': casing, 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'cluster-count', type: 'symbol', source: 'trucks', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#ffffff' } });
   };
