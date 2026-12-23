@@ -222,5 +222,16 @@ await prisma.followUp.create({ data: { userId: u.id, carrierId: C('HIGH PLAINS')
 await prisma.document.deleteMany({ where: { ownerId: u.id, type: 'coi', storedName: { startsWith: 'demo-coi-' } } });
 await prisma.document.create({ data: { ownerId: u.id, uploadedById: u.id, carrierId: C('MAGNOLIA LINE').id, type: 'coi', originalName: 'Magnolia Line COI 2026.pdf', storedName: `demo-coi-${C('MAGNOLIA LINE').id}.pdf`, mimeType: 'application/pdf', sizeBytes: 212_480, source: 'upload', expiresAt: noon(5), createdAt: ago(24 * 200) } });
 
+// Documents uploaded by the load documents capture script (load LSF-3581 starts with none).
+{
+  const l = await prisma.load.findFirst({ where: { ownerId: u.id, referenceNumber: 'LSF-3581' }, select: { id: true } });
+  if (l) await prisma.document.deleteMany({ where: { loadId: l.id } });
+}
+// Templates and dedicated lanes made by the capture scripts, and the planned loads they created (so re-runs start clean).
+{
+  const made = await prisma.load.findMany({ where: { ownerId: u.id, templateId: { not: null } }, select: { id: true } });
+  for (const l of made) { await prisma.loadEvent?.deleteMany({ where: { loadId: l.id } }).catch(() => {}); await prisma.load.delete({ where: { id: l.id } }).catch((e) => console.log('load not removed', e.code)); }
+  await prisma.loadTemplate.deleteMany({ where: { ownerId: u.id } });
+}
 console.log('time-of-day part done at', now.toISOString());
 process.exit(0);

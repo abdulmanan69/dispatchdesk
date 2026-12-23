@@ -8,7 +8,7 @@ const group = (t) => page.locator('section, div').filter({ has: page.getByRole('
 const row = (t) => page.locator('li', { hasText: t }).first();
 const btn = (r, n) => r.getByRole('button', { name: n }).or(r.getByRole('link', { name: n })).first();
 const tab = (n) => page.getByRole('tab', { name: new RegExp(`^${n}`) }).or(page.getByRole('button', { name: new RegExp(`^${n}\\s*\\d`) })).first();
-const hideFloat = () => page.addStyleTag({ content: '.fixed.bottom-4, .fixed.bottom-6, [class*="bottom-"][class*="right-"].fixed { visibility: hidden !important; }' });
+const hideFloat = () => page.addStyleTag({ content: '[data-tour="dock"] { visibility: hidden !important; }' });
 
 await s.go('/app/today', { wait: 1500 });
 await hideFloat();
