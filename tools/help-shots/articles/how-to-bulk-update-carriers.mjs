@@ -5,13 +5,13 @@ const s = await openB({ port: Number(process.argv[2]), out: process.argv[3] });
 const { page } = s;
 const combo = (name) => page.getByRole('combobox', { name, exact: true });
 const bulk = page.getByRole('region', { name: 'Bulk actions' });
-const NAMES = ['PIEDMONT LINE HAUL LLC', 'CANE RIVER FREIGHT LLC', 'HILL COUNTRY HAULERS'];
-const tick = async () => { for (const n of NAMES) await s.row(n).getByRole('checkbox').check(); await page.waitForTimeout(300); };
+const NAMES = ['WIREGRASS CARRIERS LLC', 'TALL PINES HOTSHOT LLC', 'DELTA QUEEN TRUCKING'];
+const tick = async () => { await page.addStyleTag({ content: '[data-tour="dock"]{display:none!important}' }); for (const n of NAMES) await s.row(n).getByRole('checkbox').check(); await page.waitForTimeout(300); };
 const area = async (h) => { const c = await s.card(bulk).boundingBox(); const b = await bulk.boundingBox(); return { x: c.x, y: b.y - 8, w: c.width, h }; };
 
 await s.go('/app/carriers?stage=lead');
 await tick();
-await s.top(s.row(NAMES[0]), 330);
+await s.top(bulk, 90);
 await s.snap('01-select', { clip: await area(560), pad: 8, marks: [
   [1, NAMES.map((n) => s.row(n).getByRole('checkbox'))],
   [2, bulk.getByText('3 selected')],
@@ -53,7 +53,7 @@ await s.snap('04-updated', { clip: { x: card.x, y: rb.y - 20, w: 1120 - card.x, 
 // do-not-call, do-not-email, assign
 await s.go('/app/carriers?stage=lead');
 await tick();
-await s.top(s.row(NAMES[0]), 330);
+await s.top(bulk, 90);
 await s.pick(combo('Bulk action'), 'Set do-not-call');
 await s.snap('05-do-not-call', { clip: await area(300), pad: 8, marks: [
   [1, combo('Bulk action')],

@@ -9,9 +9,9 @@ await page.getByRole('button', { name: /^Filters/ }).click();
 await page.waitForTimeout(400);
 const field = (label) => page.getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"space-y-1")][1]');
 await s.snap('01-filter-and-sort', { clip: main, marks: [
-  [1, [combo('Stage'), field('Source')]],
-  [2, page.locator('table thead').getByRole('button', { name: 'Carrier' })],
-  [3, page.getByText(/^\d+ total/)],
+  [1, combo('Stage')],
+  [2, [field('State'), field('Source')]],
+  [3, page.locator('table thead').getByRole('button', { name: 'Carrier' })],
 ] });
 await page.getByRole('button', { name: /^Filters/ }).click();
 await s.snap('02-export-button', { clip: { x: 282, y: 60, w: 838, h: 330 }, pad: 0, marks: [

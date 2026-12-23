@@ -46,7 +46,7 @@ await picker.getByRole('option').first().click();
 await page.waitForTimeout(900);
 
 // 03 the message
-const f = (label) => dlg.getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"space-y-1")][1]');
+const f = (label) => dlg.locator('label').filter({ hasText: new RegExp('^' + label + '( \\*)?$') }).locator('xpath=ancestor::div[contains(@class,"space-y-1")][1]');
 await s.snap('03-write-message', { clip: dlg, marks: [
   [1, f('Subject')],
   [2, f('Message')],

@@ -1,3 +1,5 @@
+import { HELP_SLUGS } from '../../server/src/content/help/slugs.js';
+
 /** The Help Center article for each app page (dispatchdeskcrm.com/help). The page header shows a "?" link to it. */
 export const HELP_FOR_PATH = {
   '/app': 'how-to-use-the-dashboard',
@@ -40,8 +42,8 @@ export const HELP_FOR_PATH = {
   '/app/extension': 'how-to-install-the-browser-extension',
 };
 
-/** Help article address for an app path, or null when the page has none. */
+/** Help article address for an app path, or null when the page has none or its guide is not published yet. */
 export const helpFor = (pathname) => {
   const slug = HELP_FOR_PATH[String(pathname || '').replace(/\/+$/, '') || '/app'];
-  return slug ? `/help/${slug}` : null;
+  return slug && HELP_SLUGS.has(slug) ? `/help/${slug}` : null;
 };

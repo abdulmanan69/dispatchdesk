@@ -6,14 +6,15 @@ const { page, ctx } = s;
 await ctx.route(/\/api\/sequences\/[^/]+\/enroll$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enrolled: 4, skipped: 1, inaccessible: 0 }) }));
 const combo = (name) => page.getByRole('combobox', { name, exact: true });
 const bulk = page.getByRole('region', { name: 'Bulk actions' });
-const NAMES = ['OZARK RIDGE TRANSPORT', 'COASTAL PLAIN FREIGHT LLC', 'PANHANDLE POWER ONLY LLC', 'RED CLAY HAULING LLC', 'SMOKY RIDGE FREIGHT INC'];
+const NAMES = ['WIREGRASS CARRIERS LLC', 'TALL PINES HOTSHOT LLC', 'DELTA QUEEN TRUCKING', 'OZARK RIDGE TRANSPORT', 'COASTAL PLAIN FREIGHT LLC'];
 const area = async (h) => { const c = await s.card(bulk).boundingBox(); const b = await bulk.boundingBox(); return { x: c.x, y: b.y - 8, w: c.width, h }; };
 
 await s.go('/app/carriers?stage=lead');
 await page.setViewportSize({ width: 1120, height: 1100 });
+await page.addStyleTag({ content: '[data-tour="dock"]{display:none!important}' });
 for (const n of NAMES) await s.row(n).getByRole('checkbox').check();
 await s.pick(combo('Bulk action'), 'Enroll in sequence');
-await s.top(s.row(NAMES[0]), 330);
+await s.top(bulk, 90);
 await s.snap('01-select-and-enroll', { clip: await area(620), pad: 8, marks: [
   [1, NAMES.map((n) => s.row(n).getByRole('checkbox'))],
   [2, combo('Bulk action')],
@@ -40,6 +41,7 @@ await s.snap('03-enrolled', { clip: { x: 620, y: Math.max(0, tb.y - 60), w: 500,
 
 // every carrier that matches the filters, across pages
 await s.go('/app/carriers?stage=lead');
+await page.addStyleTag({ content: '[data-tour="dock"]{display:none!important}' });
 await page.getByRole('checkbox', { name: 'Select all' }).check();
 await bulk.getByRole('button', { name: /Select all \d+ matching carriers/ }).click();
 await s.pick(combo('Bulk action'), 'Enroll in sequence');

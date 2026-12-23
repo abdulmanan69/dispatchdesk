@@ -1,6 +1,7 @@
 import { FEATURE_PAGES, FEATURE_BY_SLUG, breadcrumbsFor } from './featurePages.js';
 import { SOLUTION_BY_SLUG } from './solutionPages.js';
 import { FEATURE_GUIDES } from './help/featureGuides.js';
+import { HELP_SLUGS } from './help/slugs.js';
 
 /**
  * Text of /features and /features/<slug> written into the HTML for crawlers that do not run JavaScript.
@@ -35,6 +36,7 @@ export function featurePageHtml(slug, { appName = 'DispatchDesk', appUrl = '', p
   if (!f) return null;
   const n = esc(appName);
   const li = (arr) => arr.map((x) => `<li>${esc(x)}</li>`).join('');
+  const guides = (FEATURE_GUIDES[slug] || []).filter(([g]) => HELP_SLUGS.has(g));
   const related = f.related.map((r) => FEATURE_BY_SLUG[r]).filter(Boolean)
     .map((r) => `<li><a href="${esc(appUrl)}/features/${r.slug}">${esc(r.title)}</a></li>`).join('');
   return `<main class="mx-auto max-w-3xl px-4 py-14" data-ssr="feature">
@@ -44,7 +46,7 @@ ${crumbsHtml(`/features/${slug}`, appUrl)}
 <ul>${li(f.points)}</ul>
 ${f.steps.length ? `<h2>How it works</h2>\n<ol>${li(f.steps)}</ol>` : ''}
 ${f.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}
-${FEATURE_GUIDES[slug]?.length ? `<h2>Step-by-step guides</h2>\n<ul>${FEATURE_GUIDES[slug].map(([g, t]) => `<li><a href="${esc(appUrl)}/help/${g}">${esc(t)}</a></li>`).join('')}</ul>` : ''}
+${guides.length ? `<h2>Step-by-step guides</h2>\n<ul>${guides.map(([g, t]) => `<li><a href="${esc(appUrl)}/help/${g}">${esc(t)}</a></li>`).join('')}</ul>` : ''}
 <h2>Related features</h2>
 <ul>${related}</ul>
 ${f.cluster && SOLUTION_BY_SLUG[f.cluster] ? `<p>Part of <a href="${esc(appUrl)}/${f.cluster}">${esc(SOLUTION_BY_SLUG[f.cluster].label)}</a></p>` : ''}

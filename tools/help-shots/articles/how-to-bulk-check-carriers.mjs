@@ -44,6 +44,9 @@ const res = s.card(page.getByRole('heading', { name: 'Results' }));
 await res.waitFor();
 await page.waitForTimeout(500);
 const tr = res.locator('tbody tr');
+// The table is wider than the normal viewport (its Check column scrolls out), so widen for this shot.
+await page.setViewportSize({ width: 1400, height: 1100 });
+await page.waitForTimeout(400);
 await s.snap('02-results', { clip: res, marks: [
   [1, tr.nth(0).locator('td').nth(2)],
   [2, tr.nth(0).locator('td').nth(3)],
@@ -52,6 +55,7 @@ await s.snap('02-results', { clip: res, marks: [
   [5, tr.nth(4).locator('td').nth(1)],
   [6, tr.nth(0).getByRole('button', { name: 'Check' })],
 ] });
+await page.setViewportSize({ width: 1120, height: 1100 });
 await tr.nth(0).getByRole('button', { name: 'Check' }).click();
 await page.getByText('No red flags', { exact: true }).waitFor();
 await page.waitForTimeout(600);

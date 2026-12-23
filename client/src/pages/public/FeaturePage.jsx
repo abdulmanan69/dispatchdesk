@@ -10,6 +10,7 @@ import { areaBySlug } from './featureIcons.js';
 import Faq from './Faq.jsx';
 import { SOLUTION_BY_SLUG } from '../../../../server/src/content/solutionPages.js';
 import { FEATURE_GUIDES } from '../../../../server/src/content/help/featureGuides.js';
+import { HELP_SLUGS } from '../../../../server/src/content/help/slugs.js';
 
 const VISUALS = { hero: HeroPreview, sequence: SequencePreview, fleet: FleetPreview, extension: ExtensionPreview, map: MapShowcase };
 
@@ -22,7 +23,7 @@ export default function FeaturePage() {
   if (!f) return <NotFound />;
   const Visual = f.visual ? VISUALS[f.visual] : null;
   const related = f.related.map(areaBySlug).filter(Boolean);
-  const guides = FEATURE_GUIDES[f.slug] || [];
+  const guides = (FEATURE_GUIDES[f.slug] || []).filter(([g]) => HELP_SLUGS.has(g));
   const cluster = f.cluster ? SOLUTION_BY_SLUG[f.cluster] : null;
   return (
     <>

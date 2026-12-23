@@ -208,8 +208,25 @@ const ORDER = [
 ];
 const rank = (a) => { const i = ORDER.indexOf(a.slug); return i < 0 ? ORDER.length : i; };
 
-export const HELP_ARTICLES = [...START, ...LEADS_A, ...LEADS_B, ...SALES_A, ...SEQUENCES, ...SALES_B, ...DISPATCH_A, ...DISPATCH_B, ...DISPATCH_C, ...OUTREACH, ...GROW, ...ACCOUNT]
-  .map((a, i) => ({ a, i })).sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i).map((x) => x.a);
+const ALL = [...START, ...LEADS_A, ...LEADS_B, ...SALES_A, ...SEQUENCES, ...SALES_B, ...DISPATCH_A, ...DISPATCH_B, ...DISPATCH_C, ...OUTREACH, ...GROW, ...ACCOUNT];
+const LIVE = new Set(ALL.map((a) => a.slug));
+
+/**
+ * Articles are published group by group, so one may point at a guide that is not written yet.
+ * Until that guide exists its link is shown as plain text and it is left out of "Related articles".
+ */
+const unlink = (t) => t.replace(/\[([^\]]+)\]\(\/help\/([a-z0-9-]+)\)/g, (all, label, slug) => (LIVE.has(slug) ? all : label));
+const block = (b) => (b.p ? { p: unlink(b.p) } : b.note ? { note: unlink(b.note) } : b.ol ? { ol: b.ol.map(unlink) } : b.ul ? { ul: b.ul.map(unlink) } : b);
+const tidy = (a) => ({
+  ...a,
+  intro: unlink(a.intro),
+  steps: a.steps.map((s) => ({ ...s, body: s.body.map(block) })),
+  goodToKnow: (a.goodToKnow || []).map(unlink),
+  related: (a.related || []).filter((r) => LIVE.has(r) && r !== a.slug),
+});
+
+export const HELP_ARTICLES = ALL
+  .map((a, i) => ({ a: tidy(a), i })).sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i).map((x) => x.a);
 
 export const HELP_BY_SLUG = Object.fromEntries(HELP_ARTICLES.map((a) => [a.slug, a]));
 export const HELP_GROUP_BY_KEY = Object.fromEntries(HELP_GROUPS.map((g) => [g.key, g]));

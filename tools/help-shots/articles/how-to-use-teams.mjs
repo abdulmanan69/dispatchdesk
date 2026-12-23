@@ -1,6 +1,7 @@
 // Help article "How to set up and manage a team": screenshots from the batch demo copy (fictional Northline Dispatch team).
 //   node tools/help-shots/articles/how-to-use-teams.mjs <port> <raw dir>
 import { open } from '../lib.mjs';
+import { hideFab, showNav } from './grow-util.mjs';
 const [port, out] = [Number(process.argv[2]), process.argv[3]];
 const OWNER = 'maya.17@northline-dispatch.test';
 const INVITEE = 'dana.whitlock@northline-dispatch.test';
@@ -12,6 +13,7 @@ const INVITEE = 'dana.whitlock@northline-dispatch.test';
   await s.go('/app/team');
   await page.getByPlaceholder('e.g. Fleet Co Dispatch').fill('Northline Dispatch');
   await page.locator('body').click({ position: { x: 600, y: 700 } });
+  await showNav(page, 'Team'); await hideFab(page);
   await s.snap('01-create-team', { marks: [
     [1, page.getByRole('navigation').getByRole('link', { name: 'Team', exact: true })],
     [2, page.getByPlaceholder('e.g. Fleet Co Dispatch')],
@@ -43,6 +45,7 @@ if (!(await card('Pending invitations').getByText(INVITEE).count())) {
   await page.waitForTimeout(900);
   await s.go('/app/team');
 }
+await hideFab(page);
 await s.snap('02-team-page', { marks: [
   [1, page.getByText(/members · .* you are owner/)],
   [2, page.getByRole('button', { name: /waiting for a dispatcher/ })],

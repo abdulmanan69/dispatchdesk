@@ -70,9 +70,9 @@ const lim = dialog();
 await lim.getByText('Cooldown between sends (seconds)').waitFor();
 await page.waitForTimeout(300); await blur();
 await s.snap('06-sending-limits', { clip: lim, marks: [
-  [1, lim.getByText('Label', { exact: true }).locator('xpath=ancestor::div[1]')],
-  [2, lim.getByText('Daily limit', { exact: true }).locator('xpath=ancestor::div[1]')],
-  [3, lim.getByText('Cooldown between sends (seconds)').locator('xpath=ancestor::div[1]')],
+  [1, lim.locator('input').nth(0)],
+  [2, lim.locator('input').nth(1)],
+  [3, lim.locator('input').nth(2)],
   [4, lim.getByRole('button', { name: 'Save' })],
 ] });
 await page.keyboard.press('Escape');

@@ -3,6 +3,7 @@
 // the copy has no platform mail) and really accepts it as the fictional invited user.
 //   node tools/help-shots/articles/how-to-invite-your-team.mjs <port> <raw dir>
 import { open } from '../lib.mjs';
+import { hideFab } from './grow-util.mjs';
 const [port, out] = [Number(process.argv[2]), process.argv[3]];
 const OWNER = 'maya.17@northline-dispatch.test';
 const LEO = 'leo.barnes@northline-dispatch.test';
@@ -21,11 +22,11 @@ await page.route(/\/api\/teams\/invitations$/, async (route) => {
   return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ...j, emailSent: true, emailError: undefined, devToken: undefined, inviteLink: `https://dispatchdeskcrm.com/invite/${token}` }) });
 });
 const card = (title) => page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).first();
-await s.go('/app/team');
+await s.go('/app/team'); await hideFab(page);
 const inv = card('Invite someone');
 await inv.getByPlaceholder('name@example.com').fill(LEO);
 await inv.getByRole('combobox').click(); await page.waitForTimeout(300);
-await s.snap('01-invite-form', { clip: { x: 240, y: 0, w: 1040, h: 520 }, pad: 0, marks: [
+await s.snap('01-invite-form', { clip: { x: 240, y: 0, w: 1040, h: 580 }, pad: 0, marks: [
   [1, page.getByRole('tab', { name: 'Members' })],
   [2, inv.getByPlaceholder('name@example.com')],
   [3, page.getByRole('listbox')],
@@ -55,8 +56,8 @@ if (!token) throw new Error('no invitation token');
   await g.go(`/invite/${token}`);
   const box = g.page.locator('div.rounded-xl').filter({ has: g.page.getByRole('heading', { name: /^Join / }) }).first();
   await g.snap('04-invitation-signed-out', { clip: box, pad: 60, marks: [
-    [1, g.page.getByRole('link', { name: 'Create account' })],
-    [2, g.page.getByRole('link', { name: 'Log in' })],
+    [1, box.getByRole('link', { name: 'Create account' })],
+    [2, box.getByRole('link', { name: 'Log in' })],
   ] });
   await g.close();
 }
@@ -79,7 +80,7 @@ if (!token) throw new Error('no invitation token');
   ] });
   await p.getByRole('button', { name: 'Accept invitation' }).click();
   await p.waitForURL(/\/app\/team/); await p.waitForTimeout(1200);
-  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(400);
+  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(400); await hideFab(p);
   await m.snap('07-joined', { marks: [
     [1, p.getByText(/members · .* you are sales/)],
     [2, p.locator('tbody tr').filter({ hasText: 'Leo Barnes' })],

@@ -7,13 +7,14 @@ const { page, content, fit, blur, tall } = s;
 
 await s.go('/app/email?tab=suppression');
 await page.locator('tbody tr').first().waitFor();
-await fit();
+await fit(1300);
 await s.snap('01-do-not-email-list', { clip: content, marks: [
   [1, s.tab('Suppression')],
   [2, page.locator('tbody')],
   [3, page.locator('thead th').nth(1), { pad: 6 }],
 ] });
 
+await fit();
 await page.getByPlaceholder('email@company.com').fill('dispatch@cypressbendtrucking.test');
 await blur();
 await s.snap('02-add-an-address', { clip: content, marks: [
@@ -32,17 +33,18 @@ await s.snap('03-search-and-remove', { clip: content, marks: [
 
 // the carrier's own switch
 await s.go('/app/carriers');
-await page.getByText('HIGH PLAINS ROUTE CO').first().click();
+await page.getByText('HIGH PLAINS ROUTE CO').locator('visible=true').first().click();
 await page.waitForURL(/\/app\/carriers\/.+/);
 await page.waitForTimeout(900); await s.calm();
 const sw = page.getByRole('switch', { name: 'Do not email' });
-await sw.scrollIntoViewIfNeeded();
 await fit();
+await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector('main')?.scrollTo?.(0, 0); });
+await page.waitForTimeout(300);
 const swb = await s.box(sw.locator('xpath=ancestor::section[1]'));
 const cb = await s.box(content);
 const top = (await s.box(page.getByRole('heading', { name: 'HIGH PLAINS ROUTE CO' }).first())).y - 30;
 await s.snap('04-carrier-do-not-email', { clip: { x: cb.x, y: top, w: cb.w, h: Math.min(swb.y + swb.h - top + 10, 1300) }, marks: [
-  [1, page.getByText('Do not email', { exact: true }).first()],
+  [1, page.getByText('Do not email', { exact: true }).locator('visible=true').first()],
   [2, sw.locator('xpath=ancestor::label[1]')],
 ] });
 

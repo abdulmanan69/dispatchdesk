@@ -3,6 +3,7 @@
 import { openB } from './_leadsB.mjs';
 const s = await openB({ port: Number(process.argv[2]), out: process.argv[3] });
 const { page } = s;
+await page.addStyleTag({ content: '[data-tour="dock"]{display:none!important}' }).catch(() => {});
 const main = page.locator('main');
 await s.go('/app/carriers');
 await s.snap('01-add-carrier-button', { clip: { x: 282, y: 60, w: 838, h: 330 }, pad: 0, marks: [
@@ -13,7 +14,7 @@ await main.getByRole('button', { name: 'Add carrier', exact: true }).click();
 await page.setViewportSize({ width: 1120, height: 1500 });
 const dlg = page.getByRole('dialog', { name: 'Add carrier' });
 await dlg.waitFor();
-const f = (label) => dlg.getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"space-y-1")][1]');
+const f = (label) => dlg.locator('label').filter({ hasText: new RegExp('^' + label.replace(/[()]/g, '\\$&') + '( \\*)?$') }).locator('xpath=ancestor::div[contains(@class,"space-y-1")][1]');
 const inp = (label) => f(label).locator('input, textarea');
 await inp('Company name').fill('Brazos Bend Freight LLC');
 await inp('Phone').fill('(979) 555-0188');
@@ -35,7 +36,7 @@ await inp('First note').fill('Met at the Houston truck show. Two reefers, wants 
 await page.waitForTimeout(300);
 await s.snap('02-carrier-form', { clip: dlg, marks: [
   [1, f('Company name')],
-  [2, [f('Phone'), f('MC number')]],
+  [2, [f('DBA name'), f('MC number')]],
   [3, [f('Email'), f('ZIP')]],
   [4, [f('Fleet size (power units)'), f('Authority date')]],
   [5, [f('Priority'), f('Pipeline stage')]],
