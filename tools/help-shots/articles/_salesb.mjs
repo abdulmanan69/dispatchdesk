@@ -26,3 +26,11 @@ export async function apiCall(page, method, path, body) {
     return res.json().catch(() => null);
   }, [method, path, body || null]);
 }
+/** Opens a customer's page from the Customers list. */
+export async function openCustomer(s, name = 'RED RIVER') {
+  await s.go('/app/customers');
+  await row(s.page, name).click();
+  await s.page.getByRole('tab', { name: 'Overview' }).waitFor();
+  await s.page.waitForTimeout(700);
+  await hideDock(s.page);
+}
