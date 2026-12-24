@@ -63,6 +63,7 @@ export const SOLUTION_PAGES = [
           '[Carrier outreach software](/carrier-outreach-software): sequences, the power dialer and email from your own mailbox',
           '[Rate confirmation software](/rate-confirmation-software): from a PDF or a photo to a saved load',
           '[Trucking dispatch invoicing software](/trucking-dispatch-invoicing-software): invoices, detention and profit reports',
+          '[Trucking detention software](/trucking-detention-software): the detention clock, the notice to the broker and TONU',
         ],
       },
     ],
@@ -563,7 +564,7 @@ export const SOLUTION_PAGES = [
     ],
     features: ['loads-and-brokers', 'carrier-check', 'invoices', 'dispatch-tools'],
     guides: ['rate-per-mile-check-a-load'],
-    related: ['trucking-dispatch-invoicing-software', 'truck-dispatch-software-for-small-fleets', 'dispatch-software-for-owner-operators'],
+    related: ['trucking-dispatch-invoicing-software', 'trucking-detention-software', 'truck-dispatch-software-for-small-fleets'],
     faq: [
       { q: 'Is my rate con file uploaded so it can be read?', a: 'No. A PDF’s text is read in your browser, and a scan or photo is read by OCR on your device; only the text is sent to fill in the load. The file is saved with the load when you attach it as its rate confirmation.' },
       { q: 'Does it work with a phone photo of a rate con?', a: 'Yes. A photo or a scan is read by OCR on your device, and the load fields fill in from the text it finds.' },
@@ -599,7 +600,7 @@ export const SOLUTION_PAGES = [
         heading: 'Detention tracking software for trucking',
         paragraphs: [
           'Detention is easy to lose when nobody writes the times down. The detention clock runs from the driver’s check-ins or the times you enter, with free time taken into account. You can email the broker a detention notice, and the detention goes onto the invoice.',
-          'If a truck is ordered and then not used, record the TONU on the load.',
+          'If a truck is ordered and then not used, record the TONU on the load. See [trucking detention software](/trucking-detention-software) for how the clock, the notice and TONU work.',
         ],
       },
       {
@@ -618,12 +619,90 @@ export const SOLUTION_PAGES = [
     ],
     features: ['invoices', 'loads-and-brokers', 'carrier-onboarding', 'dispatch-tools'],
     guides: ['rate-per-mile-check-a-load', 'truck-dispatcher-business-plan'],
-    related: ['rate-confirmation-software', 'truck-dispatch-software-for-small-fleets', 'truck-dispatcher-software'],
+    related: ['rate-confirmation-software', 'trucking-detention-software', 'truck-dispatch-software-for-small-fleets'],
     faq: [
       { q: 'Can detention go on the same invoice as the line haul?', a: 'Yes. Detention from the load fills into the invoice draft along with the line haul and the broker’s terms.' },
       { q: 'Where does the broker pay speed come from?', a: 'From your own invoices to that broker, not from outside data. A past-due invoice turns the figure red.' },
       { q: 'Can I print a weekly carrier statement?', a: 'Yes. In the carrier portal, each week opens into its loads, ready to print or save as a PDF.' },
       { q: 'Is the profit figure exact?', a: 'It is an estimate after fuel and other costs, so it is only as good as the costs you record. Keep your books in your accounting system as well.' },
+    ],
+  },
+  {
+    slug: 'trucking-detention-software',
+    parent: 'truck-dispatcher-software',
+    label: 'Trucking detention software',
+    keyword: 'trucking detention software',
+    seoTitle: 'Trucking detention software for dispatchers',
+    description: 'Trucking detention software for dispatchers: a clock per stop with free time, a detention notice to the broker, TONU on the load and detention on the invoice.',
+    eyebrow: 'Dispatchers with trucks at the dock',
+    h1: 'Trucking detention software: track the clock and bill detention pay',
+    intro: 'Record when the truck arrived and left, see when free time ended, and put the detention on the invoice. DispatchDesk is a CRM and dispatch desk for independent truck dispatchers, with detention tracking for dispatchers and TONU built into every load.',
+    outcomes: [
+      { title: 'Times on the load', text: 'Arrival and departure are kept for the pickup and the delivery.' },
+      { title: 'Free time counted', text: 'The clock uses the free time on the load, or 2 hours when it is blank.' },
+      { title: 'A notice in one click', text: 'A drafted email to the broker, sent from your own mailbox.' },
+      { title: 'Billed with the load', text: 'Detention hours and a TONU go onto the broker invoice.' },
+    ],
+    sections: [
+      {
+        heading: 'Detention pay depends on the times you can show',
+        paragraphs: [
+          'Detention is only paid when you can show the times. A broker will ask when the truck arrived, when the appointment was, when free time ended and when the truck left. If those times live in a text thread or in the driver’s memory, the detention pay is hard to claim.',
+          'DispatchDesk keeps the times on the load, next to the appointment and the rate. It records times and amounts. Whether detention or a TONU is paid depends on the rate confirmation and the broker.',
+        ],
+      },
+      {
+        heading: 'How detention tracking works',
+        paragraphs: [
+          'Each load has a Stops & detention tab with one card for the pickup and one for the delivery.',
+        ],
+        bullets: [
+          'Set Free time before detention (hours) and Detention rate ($/hr) on the load. The [rate confirmation import](/rate-confirmation-software) fills them in when the rate con states them.',
+          'When the truck gets to a stop, click Arrived now. A driver who shares location through your driver link can check in at the stop instead.',
+          'When the truck leaves, click Departed now. Click Enter a time to record a time afterwards.',
+          'The badge on each stop reads Not arrived, In free time, On detention or Departed. While detention is running, the card shows the time and the amount so far.',
+          'Click Put … h on the load to copy the recorded hours into the load’s Detention hours.',
+        ],
+      },
+      {
+        heading: 'How the clock is counted',
+        paragraphs: [
+          'The clock starts at the later of the arrival and the start of the appointment, so a truck that arrives early is not on detention early. Free time comes from the load, and 2 hours are used when it is blank. Billable time runs from the end of free time to the departure, or to now while the truck is still on site. The amount is the billable hours times the load’s detention rate per hour.',
+          'On the Today board, the At the dock tab lists the trucks that have arrived and not left, with the free time that is left or how long detention has been running. Detention that is running also shows in the urgent group.',
+        ],
+      },
+      {
+        heading: 'The detention notice to the broker',
+        paragraphs: [
+          'Click Detention notice for pickup, or for delivery, and an email to the broker opens with the facts already written: the load, the facility, the arrival time, the appointment, when free time ended and the rate. Read it, change what you want and click Send now.',
+          'The email goes out from your own mailbox, and nothing is sent until you click. The notice button needs a broker on the load, and sending needs a connected mailbox.',
+        ],
+      },
+      {
+        heading: 'TONU: truck ordered, not used',
+        paragraphs: [
+          'When the broker cancels after your truck was dispatched, record the TONU on the same tab. Type the TONU amount from the rate confirmation or from what the broker agreed, write an evidence note and click Record TONU. Recording a TONU cancels the load, so do it only when the load will not move.',
+          'A canceled load normally cannot be invoiced. A load with a TONU can: open its Invoices tab and click Invoice the broker.',
+        ],
+      },
+      {
+        heading: 'Detention on the invoice',
+        paragraphs: [
+          'Once the detention hours and the rate are on the load, the broker invoice gets a detention line next to the line haul. See [trucking dispatch invoicing software](/trucking-dispatch-invoicing-software) for invoices, payments and carrier statements.',
+          'The step-by-step guide with screenshots is [How to track detention and record a TONU](/help/how-to-track-detention-and-tonu). For a quick sum without a load, the detention calculator is one of the [dispatch tools](/features/dispatch-tools).',
+        ],
+      },
+    ],
+    features: ['loads-and-brokers', 'invoices', 'dispatch-tools', 'fleet-map'],
+    guides: ['rate-per-mile-check-a-load'],
+    related: ['trucking-dispatch-invoicing-software', 'rate-confirmation-software', 'truck-dispatch-software-for-small-fleets'],
+    faq: [
+      { q: 'How much free time does the detention clock use?', a: 'The free time on the load, from the field Free time before detention (hours). When that field is blank, 2 hours are used.' },
+      { q: 'Does detention start early when the truck arrives before its appointment?', a: 'No. The clock starts at the later of the arrival and the start of the appointment, so an early truck is not on detention until free time has run out after the appointment starts.' },
+      { q: 'Can the driver record the arrival?', a: 'Yes. A driver who shares location through your driver link can check in at a stop, and that time shows on the load as a driver check-in. You can also click Arrived now and Departed now yourself.' },
+      { q: 'Which time zone are the stop times in?', a: 'The times on each stop card are shown in the facility’s local time. When you enter a time by hand, you type it in your own time zone.' },
+      { q: 'What do I need before I send a detention notice?', a: 'A broker on the load and a connected mailbox. The notice is a draft you read first, and it is sent from your own mailbox when you click Send now.' },
+      { q: 'Does DispatchDesk make the broker pay detention?', a: 'No. It records the times and the amounts and drafts the notice. Whether detention or a TONU is paid depends on the rate confirmation and the broker.' },
     ],
   },
 ];

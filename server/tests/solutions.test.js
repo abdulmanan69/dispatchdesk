@@ -15,7 +15,7 @@ describe('solution pages', () => {
   const slugs = new Set(SOLUTION_PAGES.map((p) => p.slug));
 
   it('every page is complete, unique and links only to pages that exist', () => {
-    expect(SOLUTION_PAGES.length).toBe(10);
+    expect(SOLUTION_PAGES.length).toBe(11);
     const titles = new Set(FEATURE_PAGES.map((f) => f.seoTitle));
     for (const p of SOLUTION_PAGES) {
       expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
