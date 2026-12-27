@@ -961,12 +961,12 @@ export const ARTICLES = [
       {
         title: 'Enroll new leads as they arrive',
         body: [
-          { p: 'A lead generator can start a sequence for every lead it saves. In the left menu, click **Lead generator** and make or edit a generator.' },
+          { p: 'A generator can start a sequence for every lead it saves. In the left menu, click **Find leads** and make or edit a generator.' },
           { ol: [
             'Under **Enroll in sequence**, pick the sequence. New leads from this generator then start the sequence right away.',
           ] },
-          { img: img('how-to-enroll-carriers-in-a-sequence', '07-lead-generator.jpg', 1280, 230, 'The lead generator form with the Enroll in sequence select set to a sequence and marked') },
-          { p: 'There are three more places that enroll carriers. In **Find carriers** and in **New authority**, tick carriers and choose a sequence in the select next to the save button before you save them. On the **Lead generator** page, a button also offers to enroll the leads a run just saved. In **Automations**, the action **Enroll in sequence** enrolls a carrier when the trigger you chose happens.' },
+          { img: img('how-to-enroll-carriers-in-a-sequence', '07-lead-generator.jpg', 1280, 230, 'The generator form with the Enroll in sequence select set to a sequence and marked') },
+          { p: 'There are three more places that enroll carriers. In **Find carriers** and in **New authority**, tick carriers and choose a sequence in the select next to the save button before you save them. On the **Find leads** page, a button also offers to enroll the leads a run just saved. In **Automations**, the action **Enroll in sequence** enrolls a carrier when the trigger you chose happens.' },
         ],
       },
     ],

@@ -73,7 +73,7 @@ const CARRIER_LIST = {
           '**Trucks min** and **Trucks max**: fleet size.',
           '**Authority age ≥ (mo)** and **Authority age ≤ (mo)**: how many months ago the authority date is. For example, at most 6 months finds new authorities.',
           '**Assigned to**: Anyone, Me or Unassigned. A team owner, a manager or a team lead can also pick a teammate.',
-          '**Source**: Manual, CSV import, FMCSA Census or Lead generator.',
+          '**Source**: Manual, CSV import, FMCSA Census or Find leads.',
         ] },
         { img: img('how-to-use-the-carrier-list', '04-more-filters.jpg', 1280, 1052, 'The extra filters panel with State set to TX and each filter field marked') },
         { p: 'Your search, filters, sort order and page are kept in the page address. Bookmark the page to come back to the same view later.' },
@@ -162,7 +162,7 @@ const CARRIER_LIST = {
   goodToKnow: [
     'How many carriers you can keep depends on your plan. See **Billing** in the app or [the pricing page](/pricing).',
     'On a team you see your own carriers and the ones assigned to you. A teammate’s carrier that you can only view is skipped by bulk actions, and the result message tells you how many were skipped.',
-    'A lead score shows for carriers that came from the Lead generator or Find carriers. Carriers you add by hand or import from CSV show a dash.',
+    'A lead score shows for carriers that came from Find leads or Find carriers. Carriers you add by hand or import from CSV show a dash.',
     '**Export CSV** uses the search, filters and sort order that are on the screen.',
     'The search box at the very top of the app is a different one: it finds carriers from any page.',
   ],
@@ -178,7 +178,7 @@ const ADD_CARRIER = {
   updated: '2026-12-27',
   appPath: '/app/carriers',
   appLabel: 'Open the Carrier list',
-  intro: 'Most carriers come into DispatchDesk from the Lead generator, Find carriers or a CSV file. When you meet a carrier another way, such as a referral or a phone call, add it by hand. It takes a minute.',
+  intro: 'Most carriers come into DispatchDesk from Find leads, Find carriers or a CSV file. When you meet a carrier another way, such as a referral or a phone call, add it by hand. It takes a minute.',
   lead: LEAD,
   steps: [
     {

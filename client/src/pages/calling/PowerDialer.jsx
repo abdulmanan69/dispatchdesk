@@ -231,7 +231,7 @@ function Start({ source, setSource, lists, sequences, items, settings, providers
         )}
         {items.isLoading ? <Loading label="Loading carriers…" /> : items.isError ? <ErrorState error={items.error} onRetry={items.refetch} /> : !list.length ? (
           <EmptyState icon={Phone} title={isSeq ? 'Nothing due in this sequence' : 'Nobody to call here'} action={<Button variant="secondary" to={isSeq ? '/app/discover' : '/app/prospecting'}>{isSeq ? 'Find leads' : 'Open prospecting'}</Button>}>
-            {isSeq ? 'Enroll carriers from Find carriers or the lead generator, or include later steps.' : 'Enroll carriers in a sequence, schedule follow-ups, or pick a prospect list.'}
+            {isSeq ? 'Enroll carriers from Find carriers or Find leads, or include later steps.' : 'Enroll carriers in a sequence, schedule follow-ups, or pick a prospect list.'}
           </EmptyState>
         ) : (
           <ul className="max-h-[480px] divide-y divide-line overflow-y-auto">

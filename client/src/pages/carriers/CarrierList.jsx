@@ -203,7 +203,7 @@ export default function CarrierList() {
             </Field>
             <Field label="Source">
               <Select value={filters.source} onChange={(e) => update({ source: e.target.value })}>
-                <option value="">Any</option><option value="manual">Manual</option><option value="csv">CSV import</option><option value="fmcsa_census">FMCSA Census</option><option value="lead_generator">Lead generator</option>
+                <option value="">Any</option><option value="manual">Manual</option><option value="csv">CSV import</option><option value="fmcsa_census">FMCSA Census</option><option value="lead_generator">Find leads</option>
               </Select>
             </Field>
           </div>

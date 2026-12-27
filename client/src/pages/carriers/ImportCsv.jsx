@@ -4,6 +4,7 @@ import { FileUp, Download, CheckCircle2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation } from '../../lib/hooks.js';
 import { Button, Card, Field, PageHeader, Select, StatCard } from '../../components/ui.jsx';
+import LeadTabs from '../../components/carriers/LeadTabs.jsx';
 import { STAGES } from '../../components/carriers/shared.jsx';
 
 const TEMPLATE_HEADERS = ['Company Name', 'DBA', 'USDOT', 'MC', 'Phone', 'Email', 'Address', 'City', 'State', 'ZIP', 'Equipment', 'Power Units', 'Drivers', 'Authority Status', 'Authority Date', 'Contact Name', 'Notes'];
@@ -61,6 +62,7 @@ export default function ImportCsv() {
 
   return (
     <div className="max-w-4xl">
+      <LeadTabs />
       <PageHeader title="Import carriers from CSV" subtitle="Upload a spreadsheet export from a load board, lead list or another CRM. Duplicates (same USDOT, MC or phone) are detected."
         actions={<Button variant="secondary" icon={Download} onClick={downloadTemplate}>Download template</Button>} />
 

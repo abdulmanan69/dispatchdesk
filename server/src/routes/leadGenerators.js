@@ -219,18 +219,18 @@ const findSchema = z.object({
   minScore: z.coerce.number().int().min(0).max(100).default(40),
   stageKey: z.enum(['lead', 'prospecting']).default('lead'),
 });
-export const QUICK_NAME = 'Find leads';
+export const QUICK_NAME = 'Quick search';
 r.post('/find', ah(async (req, res) => {
   const body = parse(findSchema, req.body);
   await assertLimit(req.user, 'leadGenMonth', 1);
   const old = await prisma.leadGenerator.findFirst({ where: { ownerId: req.user.id, quick: true } });
-  const data = { criteria: JSON.stringify(body.criteria), batchSize: body.batchSize, minScore: body.minScore, stageKey: body.stageKey };
+  const data = { name: QUICK_NAME, criteria: JSON.stringify(body.criteria), batchSize: body.batchSize, minScore: body.minScore, stageKey: body.stageKey };
   const g = old
     ? await prisma.leadGenerator.update({
       where: { id: old.id },
       data: { ...data, ...(criteriaHash(body.criteria, body.minScore) !== criteriaHash(old.criteria, old.minScore) ? { cursor: null } : {}) },
     })
-    : await prisma.leadGenerator.create({ data: { ...data, ownerId: req.user.id, name: QUICK_NAME, quick: true } });
+    : await prisma.leadGenerator.create({ data: { ...data, ownerId: req.user.id, quick: true } });
   res.json(await runAndShape(req.user, g));
 }));
 

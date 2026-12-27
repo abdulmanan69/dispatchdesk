@@ -51,7 +51,7 @@ describe('Find leads (no saved generator)', () => {
     expect(rows[0]).toMatchObject({ quick: true, autoRun: false, batchSize: 150 });
     const runs = (await A.agent.get('/api/lead-generators/runs')).body.items;
     expect(runs).toHaveLength(2);
-    expect(runs[0].generatorName).toBe('Find leads');
+    expect(runs[0].generatorName).toBe('Quick search');
   });
 
   it('validates the filters and stays private to the user', async () => {

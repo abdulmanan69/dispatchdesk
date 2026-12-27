@@ -36,7 +36,7 @@ const TourHost = lazy(() => import('../components/tour/TourHost.jsx'));
 const NAV = [
   { hue: 'teal', group: null, items: [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
   { hue: 'blue', group: 'Leads', items: [
-    { to: '/app/lead-generator', label: 'Lead generator', icon: Crosshair },
+    { to: '/app/lead-generator', label: 'Find leads', icon: Crosshair },
     { to: '/app/discover', label: 'Find carriers', icon: Radar },
     { to: '/app/carrier-check', label: 'Carrier check', icon: ShieldCheck },
     { to: '/app/carriers', label: 'Carrier list', icon: Truck },

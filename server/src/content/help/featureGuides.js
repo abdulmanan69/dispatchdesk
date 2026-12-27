@@ -4,7 +4,7 @@
  * A test checks that each slug and title here matches an article in ../helpArticles.js.
  */
 export const FEATURE_GUIDES = {
-  'lead-generator': [['how-to-use-the-lead-generator', 'How to use the Lead generator'], ['how-to-use-new-authority', 'How to use New authority']],
+  'lead-generator': [['how-to-use-the-lead-generator', 'How to use Find leads'], ['how-to-use-new-authority', 'How to use New authority']],
   'carrier-check': [['how-to-use-carrier-check', 'How to use Carrier check']],
   'power-dialer': [['how-to-use-the-power-dialer', 'How to use the Power dialer'], ['how-to-set-up-calling', 'How to set up calling']],
   sequences: [['how-to-use-sequences', 'How to use Sequences']],

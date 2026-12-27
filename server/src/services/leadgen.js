@@ -644,7 +644,7 @@ async function runGeneratorUnlocked(user, gen, { trigger = 'manual' } = {}) {
       }),
     ]);
     const saved = { ...row, inactiveAuthority };
-    if (run.created) await logActivity(user, { type: 'import', summary: `Lead generator "${gen.name}" added ${run.created} lead(s)` });
+    if (run.created) await logActivity(user, { type: 'import', summary: `Find leads: "${gen.name}" added ${run.created} lead(s)` });
     if (trigger === 'scheduled' && (run.created || run.status !== 'ok')) {
       await notify(user.id, {
         type: 'lead_generator',

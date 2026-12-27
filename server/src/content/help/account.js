@@ -301,7 +301,7 @@ export const ARTICLES = [
           { img: img('how-to-use-the-free-trial', '04-write-refused.jpg', 1280, 531, 'The Add carrier window after the trial ended showing the message that the trial has ended and to choose a plan') },
           { ul: [
             'Emails that were scheduled wait. They are not sent while the account is read-only.',
-            'AI features and the lead generator stop until you have a plan.',
+            'AI features and Find leads stop until you have a plan.',
             'You can still use the Billing page, and you can still accept an invitation to a team.',
           ] },
         ],

@@ -7,6 +7,7 @@ import { useApiMutation } from '../../lib/hooks.js';
 import { useToast } from '../../components/Toast.jsx';
 import { dateTime, label, relative, phoneFmt } from '../../lib/format.js';
 import { Modal, useConfirm } from '../../components/Modal.jsx';
+import LeadTabs from '../../components/carriers/LeadTabs.jsx';
 import EnrollModal from '../../components/carriers/EnrollModal.jsx';
 import { AuthorityBadge } from '../../components/carriers/shared.jsx';
 import { FmcsaProfileButton } from '../../components/carriers/FmcsaProfile.jsx';
@@ -259,7 +260,7 @@ function GeneratorEditor({ generator, initial, cargoOptions, entitlements, onClo
   };
 
   return (
-    <Modal open onClose={onClose} size="xl" title={generator ? `Edit ${generator.name}` : 'New lead generator'}
+    <Modal open onClose={onClose} size="xl" title={generator ? `Edit ${generator.name}` : 'New generator'}
       footer={<>
         <Button variant="secondary" icon={Eye} disabled={!f.states.length} loading={runPreview.isPending}
           onClick={() => runPreview.mutate({ criteria: criteriaOf(f), minScore: Number(f.minScore) })}>Preview matches</Button>
@@ -426,7 +427,7 @@ function RunResult({ result, onClose }) {
 }
 
 /**
- * Find leads right on the page: pick states and a fleet size, click, and the leads land in the CRM. Nothing to name or
+ * Quick search right on the page: pick states and a fleet size, click, and the leads land in the CRM. Nothing to name or
  * save first. The server keeps the last search (`quick`), so the card opens with the same filters, and a second click
  * with the same filters continues where the last one stopped.
  */
@@ -439,7 +440,7 @@ function FindLeads({ quick, equipmentOptions, leftThisMonth, onFound, onMore }) 
   });
   const none = leftThisMonth === 0;
   return (
-    <Card title="Find leads" actions={<Button size="sm" variant="ghost" icon={SlidersHorizontal} onClick={() => onMore(f)}>More filters and schedule</Button>}>
+    <Card title="Quick search" actions={<Button size="sm" variant="ghost" icon={SlidersHorizontal} onClick={() => onMore(f)}>More filters and schedule</Button>}>
       <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); find.mutate({ criteria: criteriaOf(f), batchSize: Number(f.batchSize), minScore: Number(f.minScore), stageKey: 'lead' }); }}>
         <StatePicker value={f.states} onChange={(states) => setF((x) => ({ ...x, states }))} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -536,7 +537,8 @@ export default function LeadGenerator() {
 
   return (
     <div>
-      <PageHeader title="Lead generator"
+      <LeadTabs />
+      <PageHeader title="Find leads"
         subtitle="Pick states and a fleet size, and fresh, scored carriers from the FMCSA Census land in your CRM and call queue"
         actions={<Button variant="secondary" icon={Plus} disabled={!ent || atLimit} title={atLimit ? 'Your plan’s generator limit is reached' : undefined} onClick={() => setEditing('new')}>New generator</Button>} />
 

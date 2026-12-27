@@ -39,12 +39,12 @@ export const TOURS = {
       { el: q('[data-tour="notifications"]'), title: 'Notifications', body: 'Follow-up reminders, scheduled lead runs and team activity show up here.', side: 'bottom' },
       { el: q('[data-tour="clocks"]'), title: 'Who you can call now', body: 'Local time in each US time zone. A colored dot means it is business hours there.', side: 'right' },
       { el: q('[data-tour="dock"]'), title: 'AI and map', body: 'Ask the AI dispatcher, or open the market map with time zones, diesel prices and a trip fuel calculator.', side: 'top' },
-      { el: any(q('[data-tour="nav-lead-generator"]'), q('[data-tour="nav-discover"]')), title: 'Start here', body: 'Find your first carriers. The lead generator adds fresh, scored carriers to your pipeline and call queue.', side: 'right' },
+      { el: any(q('[data-tour="nav-lead-generator"]'), q('[data-tour="nav-discover"]')), title: 'Start here', body: 'Find your first carriers. Find leads adds fresh, scored carriers to your pipeline and call queue.', side: 'right' },
       { el: q('[data-tour="user-menu"]'), title: 'Choose how you call', body: 'Open Settings → Calling to pick Google Voice, 8x8, RingCentral or another provider. Nothing is ever dialed without your click.', side: 'bottom' },
     ],
   },
   'lead-generator': {
-    title: 'Lead generator',
+    title: 'Find leads',
     steps: [
       { el: byText('button', /^New generator$/), title: 'Create a generator', body: 'Save the states, fleet size, authority age and cargo you want. Each run pulls matching carriers from the FMCSA census.', side: 'bottom' },
       { el: byText('section span, section div', /^Leads generated this month$/, 'section'), title: 'Your plan', body: 'How many leads your plan allows this month, and how many generators you can keep.', side: 'bottom' },

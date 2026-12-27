@@ -147,7 +147,7 @@ describe('lead generator editor', () => {
     });
     openEditor();
     fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const dialog = await screen.findByRole('dialog', { name: 'New generator' });
     const card = within(dialog).getByRole('button', { name: /New MC launch/ });
     expect(card).toHaveTextContent('1–5 trucks · MC 30–120 days · cell phone or email');
     fireEvent.click(card);
@@ -174,7 +174,7 @@ describe('lead generator editor', () => {
     post.mockResolvedValue({ items: [], scanned: 0, skipped: 0, belowScore: 0, exhausted: false, note: null, authorityError: null, source: 'FMCSA Company Census (public)' });
     openEditor();
     fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const dialog = await screen.findByRole('dialog', { name: 'New generator' });
     const launch = within(dialog).getByRole('button', { name: /New MC launch/ });
     const fleets = within(dialog).getByRole('button', { name: /Growing small fleets/ });
     fireEvent.click(launch);
@@ -215,7 +215,7 @@ describe('lead generator editor', () => {
   it('Find leads runs from the page without a generator and opens the result', async () => {
     post.mockResolvedValue({ run: { status: 'ok', created: 1, scanned: 40, skipped: 0, belowScore: 0, carrierIds: ['c1'], message: null, exclusions: {} }, carriers: [{ id: 'c1', companyName: 'FRESH START TRUCKING LLC', dotNumber: '7001', leadScore: 88, leadTier: 'A', leadSignals: [] }] });
     openEditor();
-    const card = (await screen.findByRole('heading', { name: 'Find leads' })).closest('section');
+    const card = (await screen.findByRole('heading', { name: 'Quick search' })).closest('section');
     const go = within(card).getByRole('button', { name: 'Find leads' });
     expect(go).toBeDisabled();
     fireEvent.click(within(card).getByRole('button', { name: 'TX' }));
@@ -233,11 +233,11 @@ describe('lead generator editor', () => {
       return { items: [] };
     });
     openEditor();
-    const card = (await screen.findByRole('heading', { name: 'Find leads' })).closest('section');
+    const card = (await screen.findByRole('heading', { name: 'Quick search' })).closest('section');
     expect(within(card).getByText('2 of 15 selected')).toBeInTheDocument();
     expect(within(card).getByRole('combobox', { name: 'How many' })).toHaveTextContent(/^150$/);
     fireEvent.click(within(card).getByRole('button', { name: 'More filters and schedule' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const dialog = await screen.findByRole('dialog', { name: 'New generator' });
     expect(within(dialog).getByText('2 of 15 selected')).toBeInTheDocument();
     expect(within(dialog).getByRole('textbox', { name: /Name/ })).toHaveValue('');
   });
@@ -246,7 +246,7 @@ describe('lead generator editor', () => {
     expect(STATE_REGIONS.flatMap((r) => r.states).sort()).toEqual([...US_STATES].sort());
     openEditor();
     fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const dialog = await screen.findByRole('dialog', { name: 'New generator' });
     const sw = within(dialog).getByRole('group', { name: 'Southwest' });
     expect(within(sw).getAllByRole('button', { pressed: false }).map((b) => b.textContent)).toEqual(['AZ', 'NM', 'OK', 'TX']);
     fireEvent.click(within(sw).getByRole('button', { name: 'Select all Southwest' }));
@@ -267,7 +267,7 @@ describe('lead generator editor', () => {
   it('a run adds at least 100 leads: the choices start at 100', async () => {
     openEditor();
     fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const dialog = await screen.findByRole('dialog', { name: 'New generator' });
     const select = within(dialog).getByRole('combobox', { name: /Leads per run/ });
     expect(select).toHaveTextContent(/^100$/);
     fireEvent.click(select);
@@ -277,7 +277,7 @@ describe('lead generator editor', () => {
   it('a playbook that asks for equipment shows the equipment picker', async () => {
     openEditor();
     fireEvent.click(await screen.findByRole('button', { name: /Create your first generator/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    const dialog = await screen.findByRole('dialog', { name: 'New generator' });
     expect(within(dialog).queryByText('Equipment you book')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: /Owner-operators by equipment/ }));
     expect(within(dialog).getByText('Equipment you book')).toBeInTheDocument();

@@ -34,7 +34,7 @@ export function greeting(name, now = new Date()) {
 
 // The three moves that make the product pay off, in order. Shown to an account with no carriers yet.
 const FIRST_STEPS = [
-  { title: 'Find your first carriers', text: 'Pick states, fleet size and equipment. Fresh carriers come from FMCSA data.', to: '/app/lead-generator', cta: 'Open lead generator' },
+  { title: 'Find your first carriers', text: 'Pick states, fleet size and equipment. Fresh carriers come from FMCSA data.', to: '/app/lead-generator', cta: 'Find leads' },
   { title: 'Call them in one sitting', text: 'The power dialer lines them up by local time. One key logs each call.', to: '/app/dialer', cta: 'See the dialer' },
   { title: 'Follow up until they sign', text: 'Sequences and reminders bring every carrier back on the right day.', to: '/app/sequences', cta: 'Set up a sequence' },
 ];

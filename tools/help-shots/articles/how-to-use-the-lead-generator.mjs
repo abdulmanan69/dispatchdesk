@@ -24,15 +24,16 @@ const main = page.locator('main');
 const cardOf = (name) => page.locator('h3', { hasText: name }).locator('xpath=ancestor::*[contains(@class,"border") and contains(@class,"bg-surface")][1]');
 const history = s.card(page.getByRole('heading', { name: 'Run history' }));
 await s.snap('01-lead-generator-page', { clip: main, marks: [
-  [1, s.card(page.getByRole('heading', { name: 'Find leads' }))],
-  [2, page.getByRole('button', { name: 'New generator' })],
-  [3, s.card(page.getByText('Leads generated this month'))],
-  [4, cardOf('Southeast new MCs')],
-  [5, history],
+  [1, page.getByRole('navigation', { name: 'Carrier sources' })],
+  [2, s.card(page.getByRole('heading', { name: 'Quick search' }))],
+  [3, page.getByRole('button', { name: 'New generator' })],
+  [4, s.card(page.getByText('Leads generated this month'))],
+  [5, cardOf('Southeast new MCs')],
+  [6, history],
 ] });
 
 // Find leads: the quick search card (nothing is searched here, the button is only marked).
-const find = s.card(page.getByRole('heading', { name: 'Find leads' }));
+const find = s.card(page.getByRole('heading', { name: 'Quick search' }));
 for (const st of ['GA', 'TN']) await find.getByRole('button', { name: st, exact: true }).click();
 await find.getByRole('button', { name: 'Dry van' }).click().catch(() => {});
 await page.waitForTimeout(300);

@@ -47,7 +47,7 @@ export const ARTICLES = [
             '**Back** and **Next** move between stops. On the last stop the button says **Done**.',
           ] },
           { img: img('getting-started', '03-tour-step.jpg', 1280, 707, 'A tour stop that highlights the Leads group in the menu, with the progress counter and the Back and Next buttons marked') },
-          { p: 'The tour does not start by itself on a phone or a small window. A few pages have their own short tour the first time you open them: Lead generator, Power dialer, Fleet map, Email and Follow-ups.' },
+          { p: 'The tour does not start by itself on a phone or a small window. A few pages have their own short tour the first time you open them: Find leads, Power dialer, Fleet map, Email and Follow-ups.' },
         ],
       },
       {
@@ -55,7 +55,7 @@ export const ARTICLES = [
         body: [
           { p: 'A new account shows two helpers at the top of the Dashboard.' },
           { ol: [
-            'Three stops to your first signed carrier: **Open lead generator**, **See the dialer** and **Set up a sequence**. This block shows until you have your first carrier.',
+            'Three stops to your first signed carrier: **Find leads**, **See the dialer** and **Set up a sequence**. This block shows until you have your first carrier.',
             'Already have a list? Use **Import a CSV**, or **search for a carrier** to look one up.',
             'The **Getting started** checklist has seven steps: **Choose how you call**, **Connect your mailbox**, **Create a sequence**, **Generate your first leads**, **Start the power dialer**, **Install the Chrome extension** and **Add a truck to the fleet map**. Click a step to go to the right page.',
             '**Take the tour** starts the welcome tour again.',
@@ -63,7 +63,7 @@ export const ARTICLES = [
           ] },
           { img: img('getting-started', '04-first-dashboard.jpg', 1280, 1734, 'A new account’s Dashboard with the three first stops, the import and search links, the Getting started checklist, and the Take the tour and Hide buttons marked') },
           { p: 'You do not tick the steps yourself. Each step ticks itself when your account has the real thing, for example a saved calling choice, a connected mailbox or a logged call. The counter shows how many of the seven are done, and the checklist goes away when all seven are.' },
-          { p: 'Good next reads: [How to set up calling](/help/how-to-set-up-calling), [How to connect your mailbox](/help/how-to-connect-your-mailbox), [How to use Sequences](/help/how-to-use-sequences) and [How to use the Lead generator](/help/how-to-use-the-lead-generator).' },
+          { p: 'Good next reads: [How to set up calling](/help/how-to-set-up-calling), [How to connect your mailbox](/help/how-to-connect-your-mailbox), [How to use Sequences](/help/how-to-use-sequences) and [How to use Find leads](/help/how-to-use-the-lead-generator).' },
         ],
       },
       {
@@ -100,7 +100,7 @@ export const ARTICLES = [
       {
         title: 'Find your way around the menu',
         body: [
-          { p: 'The menu on the left holds every page. The pages you use every day sit at the top: **Dashboard**, **Carrier list**, **Sequences**, **Follow-ups**, **Pipeline**, **Customers**, **Today** and **Lead generator**. On a team, **Team chat** is there too.' },
+          { p: 'The menu on the left holds every page. The pages you use every day sit at the top: **Dashboard**, **Carrier list**, **Sequences**, **Follow-ups**, **Pipeline**, **Customers**, **Today** and **Find leads**. On a team, **Team chat** is there too.' },
           { p: 'Everything else is in the groups below them. A group is closed until you click its name. Click the name again to close it. DispatchDesk remembers which groups you left open, and it opens a group by itself when you are on one of its pages.' },
           { p: 'While a sequence has calls due, the **Dial order** list under the groups shows who to call next. See [How to use sequences](/help/how-to-use-sequences).' },
           { p: 'In the picture every group is open and the **Dial order** list is hidden, so you can see the whole menu.' },
@@ -175,7 +175,7 @@ export const ARTICLES = [
       'On a team, your manager chooses your work areas. Without **Leads & sales** or without **Dispatch**, the pages of that area are not in your menu.',
       'A call never starts by itself. It starts only when you click a call button.',
       'You can change your name, phone, company name and time zone any time in **Settings**, on the **Profile** tab. Your time zone decides what counts as “today” on the Dashboard.',
-      'The fastest way to your first carriers is **Find carriers** or the **Lead generator**. If you already have a spreadsheet, use **Import CSV**.',
+      'The fastest way to your first carriers is **Find carriers** or **Find leads**. If you already have a spreadsheet, use **Import CSV**.',
     ],
     related: ['how-to-use-the-dashboard', 'how-to-set-up-calling', 'how-to-connect-your-mailbox', 'how-to-use-the-lead-generator', 'how-to-search-and-use-keyboard-shortcuts'],
   },
@@ -263,7 +263,7 @@ export const ARTICLES = [
         body: [
           { p: 'Until you have carriers, the Dashboard shows extra help in place of the lists.' },
           { ol: [
-            'The welcome block shows while you have no carriers. Its three stops open the Lead generator, the Power dialer and Sequences.',
+            'The welcome block shows while you have no carriers. Its three stops open Find leads, the Power dialer and Sequences.',
             'The **Getting started** card counts how many of its seven setup steps are done.',
             'A finished step gets a green tick by itself. Click an open step to go and do it.',
             '**Take the tour** replays the welcome tour. **Hide** removes the card.',

@@ -164,7 +164,7 @@ const ROLES = {
         ] },
         { img: img('how-to-set-team-roles-and-work-areas', '02-tools.jpg', 1280, 753, 'The Tools column of the Members table with All tools, a dispatcher’s chips, a salesperson’s chips and the note under the table marked') },
         { p: 'Pages that leave the menu when **Leads & sales** is off:' },
-        { ul: ['Lead generator, Find carriers, New authority and Import CSV', 'Prospecting, Power dialer, Call scripts, Sequences and Opportunities', 'Automations'] },
+        { ul: ['Find leads, Find carriers, New authority and Import CSV', 'Prospecting, Power dialer, Call scripts, Sequences and Opportunities', 'Automations'] },
         { p: 'Pages that leave the menu when **Dispatch** is off:' },
         { ul: ['Today, Brokers, Fleet map, Loads, Invoices and Reports', 'Post trucks, Rate calculator and Dispatch tools'] },
         { p: 'Everyone keeps the shared pages, such as the Dashboard, Carrier check, Carrier list, Market, Pipeline, Follow-ups, Customers, Email and Templates. Everyone also keeps carrier pages, calling, notes and files.' },
@@ -175,7 +175,7 @@ const ROLES = {
       body: [
         { p: 'This is the menu of a member with only the **Leads & sales** tools. The groups in the menu are closed until you click their name. They are all open in this picture so you can see what is inside.' },
         { ol: [
-          'The pages at the top are Dashboard, Carrier list, Sequences, Follow-ups, Pipeline, Customers, Lead generator and Team chat. **Today** is missing, because it belongs to the **Dispatch** tools.',
+          'The pages at the top are Dashboard, Carrier list, Sequences, Follow-ups, Pipeline, Customers, Find leads and Team chat. **Today** is missing, because it belongs to the **Dispatch** tools.',
           'The **Leads** group is complete: Find carriers, Carrier check, Market, New authority and Import CSV.',
           'The **Sales** group is complete: Prospecting, Power dialer, Call scripts and Opportunities. There is no **Dispatch** group below it.',
         ] },
@@ -188,11 +188,11 @@ const ROLES = {
       body: [
         { p: 'This is the menu of a member with only the **Dispatch** tools, again with every group open.' },
         { ol: [
-          'The pages at the top are Dashboard, Carrier list, Follow-ups, Pipeline, Customers, Today and Team chat. **Sequences** and **Lead generator** are missing, because they belong to the **Leads & sales** tools.',
+          'The pages at the top are Dashboard, Carrier list, Follow-ups, Pipeline, Customers, Today and Team chat. **Sequences** and **Find leads** are missing, because they belong to the **Leads & sales** tools.',
           'The **Leads** group keeps the shared pages only: Carrier check and Market.',
           'The **Dispatch** group is complete: Brokers, Fleet map, Loads, Invoices, Reports, Post trucks, Rate calculator and Dispatch tools.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '05-dispatcher-menu.jpg', 900, 2284, 'The left menu of a dispatcher with every group open: the top pages without Sequences and Lead generator, the short Leads group and the full Dispatch group marked, and no Sales group') },
+        { img: img('how-to-set-team-roles-and-work-areas', '05-dispatcher-menu.jpg', 900, 2284, 'The left menu of a dispatcher with every group open: the top pages without Sequences and Find leads, the short Leads group and the full Dispatch group marked, and no Sales group') },
         { p: 'There is no **Sales** group in this menu. Its shared pages, Pipeline, Follow-ups and Customers, sit at the top, and the other pages of that group belong to the **Leads & sales** tools.' },
         { p: 'If a member opens a page that is not turned on for them, for example from an old link, they see a notice instead of the page.' },
         { ol: [
@@ -224,7 +224,7 @@ const ROLES = {
     'A team lead does not see the carriers of the owner, of a manager or of the other side of the team, and cannot change roles, tools or team settings.',
     'A member with **Manages members** who is not a manager cannot change roles or tools.',
     'You can turn both chips off for a member. They then keep only the shared pages.',
-    'Tools are more than a menu setting. The main tools of a set that is turned off, such as loads, invoices, the lead generator and automations, are also refused if the member tries to reach them another way.',
+    'Tools are more than a menu setting. The main tools of a set that is turned off, such as loads, invoices, Find leads and automations, are also refused if the member tries to reach them another way.',
     'A member with the **Sales** role always hands signed carriers to a dispatcher, even with **Dispatch** on. To let someone dispatch the carriers they sign, give them the **Dispatcher** role and turn **Leads & sales** on.',
     'Tools decide who gets signed carriers. Carriers go to members who have **Dispatch** on. See [How to hand signed carriers to a dispatcher](/help/how-to-hand-signed-carriers-to-dispatchers).',
     'If you work alone and are not on a team, you see every page.',

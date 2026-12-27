@@ -7,28 +7,29 @@ const TEAM_NOTE = 'On a team, this page is part of the **Leads & sales** tools. 
 const LEAD_GENERATOR = {
   slug: 'how-to-use-the-lead-generator',
   group: 'leads',
-  title: 'How to use the Lead generator',
+  title: 'How to use Find leads',
   description: 'Find new, scored carrier leads from the FMCSA Census in DispatchDesk with one click, or save a search that runs by hand or on a schedule. With screenshots.',
   published: '2026-12-23',
   updated: '2026-12-27',
   feature: 'lead-generator',
   appPath: '/app/lead-generator',
-  appLabel: 'Open the Lead generator',
-  intro: 'The Lead generator searches the public FMCSA Census. It finds carriers that match your filters, leaves out the ones you already have, scores the rest and adds the best ones to your CRM as leads. Use **Find leads** for a quick search, or save a search as a generator to run it again by hand or on a schedule.',
+  appLabel: 'Open Find leads',
+  intro: '**Find leads** searches the public FMCSA Census. It finds carriers that match your filters, leaves out the ones you already have, scores the rest and adds the best ones to your CRM as leads. Use **Quick search** for a search right now, or save a search as a generator to run it again by hand or on a schedule.',
   lead: LEAD,
   steps: [
     {
-      title: 'Open the Lead generator',
+      title: 'Open Find leads',
       body: [
-        { p: 'In the left menu, click **Lead generator**.' },
+        { p: 'In the left menu, click **Find leads**.' },
         { ol: [
-          '**Find leads** is the quick way: pick states and click. The next step explains it.',
+          'The tabs at the top switch between **All carriers** (your carrier list), **Find leads** and **Import CSV**.',
+          '**Quick search** is the fast way: pick states and click **Find leads**. The next step explains it.',
           'Click **New generator** to save a search you want to run again.',
           'The card at the top shows **Leads generated this month** and **Generator profiles** (how many generators you have) against your plan’s limits, and whether your plan includes scheduled runs.',
           'Each generator has its own card with its filters, its last run and a **Run now** button.',
           '**Run history** lists your latest runs.',
         ] },
-        { img: img('how-to-use-the-lead-generator', '01-lead-generator-page.jpg', 1280, 2850, 'The Lead generator page with the Find leads card, the New generator button, the usage card, a generator card and the Run history marked') },
+        { img: img('how-to-use-the-lead-generator', '01-lead-generator-page.jpg', 1280, 2850, 'The Find leads page with its tabs, the Quick search card, the New generator button, the usage card, a generator card and the Run history marked') },
         { p: 'If you have no generators yet, the page shows **No saved generators** and a **Create your first generator** button.' },
       ],
     },
@@ -41,23 +42,23 @@ const LEAD_GENERATOR = {
           '**Fleet up to** and **Authority newer than** set the size and the age of the carriers. **How many** sets how many leads one search may add (100, 150 or 200). Leave **Has MC authority** ticked to get only carriers with an MC number.',
           '**Equipment** is optional. Click the trailer types you book.',
           'Click **Find leads**. A search can take a minute or two.',
-          '**More filters and schedule** opens the **New lead generator** window with these filters filled in.',
+          '**More filters and schedule** opens the **New generator** window with these filters filled in.',
         ] },
-        { img: img('how-to-use-the-lead-generator', '11-find-leads.jpg', 1280, 1100, 'The Find leads card with the States chips, the fleet, authority and How many fields, the Equipment chips, the Find leads button and More filters and schedule marked') },
+        { img: img('how-to-use-the-lead-generator', '11-find-leads.jpg', 1280, 1100, 'The Quick search card with the States chips, the fleet, authority and How many fields, the Equipment chips, the Find leads button and More filters and schedule marked') },
         { p: 'When the search ends, a window lists the new leads. It is the same window as in “Run it and look at the new leads” below. The leads are now in your CRM, in the **All Leads** stage of the Pipeline. Nobody is called or emailed.' },
         { p: 'A quick search adds only carriers with a phone number and active authority, and with a lead score of 40 or more.' },
-        { p: 'The page remembers your last search. Click **Find leads** again with the same filters and the search continues where the last one stopped, so you get new carriers. In **Run history**, these searches are named **Find leads**.' },
+        { p: 'The page remembers your last search. Click **Find leads** again with the same filters and the search continues where the last one stopped, so you get new carriers. In **Run history**, these searches are named **Quick search**.' },
       ],
     },
     {
       title: 'Start from a playbook and name it',
       body: [
-        { p: 'Click **New generator**. The **New lead generator** window opens.' },
+        { p: 'Click **New generator**. The **New generator** window opens.' },
         { ol: [
           'Under **Start from playbooks**, click a card to fill in the filters for a common kind of lead. You can click more than one card. Click a card again to turn it off. You can change every filter afterwards.',
           'Type a **Name** you will recognise later, like “Georgia and Tennessee new MCs”.',
         ] },
-        { img: img('how-to-use-the-lead-generator', '02-playbook-and-name.jpg', 1280, 702, 'The New lead generator window with the playbook cards and the Name field marked') },
+        { img: img('how-to-use-the-lead-generator', '02-playbook-and-name.jpg', 1280, 702, 'The New generator window with the playbook cards and the Name field marked') },
         { p: 'A playbook is optional. [How to choose lead filters and playbooks](/help/how-to-choose-lead-filters) explains each one.' },
       ],
     },
@@ -114,7 +115,7 @@ const LEAD_GENERATOR = {
           '**Check** opens the full carrier check for that carrier.',
           'Happy with it? Click **Create generator**. When you edit a generator, this button says **Save**.',
         ] },
-        { img: img('how-to-use-the-lead-generator', '06-preview-matches.jpg', 1280, 1152, 'The preview table in the New lead generator window with the Preview matches button, the counts line, a lead score, the signal labels, the Check button and the Create generator button marked') },
+        { img: img('how-to-use-the-lead-generator', '06-preview-matches.jpg', 1280, 1152, 'The preview table in the New generator window with the Preview matches button, the counts line, a lead score, the signal labels, the Check button and the Create generator button marked') },
         { p: 'A preview looks at the first part of the list only. It saves nothing and does not count against your plan.' },
       ],
     },
@@ -180,7 +181,7 @@ const LEAD_GENERATOR = {
     'Every run skips carriers that are already in your CRM, carriers a teammate already has, phone numbers of carriers you marked do not call, and email addresses on your do-not-email list.',
     'Each new lead gets a lead score, a tier and a note that says where the score came from. It is added to the list and the sequence you chose, and your “carrier created” automations run for it.',
     'With **Active authority only (FMCSA licensing)** on, a run adds nothing if FMCSA licensing cannot be reached. The run shows **Failed**, and you can try again a few minutes later.',
-    'Leads from **Find leads** count toward the leads you can generate each month. A quick search does not count as one of your generators.',
+    'Leads from **Quick search** count toward the leads you can generate each month. A quick search does not count as one of your generators.',
     'The number of generators, the leads you can generate each month and the total number of carriers depend on your plan. **Run on a schedule** needs a plan that includes scheduled runs. See **Billing** in the app or [the pricing page](/pricing).',
     'A scheduled generator runs about once a day or once a week, counted from the time you turned the schedule on. You get a notification when a scheduled run adds leads, or when it ends in any way other than **Completed**.',
     TEAM_NOTE,
@@ -192,19 +193,19 @@ const LEAD_FILTERS = {
   slug: 'how-to-choose-lead-filters',
   group: 'leads',
   title: 'How to choose lead filters and playbooks',
-  description: 'What each playbook and each lead filter does in the DispatchDesk Lead generator and Find carriers, so your searches bring back carriers worth calling.',
+  description: 'What each playbook and each lead filter does in the DispatchDesk Find leads and Find carriers, so your searches bring back carriers worth calling.',
   published: '2026-12-23',
   updated: '2026-12-27',
   feature: 'lead-generator',
   appPath: '/app/lead-generator',
-  appLabel: 'Open the Lead generator',
-  intro: 'Filters decide which carriers a search brings back. The Lead generator and Find carriers share the same lead filters, and the Lead generator adds playbooks: ready-made sets of filters for common kinds of leads. This guide explains each one.',
+  appLabel: 'Open Find leads',
+  intro: 'Filters decide which carriers a search brings back. Find leads and Find carriers share the same lead filters, and Find leads adds playbooks: ready-made sets of filters for common kinds of leads. This guide explains each one.',
   lead: LEAD,
   steps: [
     {
       title: 'Start from a playbook',
       body: [
-        { p: 'Open **Lead generator**, click **New generator** and look at **Start from playbooks**.' },
+        { p: 'Open **Find leads**, click **New generator** and look at **Start from playbooks**.' },
         { ol: [
           'There are nine playbooks. Each card says who it finds and, in small print, which filters it sets.',
           'Click a card to use it. It replaces the filters, keeps your states and name, and suggests a minimum lead score. Click it again to turn it off.',
@@ -295,7 +296,7 @@ const LEAD_FILTERS = {
     },
   ],
   goodToKnow: [
-    'In **Find carriers**, the same seven groups sit under **Lead filters** in the **Search the census** card. Playbooks are in the Lead generator only.',
+    'In **Find carriers**, the same seven groups sit under **Lead filters** in the **Search the census** card. Playbooks are in Find leads only.',
     'Start wide. If a run ends with **All matches checked** and few leads, add states, widen the authority age or drop a contact requirement.',
     'Changing the filters or the minimum score of a saved generator makes its next run start again from the top of the list.',
     'If FMCSA cannot answer a shared contact, shared address, MC age or insurer lookup, the carrier is kept and the check is skipped for it. Only the active authority check must succeed.',
@@ -313,14 +314,14 @@ const LEAD_SCORE = {
   updated: '2026-12-23',
   feature: 'lead-generator',
   appPath: '/app/lead-generator',
-  appLabel: 'Open the Lead generator',
-  intro: 'Every carrier found by the Lead generator or Find carriers gets a lead score from 0 to 100 and a tier: A, B or C. The score comes only from public FMCSA data. It tells you who to call first. It is not a safety rating.',
+  appLabel: 'Open Find leads',
+  intro: 'Every carrier found by Find leads or Find carriers gets a lead score from 0 to 100 and a tier: A, B or C. The score comes only from public FMCSA data. It tells you who to call first. It is not a safety rating.',
   lead: LEAD,
   steps: [
     {
       title: 'Read the tier, the score and the signals',
       body: [
-        { p: 'You see the score in the Lead generator preview and run results, and in the **Find carriers** results.' },
+        { p: 'You see the score in Find leads preview and run results, and in the **Find carriers** results.' },
         { ol: [
           '**Tier A** (green) is a score of 75 or more: the best fit.',
           '**Tier B** (amber) is 55 to 74: a good fit.',
@@ -356,15 +357,15 @@ const LEAD_SCORE = {
       body: [
         { ol: [
           'Under the carrier’s name you see the tier, the score and the three strongest reasons.',
-          'Leads added by the Lead generator also get a priority from their tier: tier A shows **Hot**, tier B shows **High priority**.',
+          'Leads added by Find leads also get a priority from their tier: tier A shows **Hot**, tier B shows **High priority**.',
         ] },
         { img: img('how-to-read-the-lead-score', '03-carrier-page.jpg', 1280, 682, 'A carrier page header with the lead score line and the Hot badge marked') },
-        { p: 'The Lead generator also adds a note to each new lead that lists every signal with its points.' },
+        { p: 'Find leads also adds a note to each new lead that lists every signal with its points.' },
       ],
     },
   ],
   goodToKnow: [
-    'In the Lead generator, **Minimum lead score** skips carriers below the score you pick. **55+ (tiers A and B)** is a good place to start.',
+    'In Find leads, **Minimum lead score** skips carriers below the score you pick. **55+ (tiers A and B)** is a good place to start.',
     'The score is worked out when the lead is found or saved. It does not change later by itself.',
     'Carriers you add by hand or import from CSV have no lead score.',
     'A low score does not mean a bad carrier, and a high score does not replace vetting. Use **Carrier check** before you sign anyone.',
@@ -599,7 +600,7 @@ const FIND_CARRIERS = {
   feature: 'lead-generator',
   appPath: '/app/discover',
   appLabel: 'Open Find carriers',
-  intro: 'Find carriers is a live search of the public FMCSA Company Census. You pick a state, a city, a name or a number, look at the carriers that match, and save the ones you want to your list. Use it when you want to choose leads by hand. For a saved search that runs again and again, use the Lead generator.',
+  intro: 'Find carriers is a live search of the public FMCSA Company Census. You pick a state, a city, a name or a number, look at the carriers that match, and save the ones you want to your list. Use it when you want to choose leads by hand. For a saved search that runs again and again, use Find leads.',
   lead: LEAD,
   steps: [
     {
@@ -637,7 +638,7 @@ const FIND_CARRIERS = {
       title: 'Add lead filters and search',
       body: [
         { ol: [
-          '**Lead filters** are the same seven groups as in the Lead generator: **Location**, **Operation**, **Size and equipment**, **Authority and safety**, **Contact quality**, **Authenticity** and **Insurer**.',
+          '**Lead filters** are the same seven groups as in Find leads: **Location**, **Operation**, **Size and equipment**, **Authority and safety**, **Contact quality**, **Authenticity** and **Insurer**.',
           'Click a group to open it. The number next to **Lead filters** shows how many filters are on.',
           'Click **Find leads**.',
         ] },
@@ -945,7 +946,7 @@ const IMPORT_CSV = {
   title: 'How to import carriers from CSV',
   description: 'Bring a carrier list from a spreadsheet, a load board or another CRM into DispatchDesk with a CSV file. Duplicates are found by USDOT, MC or phone.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   appPath: '/app/import',
   appLabel: 'Open Import CSV',
   intro: 'If you already have carriers in a spreadsheet, a load board export or another CRM, you can bring them into DispatchDesk in one go. Save the list as a CSV file, upload it, and DispatchDesk matches the columns, finds duplicates and adds the rest to your list.',
@@ -954,7 +955,7 @@ const IMPORT_CSV = {
     {
       title: 'Open Import CSV',
       body: [
-        { p: 'In the left menu, click **Leads** to open that group, then click **Import CSV**. You can also click **Import** on the **Carrier list** page.' },
+        { p: 'In the left menu, click **Leads** to open that group, then click **Import CSV**. You can also click **Import** on the **Carrier list** page, or the **Import CSV** tab at the top of the **Find leads** page.' },
         { ol: [
           '**Download template** saves an empty CSV file with the right column names.',
           '**Upload** is where you choose your file and the two options.',
