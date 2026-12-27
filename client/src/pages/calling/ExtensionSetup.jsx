@@ -98,7 +98,7 @@ export default function ExtensionSetup() {
   const [downloading, setDownloading] = useState(false);
   const download = async () => {
     setDownloading(true);
-    try { await api.download('/api/extension/download', 'dispatchdesk-clicker.zip'); }
+    try { await api.download('/api/extension/download', 'dispatchdesk-companion.zip'); }
     catch (e) { toast.error(e); }
     finally { setDownloading(false); }
   };
@@ -121,7 +121,7 @@ export default function ExtensionSetup() {
                 <li>Unzip the file.</li>
                 <li>Open <span className="font-mono text-xs text-fg">chrome://extensions</span> or <span className="font-mono text-xs text-fg">edge://extensions</span>.</li>
                 <li>Turn on Developer mode, click Load unpacked and choose the unzipped folder.</li>
-                <li>Pin DispatchDesk Clicker to the toolbar.</li>
+                <li>Pin DispatchDesk Companion to the toolbar.</li>
               </ol>
             </Step>
             <Step n="3" title="Connect it to your account">

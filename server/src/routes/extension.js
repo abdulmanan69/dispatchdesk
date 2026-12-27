@@ -42,7 +42,7 @@ function buildZip(dir) {
   const m = manifest(dir);
   const key = `${dir}|${m.version}|${config.appUrl}|${fs.statSync(path.join(dir, 'manifest.json')).mtimeMs}`;
   if (built?.key === key) return built;
-  const root = `dispatchdesk-clicker-${m.version}`;
+  const root = `dispatchdesk-companion-${m.version}`;
   const entries = folderEntries(dir, root).filter((e) => !e.name.endsWith('/config.json'));
   entries.push({ name: `${root}/config.json`, data: Buffer.from(`${JSON.stringify({ appUrl: config.appUrl }, null, 2)}\n`) });
   const zip = createZip(entries);

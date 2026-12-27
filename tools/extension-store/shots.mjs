@@ -1,4 +1,4 @@
-// Store pictures for DispatchDesk Clicker: three 1280x800 screenshots and the 440x280 promo tile.
+// Store pictures for DispatchDesk Companion: three 1280x800 screenshots and the 440x280 promo tile.
 //
 //   node tools/extension-store/shots.mjs
 //
@@ -35,7 +35,7 @@ const frame = (k) => {
   p{margin:0;color:#525252;max-width:30em}
   .shell{flex-shrink:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid rgba(23,23,23,.12);box-shadow:0 24px 60px rgba(23,23,23,.14)}
   iframe{display:block;border:0;width:${s.w}px;height:${s.h}px}
-  </style><div class="copy"><div class="brand"><span class="mark"></span>DispatchDesk Clicker</div><h1>${s.title}</h1><p>${s.text}</p></div>
+  </style><div class="copy"><div class="brand"><span class="mark"></span>DispatchDesk Companion</div><h1>${s.title}</h1><p>${s.text}</p></div>
   <div class="shell"><iframe src="/${s.page}?shot=${k}"></iframe></div>`;
 };
 
@@ -45,7 +45,7 @@ const tile = `<!doctype html><meta charset="utf-8"><style>
   .brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;opacity:.9}
   .mark{width:16px;height:16px;border-radius:4px;background:#fff}
   h1{margin:14px 0 0;font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-0.01em}
-  </style><div class="brand"><span class="mark"></span>DispatchDesk Clicker</div><h1>Call carriers from any web page</h1>`;
+  </style><div class="brand"><span class="mark"></span>DispatchDesk Companion</div><h1>Call carriers from any web page</h1>`;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {

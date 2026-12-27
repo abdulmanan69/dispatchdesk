@@ -1,23 +1,23 @@
-# Chrome Web Store listing: DispatchDesk Clicker
+# Chrome Web Store listing: DispatchDesk Companion
 
 Everything to paste into the Chrome Web Store Developer Dashboard. Check each claim against the extension before you change the text.
 
 Build the files first:
 
 ```
-node tools/extension-store/build.mjs     # dist/dispatchdesk-clicker-store-<version>.zip
+node tools/extension-store/build.mjs     # dist/dispatchdesk-companion-store-<version>.zip
 node tools/extension-store/shots.mjs     # assets/*.png
 ```
 
 ## Package
 
-Upload `tools/extension-store/dist/dispatchdesk-clicker-store-<version>.zip`.
+Upload `tools/extension-store/dist/dispatchdesk-companion-store-<version>.zip`.
 
 The store build points at `https://dispatchdeskcrm.com`, has that site as a normal site permission, and leaves out the "any site" optional permission that the self-hosted zip has.
 
 ## Store listing tab
 
-**Name** (from the manifest): DispatchDesk Clicker
+**Name** (from the manifest): DispatchDesk Companion
 
 **Summary** (from the manifest, 132 characters at most):
 
@@ -30,7 +30,7 @@ The store build points at `https://dispatchdeskcrm.com`, has that site as a norm
 **Description:**
 
 ```
-DispatchDesk Clicker connects your browser to your DispatchDesk account, the CRM for truck dispatchers. You need a DispatchDesk account to use it.
+DispatchDesk Companion connects your browser to your DispatchDesk account, the CRM for truck dispatchers. You need a DispatchDesk account to use it.
 
 WHAT IT DOES
 

@@ -1,4 +1,4 @@
-# DispatchDesk Clicker (browser extension)
+# DispatchDesk Companion (browser extension)
 
 Calls carriers through your DispatchDesk calling provider, works your call queue from a side panel, tiles DispatchDesk next to Google Voice, and adds USDOT/MC numbers to your CRM from any web page. It's a Manifest V3 extension for Chrome and Edge (version 116 or later), with no build step and no remote code.
 
@@ -9,7 +9,7 @@ The version number is in `manifest.json` and on the download button in DispatchD
 1. In DispatchDesk, open **Browser extension** and click the **Download** button (the button also shows the version number). The zip already points at your server (`config.json`).
 2. Unzip it.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and turn on **Developer mode**.
-4. Click **Load unpacked** and pick the unzipped `dispatchdesk-clicker-<version>` folder.
+4. Click **Load unpacked** and pick the unzipped `dispatchdesk-companion-<version>` folder.
 5. The settings page opens. Paste a personal access token (create one on the same DispatchDesk page) and click **Save and test**. Allow access to your DispatchDesk site when the browser asks.
 
 To install from this repository instead, load the `extension/` folder and type your app URL on the settings page.

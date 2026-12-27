@@ -729,7 +729,7 @@ export const ARTICLES = [
     updated: '2026-12-23',
     appPath: '/app/extension',
     appLabel: 'Open the Browser extension page',
-    intro: 'The browser extension, called DispatchDesk Clicker, lets you call carriers and add them to your carrier list from any website. Setup takes three steps: download it, install it in Chrome or Edge, and connect it with a token.',
+    intro: 'The browser extension, called DispatchDesk Companion, lets you call carriers and add them to your carrier list from any website. Setup takes three steps: download it, install it in Chrome or Edge, and connect it with a token.',
     lead: LEAD,
     steps: [
       {
@@ -758,7 +758,7 @@ export const ARTICLES = [
             'Unzip the file you downloaded. Keep the folder in a place where it can stay, because the browser loads the extension from it.',
             'Open a new tab and go to chrome://extensions in Chrome, or edge://extensions in Edge.',
             'Turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.',
-            'Pin **DispatchDesk Clicker** to the toolbar, so its button is always in view.',
+            'Pin **DispatchDesk Companion** to the toolbar, so its button is always in view.',
           ] },
           { img: img('how-to-install-the-browser-extension', '03-install.jpg', 1226, 352, 'Step 2 on the Browser extension page with the four install steps for Chrome or Edge marked') },
           { p: 'After the install, the settings page of the extension opens by itself. Leave it open for the last step.' },
@@ -791,7 +791,7 @@ export const ARTICLES = [
             'Click **Save and test**. If your browser asks whether the extension may reach your DispatchDesk address, allow it.',
             'When it works, the page says **Connected as** with your name and email address.',
           ] },
-          { p: 'To open this page again later, click the DispatchDesk Clicker button in the toolbar and choose **Settings**. The same page has **Disconnect**, the **Workspace** split and the Google Voice account to use.' },
+          { p: 'To open this page again later, click the DispatchDesk Companion button in the toolbar and choose **Settings**. The same page has **Disconnect**, the **Workspace** split and the Google Voice account to use.' },
         ],
       },
       {
@@ -850,7 +850,7 @@ export const ARTICLES = [
       {
         title: 'List the numbers on a page',
         body: [
-          { p: 'Open a web page that shows a carrier, then click the **DispatchDesk Clicker** button in the browser toolbar. A small window opens. Its top line shows your name when the extension is connected.' },
+          { p: 'Open a web page that shows a carrier, then click the **DispatchDesk Companion** button in the browser toolbar. A small window opens. Its top line shows your name when the extension is connected.' },
           { ul: [
             'Under **On this page**, the extension lists every phone number, USDOT number and MC number it found, with a count of each.',
             'Click **Scan again** if the page changed after you opened the window.',

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "DispatchDesk Clicker",
+  "name": "DispatchDesk Companion",
   "short_name": "DispatchDesk",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Click to call carriers, work your call queue in a side panel, and tile DispatchDesk next to your web dialer.",
   "permissions": [
     "storage",

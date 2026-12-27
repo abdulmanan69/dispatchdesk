@@ -1,8 +1,8 @@
-// Chrome Web Store package for DispatchDesk Clicker.
+// Chrome Web Store package for DispatchDesk Companion.
 //
 //   node tools/extension-store/build.mjs [app url]
 //
-// Writes tools/extension-store/dist/dispatchdesk-clicker-store-<version>.zip with manifest.json at the zip root.
+// Writes tools/extension-store/dist/dispatchdesk-companion-store-<version>.zip with manifest.json at the zip root.
 // The store build differs from the zip the app serves in two ways:
 //   - config.json points at the hosted app, so the user only pastes a token;
 //   - the app's site is a normal host permission and the "any site" optional permission is left out, because a store
@@ -29,6 +29,6 @@ const entries = folderEntries(src, '')
 
 const out = path.join(here, 'dist');
 fs.mkdirSync(out, { recursive: true });
-const file = path.join(out, `dispatchdesk-clicker-store-${manifest.version}.zip`);
+const file = path.join(out, `dispatchdesk-companion-store-${manifest.version}.zip`);
 fs.writeFileSync(file, createZip(entries));
 console.log(`${file}\n${entries.length} files, ${fs.statSync(file).size} bytes, version ${manifest.version}, app ${appUrl}`);
