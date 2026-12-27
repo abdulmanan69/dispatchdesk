@@ -135,6 +135,7 @@ export default function ExtensionSetup() {
           <Card title="What it does">
             <ul className="space-y-3 text-sm text-fg-2">
               <li><span className="text-fg">Lists numbers on the page.</span> Phone, USDOT and MC numbers appear in the toolbar popup.</li>
+              <li><span className="text-fg">Time zones and map.</span> The toolbar popup shows the time in each US time zone. Show map opens a map of the states, and dim states are outside calling hours.</li>
               <li><span className="text-fg">Click to call.</span> Uses the calling provider you set in Settings, on the Calling tab (the same setting as Calling setup in the power dialer): phone app, Google Voice, Teams, Twilio and others.</li>
               <li><span className="text-fg">Adds carriers.</span> Fetches the record from the FMCSA census and saves it to your carrier list.</li>
               <li><span className="text-fg">Right-click.</span> Select a number on any page to call it or look it up.</li>

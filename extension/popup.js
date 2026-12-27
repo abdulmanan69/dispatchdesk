@@ -1,4 +1,5 @@
 import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, isOutsideHours, askCallAnyway } from './lib.js';
+import { ZONES, STATES, localInfo, clock } from './zones.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -171,7 +172,78 @@ async function manual(e) {
   }
 }
 
+/** Time zones: one row per zone with its clock, and a tile map of the states. A dim zone is outside calling hours. */
+let pickedState = null;
+
+function renderZones() {
+  const now = new Date();
+  const info = Object.fromEntries(ZONES.map((z) => [z.id, localInfo(z.tz, now)]));
+  $('zone-list').replaceChildren(...ZONES.map((z) => {
+    const li = document.createElement('li');
+    li.className = 'zone';
+    li.dataset.zone = z.id;
+    li.dataset.ok = String(info[z.id].ok);
+    li.title = info[z.id].text;
+    const sw = document.createElement('span');
+    sw.className = 'swatch';
+    sw.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('span');
+    name.className = 'zone-name';
+    name.textContent = z.label;
+    const time = document.createElement('span');
+    time.className = 'mono zone-time';
+    time.textContent = clock(z.tz, now);
+    const sr = document.createElement('span');
+    sr.className = 'sr';
+    sr.textContent = `, ${info[z.id].text}`;
+    li.append(sw, name, time, sr);
+    return li;
+  }));
+  if ($('zone-map').hidden) return;
+  $('zone-map').replaceChildren(...STATES.map((s) => {
+    const st = localInfo(s.tz, now);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.dataset.zone = s.zone;
+    b.dataset.ok = String(st.ok);
+    b.style.gridColumn = String(s.col + 1);
+    b.style.gridRow = String(s.row + 1);
+    b.textContent = s.code;
+    b.setAttribute('aria-label', `${s.name}, ${st.time}, ${st.text}`);
+    b.setAttribute('aria-pressed', String(pickedState === s.code));
+    b.addEventListener('click', () => { pickedState = pickedState === s.code ? null : s.code; renderZones(); });
+    return b;
+  }));
+  const s = STATES.find((x) => x.code === pickedState);
+  const pick = $('zone-pick');
+  pick.hidden = false;
+  if (!s) { pick.textContent = 'Dim states are outside calling hours. Click a state for its local time.'; pick.dataset.tone = 'info'; return; }
+  const st = localInfo(s.tz, now);
+  pick.textContent = `${s.name} · ${ZONES.find((z) => z.id === s.zone).label} · ${st.time} · ${st.text}`;
+  pick.dataset.tone = st.ok ? 'ok' : 'warn';
+}
+
+async function initZones() {
+  const { showZoneMap = false } = await chrome.storage.local.get('showZoneMap');
+  const setMap = (open) => {
+    $('zone-map').hidden = !open;
+    if (!open) $('zone-pick').hidden = true;
+    $('map-toggle').textContent = open ? 'Hide map' : 'Show map';
+    $('map-toggle').setAttribute('aria-expanded', String(open));
+    renderZones();
+  };
+  $('map-toggle').addEventListener('click', () => {
+    const open = $('zone-map').hidden;
+    chrome.storage.local.set({ showZoneMap: open });
+    setMap(open);
+  });
+  setMap(showZoneMap);
+  setInterval(renderZones, 30000);
+}
+
 async function init() {
+  initZones();
   $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('open-app').addEventListener('click', () => openInApp('/app').catch((e) => showMessage(e.message, 'error')));

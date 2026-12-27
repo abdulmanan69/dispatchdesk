@@ -828,7 +828,7 @@ export const ARTICLES = [
     title: 'How to call and add carriers from any website',
     description: 'Use the DispatchDesk browser extension to call a number, look up or add a carrier from any web page, and log each call in the call panel.',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-27',
     appPath: '/app/extension',
     appLabel: 'Open the Browser extension page',
     intro: 'With the browser extension connected, you can work from FMCSA SAFER, a load board or any other website. The extension finds the phone, USDOT and MC numbers on the page, starts calls through your own calling setup, and logs them in your account.',
@@ -856,6 +856,17 @@ export const ARTICLES = [
             'Click **Scan again** if the page changed after you opened the window.',
             'The page is read only when you click the toolbar button. Some pages, such as browser settings pages, cannot be read.',
             'If the number you need is not listed, type it in the box **Call a number or look up USDOT / MC** and click **Go**.',
+          ] },
+        ],
+      },
+      {
+        title: 'Check the time zones',
+        body: [
+          { p: 'The same small window has a **Time zones** list. It shows the time now in six zones: Eastern, Central, Mountain, Pacific, Alaska and Hawaii.' },
+          { ul: [
+            'Click **Show map** to open a map of the states, colored by time zone. Click **Hide map** to close it. The window remembers your choice.',
+            'A dim zone or state is outside calling hours. Calling hours are 8 AM to 7 PM in local time, Monday to Friday.',
+            'Click a state to see its name, its zone, its local time and where it stands in the calling day.',
           ] },
         ],
       },

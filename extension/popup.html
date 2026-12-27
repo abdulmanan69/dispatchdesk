@@ -22,6 +22,15 @@
       <button id="workspace" class="btn primary" type="button" title="Alt+Shift+D">Open workspace</button>
       <button id="panel" class="btn" type="button">Call panel</button>
     </div>
+    <section class="zones" aria-label="Time zones">
+      <div class="section-head">
+        <h2>Time zones</h2>
+        <button id="map-toggle" class="link" type="button" aria-expanded="false" aria-controls="zone-map">Show map</button>
+      </div>
+      <ul id="zone-list" class="zone-list"></ul>
+      <div id="zone-map" class="zone-map" hidden></div>
+      <p id="zone-pick" class="zone-pick small" role="status" hidden></p>
+    </section>
     <div class="section-head">
       <h2>On this page</h2>
       <button id="rescan" class="link" type="button">Scan again</button>

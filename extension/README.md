@@ -42,6 +42,15 @@ Open it with **Call panel** in the popup. It also opens by itself when you call 
 - **Send email:** sends a saved template through your connected mailbox. Without a mailbox, it opens Email → Mailboxes in the app.
 - **Skip** (<kbd>S</kbd>) moves to the next carrier.
 
+### Time zones and map
+
+The popup lists six US time zones (Eastern, Central, Mountain, Pacific, Alaska, Hawaii) with the time in each.
+
+- **Show map** opens a tile map of the states, colored by time zone. **Hide map** closes it. The popup remembers the choice.
+- A dim zone or state is outside calling hours (weekdays, 8 AM to 7 PM local time).
+- Click a state for its name, zone, local time and calling window.
+- The clocks come from the browser. Nothing is sent to a server.
+
 ### Page scan and right-click
 
 - **Toolbar button:** lists the phone, USDOT and MC numbers on the current page.

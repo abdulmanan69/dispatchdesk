@@ -121,7 +121,7 @@ describe('browser extension download', () => {
     expect(buf.subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
     const entries = readZip(buf);
     const names = entries.map((e) => e.name.split('/').slice(1).join('/'));
-    expect(names).toEqual(expect.arrayContaining(['manifest.json', 'config.json', 'background.js', 'popup.html', 'options.html', 'icons/icon128.png']));
+    expect(names).toEqual(expect.arrayContaining(['manifest.json', 'config.json', 'background.js', 'popup.html', 'zones.js', 'options.html', 'icons/icon128.png']));
 
     const manifest = JSON.parse(entryData(buf, entries.find((e) => e.name.endsWith('/manifest.json'))).toString('utf8'));
     expect(manifest.manifest_version).toBe(3);
