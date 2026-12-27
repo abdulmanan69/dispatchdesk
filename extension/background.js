@@ -41,6 +41,24 @@ const WEB_DIALERS = {
   teams: { label: 'Microsoft Teams', url: 'https://teams.microsoft.com/' },
 };
 
+/**
+ * Providers that are a desktop app for most people but also have a web app. When that web app is already open in a
+ * tab, the workspace places it on the right. It is never opened for the user: without an open tab the desktop app
+ * takes the call, as before.
+ */
+const TAB_DIALERS = {
+  eight_by_eight: { label: '8x8 Work', match: 'https://work.8x8.com/*' },
+  ringcentral: { label: 'RingCentral', match: 'https://app.ringcentral.com/*' },
+  dialpad: { label: 'Dialpad', match: 'https://dialpad.com/app*' },
+  zoom_phone: { label: 'Zoom', match: 'https://app.zoom.us/*' },
+};
+
+/** The open tab of a web dialer, if any. The most recently used one wins. */
+async function findDialerTab(match) {
+  const tabs = await chrome.tabs.query({ url: match }).catch(() => []);
+  return tabs.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0] || null;
+}
+
 async function windowAlive(id) {
   if (id == null) return false;
   try { await chrome.windows.get(id); return true; } catch { return false; }
@@ -68,7 +86,14 @@ export async function openWorkspace({ sequenceId, sourceWindowId } = {}) {
   const { workspace = {} } = await chrome.storage.session.get('workspace');
   let provider = 'tel';
   try { provider = (await api('GET', '/api/telephony/settings')).settings.provider || 'tel'; } catch { /* keep default */ }
-  const web = WEB_DIALERS[provider];
+  const tabDialer = TAB_DIALERS[provider] || null;
+  const rightAlive = await windowAlive(workspace.rightWindowId);
+  const sameRight = rightAlive && workspace.provider === provider;
+  // A right window that held the user's own dialer tab is theirs: it is left open when the calling app changes.
+  const closeOld = async () => { if (rightAlive && !TAB_DIALERS[workspace.provider]) await chrome.windows.remove(workspace.rightWindowId).catch(() => {}); };
+  // A web app that is open in a tab (or already on the right from last time) counts as a browser dialer.
+  const openTab = tabDialer && !sameRight ? await findDialerTab(tabDialer.match) : null;
+  const web = WEB_DIALERS[provider] || (tabDialer && (openTab || sameRight) ? tabDialer : null);
 
   const area = await workArea(sourceWindowId ?? workspace.leftWindowId);
   const ratio = split === '60' ? 0.6 : 0.5;
@@ -88,9 +113,20 @@ export async function openWorkspace({ sequenceId, sourceWindowId } = {}) {
   }
 
   if (web) {
-    if (await windowAlive(workspace.rightWindowId)) {
+    if (sameRight) {
       await chrome.windows.update(workspace.rightWindowId, { ...right, focused: true });
+    } else if (openTab) {
+      // The dialer tab is already open: tile the window it is alone in, or move it into its own window on the right.
+      const home = await chrome.windows.get(openTab.windowId, { populate: true }).catch(() => null);
+      const alone = home && home.tabs?.length === 1 && home.id !== next.leftWindowId;
+      const w = alone
+        ? await chrome.windows.update(home.id, { ...right, focused: true })
+        : await chrome.windows.create({ tabId: openTab.id, type: 'normal', ...right, state: undefined });
+      if (workspace.rightWindowId !== w.id) await closeOld();
+      next.rightWindowId = w.id;
+      next.rightTabId = openTab.id;
     } else {
+      await closeOld();
       // Google Voice: move the already signed-in Voice tab into the right window instead of opening a second one.
       const voiceUrl = /voice\.google\.com/.test(web.url) ? await googleVoiceUrl(web.url) : null;
       const existing = voiceUrl ? await findVoiceTab(voiceUrl) : null;
@@ -100,15 +136,17 @@ export async function openWorkspace({ sequenceId, sourceWindowId } = {}) {
       next.rightWindowId = w.id;
       next.rightTabId = w.tabs?.[0]?.id ?? null;
     }
-  } else if (await windowAlive(workspace.rightWindowId)) {
-    await chrome.windows.remove(workspace.rightWindowId).catch(() => {});
+  } else if (rightAlive) {
+    await closeOld();
     next.rightWindowId = null;
     next.rightTabId = null;
   }
   await chrome.windows.update(next.leftWindowId, { focused: true }).catch(() => {});
   await chrome.storage.session.set({ workspace: next });
-  return web
-    ? `DispatchDesk on the left, ${web.label} on the right. Calls open in the ${web.label} window.`
+  if (web && web === tabDialer) return `DispatchDesk on the left, ${web.label} on the right.`;
+  if (web) return `DispatchDesk on the left, ${web.label} on the right. Calls open in the ${web.label} window.`;
+  return tabDialer
+    ? `DispatchDesk is open. To place ${tabDialer.label} next to it, open ${tabDialer.label} in this browser, then click Open workspace again.`
     : 'DispatchDesk is open. Your calling app is a desktop app, so calls open there instead of a browser window.';
 }
 

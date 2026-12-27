@@ -26,7 +26,8 @@ To update, download the new zip, replace the folder, and click the reload icon o
 - **Right:** your calling app, when it runs in the browser:
   - **Google Voice:** `voice.google.com/u/0/calls`.
   - **Microsoft Teams:** the Teams web app.
-  - **Desktop apps** (8x8, RingCentral, Dialpad, Zoom Phone, phone app): no right window opens, because the desktop app takes the call.
+  - **8x8 Work, RingCentral, Dialpad, Zoom:** when the web app is already open in a tab (`work.8x8.com`, `app.ringcentral.com`, `dialpad.com/app`, `app.zoom.us`), that tab moves to the right. The extension does not open these web apps for you. Open the web app first, then open the workspace.
+  - **Desktop apps** (the same four as desktop apps, or your phone app): no right window opens, because the desktop app takes the call.
 
 Pressing it again re-tiles and focuses the same windows instead of opening new ones. Calls placed from the extension open in the right-hand window. Choose a 50/50 or 60/40 split on the settings page. Change the shortcut at `chrome://extensions/shortcuts`.
 
@@ -68,6 +69,7 @@ The popup lists six US time zones (Eastern, Central, Mountain, Pacific, Alaska, 
 | `contextMenus`, `notifications` | Right-click call and lookup |
 | `sidePanel` | The call panel |
 | `system.display` | Screen size, to tile the workspace windows |
+| Sites `voice.google.com`, `work.8x8.com`, `app.ringcentral.com`, `dialpad.com`, `app.zoom.us` | Find your open dialer tab, to place it in the workspace. The pages are not read |
 
 ## Privacy and security
 

@@ -939,6 +939,8 @@ export const ARTICLES = [
           { p: 'Click **Open workspace** in the extension window, or press Alt, Shift and D. The extension opens the power dialer in its own window.' },
           { ul: [
             'If you call with Google Voice or Microsoft Teams, it places that window next to the power dialer, so both fit on one screen.',
+            'If you call with 8x8 Work, RingCentral, Dialpad or Zoom Phone and use its web app, open the web app in a browser tab first. The extension then moves that tab next to the power dialer. It does not open the web app for you.',
+            'If you use the desktop app of one of those services, no second window opens, because the desktop app takes the call.',
             'Choose a half and half split or a wider DispatchDesk window on the settings page of the extension, under **Workspace**.',
             'For Google Voice, the same page lets you pick which of your signed-in Google accounts owns your Voice number.',
           ] },

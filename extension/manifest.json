@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "DispatchDesk Clicker",
   "short_name": "DispatchDesk",
-  "version": "1.2.3",
-  "description": "Click to call carriers, work your call queue in a side panel, and tile DispatchDesk next to Google Voice.",
+  "version": "1.2.4",
+  "description": "Click to call carriers, work your call queue in a side panel, and tile DispatchDesk next to your web dialer.",
   "permissions": [
     "storage",
     "activeTab",
@@ -14,7 +14,11 @@
     "system.display"
   ],
   "host_permissions": [
-    "https://voice.google.com/*"
+    "https://voice.google.com/*",
+    "https://work.8x8.com/*",
+    "https://app.ringcentral.com/*",
+    "https://dialpad.com/*",
+    "https://app.zoom.us/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

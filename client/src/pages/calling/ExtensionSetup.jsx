@@ -139,7 +139,7 @@ export default function ExtensionSetup() {
               <li><span className="text-fg">Click to call.</span> Uses the calling provider you set in Settings, on the Calling tab (the same setting as Calling setup in the power dialer): phone app, Google Voice, Teams, Twilio and others.</li>
               <li><span className="text-fg">Adds carriers.</span> Fetches the record from the FMCSA census and saves it to your carrier list.</li>
               <li><span className="text-fg">Right-click.</span> Select a number on any page to call it or look it up.</li>
-              <li><span className="text-fg">Workspace.</span> Open workspace (<kbd className="font-mono text-xs">Alt+Shift+D</kbd>) places the power dialer and Google Voice side by side, 50/50 or 60/40.</li>
+              <li><span className="text-fg">Workspace.</span> Open workspace (<kbd className="font-mono text-xs">Alt+Shift+D</kbd>) places the power dialer and your web dialer side by side, 50/50 or 60/40: Google Voice, Microsoft Teams, or an open 8x8 Work, RingCentral, Dialpad or Zoom tab.</li>
               <li><span className="text-fg">Side panel.</span> Shows the next carrier, script and local time. Log the outcome with keys 1 to 9 and 0, add notes, set a follow-up and send a template email without leaving the call.</li>
             </ul>
           </Card>
