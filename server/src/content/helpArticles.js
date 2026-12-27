@@ -71,7 +71,7 @@ const SEQUENCES = [
             '**Skip weekends** keeps Saturdays and Sundays quiet.',
             '**Max emails per day** caps how many emails this sequence sends in one day.',
           ] },
-          { img: img('how-to-use-sequences', '02-settings.jpg', 1280, 614, 'The sequence Settings card with the name, business hours, window hours, Skip weekends and Max emails per day marked') },
+          { img: img('how-to-use-sequences', '02-settings.jpg', 1280, 774, 'The sequence Settings card with the name, business hours, window hours, Skip weekends and Max emails per day marked') },
         ],
       },
       {
@@ -89,7 +89,7 @@ const SEQUENCES = [
             '**Text** steps: you write the message here, then send it yourself from Google Voice or your phone. DispatchDesk never sends texts.',
             '**Task** steps are reminders for anything else, like “send the rate sheet”.',
           ] },
-          { img: img('how-to-use-sequences', '03-steps.jpg', 1280, 1179, 'The Steps card with the Day and Type fields, the Written by choice, the email subject and body, and the Add step button marked') },
+          { img: img('how-to-use-sequences', '03-steps.jpg', 1280, 1191, 'The Steps card with the Day and Type fields, the Written by choice, the email subject and body, and the Add step button marked') },
         ],
       },
       {

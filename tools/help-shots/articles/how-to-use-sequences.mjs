@@ -81,7 +81,7 @@ await step('02', () => s.snap('02-settings', { clip: settings, pad: 20, marks: [
   [5, settings.getByLabel('Max emails per day')],
 ] }));
 const stepsCard = s.cardOf('Steps');
-const li = stepsCard.locator('li.rounded-md');
+const li = stepsCard.locator('ol > li');
 await step('03', async () => {
   const b = await s.box(stepsCard); const b2 = await s.box(li.nth(1));
   await s.snap('03-steps', { clip: { x: b.x, y: b.y, w: b.w, h: b2.y + b2.h - b.y + 8 }, pad: 20, marks: [

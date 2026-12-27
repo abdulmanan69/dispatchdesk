@@ -10,8 +10,9 @@ await s.snap('01-board', { clip: main, marks: [
   [1, page.getByRole('group', { name: 'View' })],
   [2, page.getByLabel('Filter pipeline')],
   [3, page.locator('label').filter({ hasText: 'Show archived' })],
-  [4, col('All Leads').locator('header')],
-  [5, cardOf('HIGH PLAINS ROUTE CO')],
+  [4, col('Stages')],
+  [5, col('All Leads').locator('header')],
+  [6, cardOf('HIGH PLAINS ROUTE CO')],
 ] });
 
 await size(1120, 860);
@@ -23,7 +24,8 @@ await s.snap('02-card', { clip: c1, pad: 64, marks: [
   [3, await s.leftOf(c1.getByText('(229) 555-0134'), 22), { pad: 4 }],
   [4, await s.leftOf([c1.getByText('Owner-operator'), c1.getByText('New authority')], 50), { pad: 4 }],
   [5, await s.leftOf(c1.getByText('Hot', { exact: true }), 22), { pad: 4 }],
-  [6, c1.getByRole('button', { name: 'Move SAWGRASS EXPRESS LLC' })],
+  [6, await s.leftOf(c1.getByTitle('In this stage since'), 22), { pad: 4 }],
+  [7, c1.getByRole('button', { name: 'Move SAWGRASS EXPRESS LLC' })],
 ] });
 
 // Drag: hold a card over another column (released back on its own column, so nothing moves).

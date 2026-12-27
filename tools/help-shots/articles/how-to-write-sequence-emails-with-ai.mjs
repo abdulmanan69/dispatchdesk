@@ -17,7 +17,7 @@ await wait(600);
 await main.getByText('Reefer carriers: AI follow-up').first().click();
 await wait(1200);
 console.log('url', page.url().replace(/^https?:\/\/[^/]+/, ''));
-const steps = main.locator('li.rounded-md');
+const steps = main.locator('ol.space-y-3 > li');
 const s2 = steps.nth(1), s4 = steps.nth(3);
 await s2.scrollIntoViewIfNeeded();
 await step('01', () => s.snap('01-ai-step', { clip: s2, pad: 24, marks: [
