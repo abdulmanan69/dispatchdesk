@@ -8,22 +8,27 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { useConfirm, Modal } from '../../components/Modal.jsx';
 import { date, relative, label, money, num } from '../../lib/format.js';
-import { AREAS, AREA_HELP, AREA_LABEL } from '../../lib/teamAreas.js';
+import { AREAS, AREA_HELP, AREA_LABEL, OWNER_GIVEN, ROLE_LABEL, ROLE_PHRASE } from '../../lib/teamAreas.js';
 import {
   Card, PageHeader, Tabs, Button, Input, Select, Field, Switch, Badge, Avatar, Loading, ErrorState, EmptyState, QueryState, Pagination, IconButton, StatCard, cx,
 } from '../../components/ui.jsx';
 import Leaderboard, { MetricsTable } from '../../components/team/Leaderboard.jsx';
 import { equipmentLabel } from '../../components/carriers/shared.jsx';
 
-const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', sales: 'Sales', dispatcher: 'Dispatcher' };
-/** The role inside a sentence: "you are the owner", "invited as a dispatcher". */
-const ROLE_PHRASE = { owner: 'the owner', manager: 'a manager', sales: 'a salesperson', dispatcher: 'a dispatcher' };
-const ROLE_COLOR = { owner: 'amber', manager: 'brand', sales: 'blue', dispatcher: 'green' };
+const ROLE_COLOR = { owner: 'amber', manager: 'brand', sales_lead: 'blue', sales: 'blue', dispatch_lead: 'green', dispatcher: 'green' };
 const ROLE_HELP = {
   sales: 'Finds and signs carriers. Starts with the Leads & sales tools. Carriers they sign are handed to a dispatcher, even if you also give them the Dispatch tools.',
   dispatcher: 'Dispatches signed carriers. Starts with the Dispatch tools.',
   manager: 'Sees the team, assigns carriers, and sets roles and tools.',
+  sales_lead: 'Leads the salespeople. Sees and works the carriers of members who have the Leads & sales tools, and sees their numbers in Overview.',
+  dispatch_lead: 'Leads the dispatchers. Hands signed carriers to dispatchers in To assign, sees and works the carriers of members who have the Dispatch tools, and sees their numbers in Overview.',
 };
+
+/** The role choices in the order people read them; the owner alone gives the manager and team lead roles. */
+const roleOptions = (isOwner) => [
+  ['sales', 'Sales'], ...(isOwner ? [['sales_lead', 'Sales team lead']] : []),
+  ['dispatcher', 'Dispatcher'], ...(isOwner ? [['dispatch_lead', 'Dispatch team lead'], ['manager', 'Manager']] : []),
+].map(([value, text]) => <option key={value} value={value}>{text}</option>);
 
 export default function Team() {
   const q = useQuery({ queryKey: ['team', 'mine'], queryFn: () => api.get('/api/teams/mine') });
@@ -79,7 +84,8 @@ function TeamView({ data }) {
   const { team, me } = data;
   const tabs = [
     { value: 'members', label: 'Members', count: data.members.length },
-    ...(me.isLead ? [{ value: 'assign', label: 'To assign', count: me.toAssign || undefined }, { value: 'overview', label: 'Overview' }] : []),
+    ...(me.canAssign ? [{ value: 'assign', label: 'To assign', count: me.toAssign || undefined }] : []),
+    ...(me.isLead || me.leadArea ? [{ value: 'overview', label: 'Overview' }] : []),
     // The team board is for everyone only when the team shows it; the Leaderboard tab stays for a member's own numbers.
     ...(me.isLead || team.leaderboardEnabled ? [{ value: 'board', label: 'Team board' }] : []),
     { value: 'leaderboard', label: 'Leaderboard' },
@@ -91,7 +97,7 @@ function TeamView({ data }) {
   return (
     <div className="space-y-5">
       <PageHeader title={team.name} subtitle={`${data.members.length} member${data.members.length === 1 ? '' : 's'}${data.seats ? ` · ${data.seats} paid seats` : ''} · you are ${ROLE_PHRASE[me.role] || label(me.role)}`} />
-      {me.isLead && me.toAssign > 0 && tab !== 'assign' && (
+      {me.canAssign && me.toAssign > 0 && tab !== 'assign' && (
         <button type="button" onClick={() => setTab('assign')}
           className="flex w-full items-center gap-3 rounded-xl border border-c-amber/30 bg-c-amber-soft px-4 py-3 text-left text-sm transition-ui hover:brightness-[0.98]">
           <Inbox className="size-4 shrink-0 text-c-amber" aria-hidden />
@@ -156,13 +162,11 @@ function Members({ data }) {
     <div className="space-y-5">
       {me.canManage && (
         <Card title="Invite someone">
-          <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; invite.mutate({ ...formData(f), role: inviteRole }, { onSuccess: () => f.reset() }); }}>
+          <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; invite.mutate({ ...formData(f), role: inviteRole }, { onSuccess: () => f.reset() }); }}>
             <Field label="Email" required><Input name="email" type="email" required placeholder="name@example.com" /></Field>
             <Field label="Role">
               <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
-                <option value="sales">Sales</option>
-                <option value="dispatcher">Dispatcher</option>
-                {isOwner && <option value="manager">Manager</option>}
+                {roleOptions(isOwner)}
               </Select>
             </Field>
             <Button type="submit" icon={UserPlus} loading={invite.isPending}>Send invite</Button>
@@ -198,7 +202,7 @@ function Members({ data }) {
               {data.members.map((m) => {
                 const self = m.userId === user.id;
                 const locked = m.role === 'owner';
-                const canEditRole = me.isLead && !locked && !self && (isOwner || m.role !== 'manager');
+                const canEditRole = me.isLead && !locked && !self && (isOwner || !OWNER_GIVEN.includes(m.role));
                 return (
                   <tr key={m.id} className="border-b border-line/70 last:border-0">
                     <td className="px-4 py-2.5">
@@ -212,10 +216,8 @@ function Members({ data }) {
                     </td>
                     <td className="px-3 py-2.5">
                       {canEditRole ? (
-                        <Select aria-label={`Role for ${m.name}`} value={m.role} className="h-8 w-32" onChange={(e) => update.mutate({ userId: m.userId, role: e.target.value })}>
-                          <option value="sales">Sales</option>
-                          <option value="dispatcher">Dispatcher</option>
-                          {isOwner && <option value="manager">Manager</option>}
+                        <Select aria-label={`Role for ${m.name}`} value={m.role} className="h-8 w-44" onChange={(e) => update.mutate({ userId: m.userId, role: e.target.value })}>
+                          {roleOptions(isOwner)}
                         </Select>
                       ) : <Badge color={ROLE_COLOR[m.role] || 'gray'}>{locked && <Crown className="size-3" />}{ROLE_LABEL[m.role] || label(m.role)}</Badge>}
                     </td>
@@ -233,7 +235,7 @@ function Members({ data }) {
                       {isOwner && !self && (
                         <Button variant="ghost" size="sm" onClick={async () => { if (await confirm({ title: `Make ${m.name} the owner?`, message: 'You will become a manager. The new owner controls billing and roles.', confirmLabel: 'Transfer ownership' })) transfer.mutate(m.userId); }}>Make owner</Button>
                       )}
-                      {me.canManage && !self && !locked && (m.role !== 'manager' || isOwner) && (
+                      {me.canManage && !self && !locked && (!OWNER_GIVEN.includes(m.role) || isOwner) && (
                         <IconButton icon={Trash2} label={`Remove ${m.name}`} onClick={() => setRemoving(m)} />
                       )}
                     </td>
@@ -245,7 +247,7 @@ function Members({ data }) {
         </div>
         <div className="space-y-1 border-t border-line px-4 py-2 text-xs text-muted">
           <p><span className="font-medium text-fg-2">Tools:</span> {AREA_LABEL.sales} is {AREA_HELP.sales.toLowerCase()}. {AREA_LABEL.dispatch} is {AREA_HELP.dispatch.toLowerCase()}. Everyone keeps carrier pages, calling, notes, files, follow-ups and email.</p>
-          <p>Owners always see team data. {team.membersSeeAll ? 'Everyone sees all team carriers (Settings).' : 'Members see their own carriers and the ones assigned to them.'}</p>
+          <p>Owners always see team data. A sales team lead sees the members who have {AREA_LABEL.sales}; a dispatch team lead sees the members who have {AREA_LABEL.dispatch}. {team.membersSeeAll ? 'Everyone sees all team carriers (Settings).' : 'Members see their own carriers and the ones assigned to them.'}</p>
         </div>
       </Card>
 
@@ -369,7 +371,7 @@ function Overview() {
       {(d) => (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-fg-2">Since {date(d.since)}</p>
+            <p className="text-sm text-fg-2">{d.side ? `${AREA_LABEL[d.side]} side · ` : ''}Since {date(d.since)}</p>
             <Tabs value={range} onChange={setRange} tabs={[{ value: 'week', label: 'Last 7 days' }, { value: 'month', label: 'Last 30 days' }]} />
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

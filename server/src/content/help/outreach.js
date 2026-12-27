@@ -19,7 +19,7 @@ export const ARTICLES = [
       {
         title: 'Open Email',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **Email**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **Email**.' },
           { ol: [
             'The four cards at the top show **Mailboxes connected**, **Sent today** (next to the daily limit of your plan), **Scheduled** and **Daily limit**.',
             'The tabs: **Compose**, **Needs approval**, **Sent**, **Replies**, **Scheduled**, **Drafts**, **Failed**, **Templates**, **Mailboxes**, **Suppression** and **Signature**.',
@@ -244,7 +244,7 @@ export const ARTICLES = [
       {
         title: 'Open the Mailboxes tab',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **Email**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **Email**.' },
           { ol: [
             'Click the **Mailboxes** tab.',
             '**Connect mailbox** opens the full list of ways to connect.',
@@ -519,7 +519,7 @@ export const ARTICLES = [
       {
         title: 'Open Needs approval',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **Email**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **Email**.' },
           { ol: [
             'Click **Needs approval**. The number on the tab is how many emails are waiting.',
             'The **Status** column tells you what each email needs: **Ready**, **Check figures**, **Needs writing** or **Sequence ended**.',
@@ -631,7 +631,7 @@ export const ARTICLES = [
       {
         title: 'Open the list',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **Email**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **Email**.' },
           { ol: [
             'Click the **Suppression** tab. On a narrow screen, scroll the row of tabs to the right to find it.',
             'The **Do-not-email list**: each address, with the newest at the top, and when it was **Added**.',
@@ -722,7 +722,7 @@ export const ARTICLES = [
       {
         title: 'Open Templates',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **Templates**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **Templates**.' },
           { ol: [
             'Two tabs: **Email** and **Text messages**. The number is how many templates each one holds.',
             'The starter pack button. It reads **Add starter templates** before you add the pack, **Add N missing starters** when some are missing, and **Starter pack added** when you have them all.',
@@ -997,7 +997,7 @@ export const ARTICLES = [
       {
         title: 'Open Automations',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **Automations**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **Automations**.' },
           { ol: [
             '**New automation** makes a rule.',
             'The **On** switch turns a rule on or off without deleting it.',
@@ -1136,7 +1136,7 @@ export const ARTICLES = [
       {
         title: 'Open the AI dispatcher',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **AI dispatcher**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **AI dispatcher**.' },
           { ol: [
             'The badge shows which AI you use: **Using your own key**, or **Using DispatchDesk AI** with how many AI requests you have used this month.',
             '**Knowledge base** opens your documents. The number is how many the AI can read.',
@@ -1268,7 +1268,7 @@ export const ARTICLES = [
       {
         title: 'Open the knowledge base',
         body: [
-          { p: 'In the left menu, under **Outreach**, click **AI dispatcher**.' },
+          { p: 'In the left menu, click **Outreach** to open that group, then click **AI dispatcher**.' },
           { ol: [
             'Click **Knowledge base**. The number in brackets is how many documents the AI can read for you.',
           ] },
@@ -1359,7 +1359,7 @@ export const ARTICLES = [
       {
         title: 'Open Settings, then AI',
         body: [
-          { p: 'In the left menu, under **Account**, click **Settings**.' },
+          { p: 'In the left menu, click **Account** to open that group, then click **Settings**.' },
           { ol: [
             'Click the **AI** tab.',
             'The badge shows what AI runs on now: **Using your own key**, **Using DispatchDesk AI**, or **AI is off**.',

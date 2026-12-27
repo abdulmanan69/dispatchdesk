@@ -83,6 +83,8 @@ model User {
   sessions           Session[]
   tokens             AuthToken[]
   teamMembership     TeamMember?
+  teamMessages       TeamMessage[]
+  teamChatReads      TeamChatRead[]
   ownedTeams         Team[]                @relation("TeamOwner")
   sentInvitations    Invitation[]          @relation("InvitedBy")
   subscriptions      Subscription[]
@@ -206,6 +208,8 @@ model Team {
   invitations        Invitation[]
   subscriptions      Subscription[]
   activities         Activity[]
+  messages           TeamMessage[]
+  chatReads          TeamChatRead[]
 
   @@index([ownerId])
 }
@@ -225,6 +229,34 @@ model TeamMember {
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([teamId])
+}
+
+// Team chat. A channel is "team" (everyone), "sales" or "dispatch" (members with that work area, the owner and
+// managers), or "dm:<userId>:<userId>" with the two ids sorted (a private conversation between two members).
+model TeamMessage {
+  id        String   @id @default(cuid())
+  teamId    String
+  channel   String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, channel, createdAt])
+}
+
+// How far a member has read a channel: messages after readAt count as unread.
+model TeamChatRead {
+  id      String   @id @default(cuid())
+  teamId  String
+  userId  String
+  channel String
+  readAt  DateTime @default(now())
+  team    Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId, channel])
 }
 
 model Invitation {

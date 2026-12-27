@@ -19,7 +19,7 @@ const INVOICES = {
     {
       title: 'Open Invoices',
       body: [
-        { p: 'In the left menu, under **Dispatch**, click **Invoices**.' },
+        { p: 'In the left menu, click **Dispatch** to open that group, then click **Invoices**.' },
         { ol: [
           '**New invoice** starts an invoice from a delivered load.',
           '**Export CSV for QuickBooks** downloads your invoices as a file in the QuickBooks Online invoice import layout, one row per line item.',
@@ -327,7 +327,7 @@ const REPORTS = {
     {
       title: 'Open Reports',
       body: [
-        { p: 'In the left menu, under **Dispatch**, click **Reports**.' },
+        { p: 'In the left menu, click **Dispatch** to open that group, then click **Reports**.' },
         { ol: [
           'The date range list sets the period for the chart and the profit tables. It starts on **This month**.',
           '**Include loads in transit** also counts loads that are on the road. Without it, a load counts once it is delivered, invoiced or paid.',
@@ -450,7 +450,7 @@ const POST_TRUCKS = {
     {
       title: 'Open Post trucks and pick a truck',
       body: [
-        { p: 'In the left menu, under **Dispatch**, click **Post trucks**. The **Trucks** card lists your customers and carriers that have a status or a location on the fleet map.' },
+        { p: 'In the left menu, click **Dispatch** to open that group, then click **Post trucks**. The **Trucks** card lists your customers and carriers that have a status or a location on the fleet map.' },
         { ol: [
           'Click a truck. Each one shows its equipment and where it is. The first truck in the list is picked for you when the page opens.',
           'The count at the top shows how many trucks are available. Available trucks come first in the list.',
@@ -585,7 +585,7 @@ const RATE_CALC = {
     {
       title: 'Open the Rate calculator',
       body: [
-        { p: 'In the left menu, under **Dispatch**, click **Rate calculator**. Nothing on this page is saved until you save it as a load.' },
+        { p: 'In the left menu, click **Dispatch** to open that group, then click **Rate calculator**. Nothing on this page is saved until you save it as a load.' },
         { ol: [
           '**Rate con or load details** fills the form from a rate confirmation or from pasted text.',
           '**Load details** is the form with every number the calculator uses.',
@@ -727,7 +727,7 @@ const TOOLS = {
     {
       title: 'Open Dispatch tools and work out a rate per mile',
       body: [
-        { p: 'In the left menu, under **Dispatch**, click **Dispatch tools**. The first tool, **Rate per mile**, is open.' },
+        { p: 'In the left menu, click **Dispatch** to open that group, then click **Dispatch tools**. The first tool, **Rate per mile**, is open.' },
         { ol: [
           'Click a tool in the list to open it. On a small screen the list is a drop-down named **Choose a tool**.',
           'Type your numbers. Each tool starts with sample numbers that you can replace. For this tool they are **Total load rate ($)**, **Loaded miles**, **Deadhead miles**, **Fuel price ($/gal)**, **Truck MPG** and **Dispatch fee (%)**.',

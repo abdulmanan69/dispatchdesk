@@ -8,7 +8,7 @@ vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ ...auth, ref
 const calls = vi.hoisted(() => ({ patch: [], post: [] }));
 const team = vi.hoisted(() => ({
   team: { id: 't1', name: 'Fleet Co', ownerId: 'u-owner', leaderboardEnabled: true, managersSeeAll: true, membersSeeAll: false, handoffMode: 'manager', keepWorkOnLeave: true },
-  me: { role: 'owner', canManage: true, isLead: true, areas: ['sales', 'dispatch'], toAssign: 1 },
+  me: { role: 'owner', canManage: true, isLead: true, canAssign: true, leadArea: null, areas: ['sales', 'dispatch'], toAssign: 1 },
   seats: null, invitations: [],
   members: [
     { id: 'm1', userId: 'u-owner', role: 'owner', name: 'Owner Olivia', email: 'o@example.test', areas: ['sales', 'dispatch'], canViewTeamData: true, canManageMembers: true },

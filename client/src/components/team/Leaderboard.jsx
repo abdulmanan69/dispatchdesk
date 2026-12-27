@@ -1,3 +1,4 @@
+import { ROLE_LABEL } from '../../lib/teamAreas.js';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Trophy } from 'lucide-react';
@@ -27,7 +28,7 @@ export function MetricsTable({ rows, totals, showRank, highlightMe }) {
               {showRank && <td className="px-3 py-2 tabular text-muted">{r.rank === 1 ? <Trophy className="size-4 text-signal-500" aria-label="First place" /> : r.rank}</td>}
               <td className="px-3 py-2">
                 <span className="font-medium">{r.name}</span>
-                {r.role && <Badge className="ml-2">{label(r.role)}</Badge>}
+                {r.role && <Badge className="ml-2">{ROLE_LABEL[r.role] || label(r.role)}</Badge>}
               </td>
               {METRIC_COLS.map(([k]) => <td key={k} className="px-3 py-2 text-right tabular">{r[k]}</td>)}
             </tr>

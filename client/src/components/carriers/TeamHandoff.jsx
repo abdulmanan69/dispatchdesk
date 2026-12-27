@@ -14,10 +14,10 @@ export default function TeamHandoff({ carrier: c, canWrite }) {
   const user = useAuth()?.user; // no session context (tests, embeds): nothing to show
   const handoff = useApiMutation(() => api.post(`/api/teams/handoffs/${c.id}`), {
     invalidate: [['carrier', c.id], ['carriers'], ['team']],
-    success: (d) => (d.status === 'assigned' ? 'Handed to the next dispatcher in turn' : 'Sent to your manager to assign a dispatcher'),
+    success: (d) => (d.status === 'assigned' ? 'Handed to the next dispatcher in turn' : 'Sent to your team lead to assign a dispatcher'),
   });
   if (!user?.team) return null;
-  const lead = user.team.role === 'owner' || user.team.role === 'manager';
+  const lead = ['owner', 'manager', 'dispatch_lead'].includes(user.team.role);
   const signed = c.stage?.key === 'customer';
   const canHand = canWrite && signed && c.handoffStatus !== 'pending' && !(c.handoffStatus === 'assigned' && c.assignedTo);
   if (!c.soldBy && !c.handoffStatus && !canHand) return null;

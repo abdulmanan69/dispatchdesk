@@ -74,6 +74,7 @@ export const HELP_SLUGS = new Set([
   'how-to-use-reports',
   'how-to-use-sequences',
   'how-to-use-settings',
+  'how-to-use-team-chat',
   'how-to-use-teams',
   'how-to-use-templates',
   'how-to-use-the-ai-dispatcher',

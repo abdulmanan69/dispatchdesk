@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Radar, Truck, Upload, KanbanSquare, PhoneCall, ListOrdered, CalendarClock, Handshake, BadgeCheck,
   Building2, Package, Calculator, Mail, Workflow, Bot, GraduationCap, Store, MessagesSquare, Users, CreditCard, Settings,
   Shield, Bell, Search, Menu, X, Sun, Moon, LogOut, ChevronDown, Monitor, PanelLeftClose, PanelLeftOpen, PhoneOutgoing, ScrollText, Wrench, Puzzle, Crosshair, Map as MapIcon, MapPinned,
-  Sun as SunIcon, ShieldCheck, Receipt, FileStack, BadgePlus, Megaphone, Download, Share, WifiOff, BarChart3,
+  Sun as SunIcon, ShieldCheck, Receipt, FileStack, BadgePlus, Megaphone, Download, Share, WifiOff, BarChart3, MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSite } from '../lib/site.js';
@@ -76,6 +76,7 @@ const NAV = [
     { to: '/app/marketplace', label: 'Marketplace', icon: Store, feature: 'marketplace' },
     { to: '/app/community', label: 'Community', icon: MessagesSquare },
     { to: '/app/team', label: 'Team', icon: Users },
+    { to: '/app/chat', label: 'Team chat', icon: MessageCircle, count: 'chat', team: true },
   ] },
   { hue: 'gray', group: 'Account', items: [
     { to: '/app/billing', label: 'Billing', icon: CreditCard },
@@ -156,8 +157,15 @@ function useNavCounts(uid, user) {
     enabled: dispatch,
     ...POLL,
   });
+  // Team chat: unread messages from teammates. Members of a team only.
+  const chat = useQuery({
+    queryKey: ['team-chat', 'unread', uid],
+    queryFn: sharedQueryFn(`chat-unread:${uid}`, ({ signal }) => api.get('/api/team-chat/unread', undefined, { signal }), 25_000),
+    staleTime: 20_000, refetchInterval: 30_000, retry: false, enabled: !!user.team, ...POLL,
+  });
   const c = fu.data?.counts;
   return {
+    chat: chat.data?.count || null,
     followUps: c ? (c.overdue || 0) + (c.today || 0) : null,
     followUpsUrgent: !!c?.overdue,
     queue: queue.data?.count ?? null,
@@ -169,7 +177,7 @@ function useNavCounts(uid, user) {
 
 // The pages worked every day sit at the top of the sidebar, in this order. Everything else is one click away in the
 // groups below, which start closed so the list stays short.
-const PRIMARY = ['/app', '/app/carriers', '/app/sequences', '/app/follow-ups', '/app/pipeline', '/app/customers', '/app/today', '/app/lead-generator'];
+const PRIMARY = ['/app', '/app/carriers', '/app/sequences', '/app/follow-ups', '/app/pipeline', '/app/customers', '/app/today', '/app/lead-generator', '/app/chat'];
 const GROUPS_KEY = 'dd:nav-groups';
 const readOpenGroups = () => { try { const v = JSON.parse(window.localStorage.getItem(GROUPS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const pathActive = (pathname, it) => (it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(`${it.to}/`));
@@ -177,7 +185,7 @@ const pathActive = (pathname, it) => (it.end ? pathname === it.to : pathname ===
 function NavRow({ it, counts, collapsed, onNavigate }) {
   const countKey = it.count || NAV_COUNT[it.to];
   const n = countKey ? counts[countKey] : null;
-  const urgent = (countKey === 'followUps' && counts.followUpsUrgent) || (countKey === 'today' && counts.todayUrgent);
+  const urgent = (countKey === 'followUps' && counts.followUpsUrgent) || (countKey === 'today' && counts.todayUrgent) || countKey === 'chat';
   return (
     <NavLink to={it.to} end={it.end} onClick={onNavigate} title={collapsed ? it.label : undefined} data-tour={`nav-${it.to.split('/').pop()}`}
       className={({ isActive }) => cx('relative flex h-9 items-center gap-2.5 rounded-lg text-sm transition-ui', collapsed ? 'justify-center px-0' : 'px-2.5',
@@ -217,7 +225,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, collapsed }) {
     return next;
   });
 
-  const allowed = (it) => (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to)));
+  const allowed = (it) => (!it.team || !!user.team) && (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to)));
   const all = NAV.flatMap((s) => s.items).filter(allowed);
   const primary = PRIMARY.map((to) => all.find((it) => it.to === to)).filter(Boolean);
   const groups = NAV.filter((s) => s.group).map((s) => ({ ...s, items: s.items.filter((it) => allowed(it) && !PRIMARY.includes(it.to)) })).filter((s) => s.items.length);
@@ -583,9 +591,9 @@ export default function AppLayout() {
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
 
   return (
-    <div className="flex h-full">
+    <div className="app-shell flex h-full">
       <RouteProgress />
-      <aside className={cx('hidden shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-150 lg:flex', collapsed ? 'w-16' : 'w-64')}>
+      <aside className={cx('glass-bar hidden shrink-0 flex-col border-r border-line transition-[width] duration-150 lg:flex', collapsed ? 'w-16' : 'w-64')}>
         <div className={cx('flex h-14 items-center', collapsed ? 'justify-center' : 'justify-between pl-[22px] pr-3')}>
           {!collapsed && <Link to="/app"><Logo /></Link>}
           <button type="button" onClick={toggleCollapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -611,7 +619,7 @@ export default function AppLayout() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:px-4">
+        <header className="glass-bar relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 sm:px-4">
           <button type="button" className="rounded-md p-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="size-5" /></button>
           <HeaderSearch />
           <div className="ml-auto flex items-center gap-1">
@@ -633,7 +641,7 @@ export default function AppLayout() {
         <ErrorBoundary fallback={null}><GiftCelebration /></ErrorBoundary>
         <main className="min-h-0 flex-1 overflow-y-auto">
           {/* Bottom padding keeps the last rows clear of the floating dock (desktop) and the home indicator (phones). */}
-          <div key={location.pathname} className="dd-enter mx-auto max-w-[1440px] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pb-20 sm:pt-8">
+          <div key={location.pathname} className="dd-enter w-full px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pb-20 sm:pt-8">
             <Outlet />
           </div>
         </main>

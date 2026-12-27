@@ -10,6 +10,13 @@ export const AREA_HELP = {
   dispatch: 'Today, loads, rate calculator, fleet map, brokers, invoices, reports, truck posts and dispatch tools',
 };
 
+/** Team roles (server: lib/teamAreas.js). The owner is made by transfer; the rest are given on the Team page. */
+export const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', sales_lead: 'Sales team lead', sales: 'Sales', dispatch_lead: 'Dispatch team lead', dispatcher: 'Dispatcher' };
+/** The role inside a sentence: "you are the owner", "invited as a dispatcher". */
+export const ROLE_PHRASE = { owner: 'the owner', manager: 'a manager', sales_lead: 'the sales team lead', sales: 'a salesperson', dispatch_lead: 'the dispatch team lead', dispatcher: 'a dispatcher' };
+/** Roles only the owner gives or takes away. */
+export const OWNER_GIVEN = ['manager', 'sales_lead', 'dispatch_lead'];
+
 /** App pages that belong to an area (a page and everything under it). */
 export const AREA_PATHS = {
   sales: ['/app/lead-generator', '/app/discover', '/app/new-authority', '/app/import', '/app/prospecting', '/app/dialer', '/app/call-scripts', '/app/sequences', '/app/opportunities', '/app/automations'],

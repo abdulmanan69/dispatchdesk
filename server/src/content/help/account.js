@@ -20,7 +20,7 @@ export const ARTICLES = [
         body: [
           { p: 'You can also open it from the menu under your name at the top right.' },
           { ol: [
-            'In the left menu, under **Account**, click **Billing**.',
+            'In the left menu, click **Account** to open that group, then click **Billing**.',
             '**Current plan** shows the plan you are on now.',
             '**Usage** shows how much of that plan you have used.',
           ] },
@@ -160,7 +160,7 @@ export const ARTICLES = [
       {
         title: 'Choose a plan',
         body: [
-          { p: 'Open **Billing** from the left menu and scroll to **Plans**. Each plan card has its own button.' },
+          { p: 'Open **Billing** (in the **Account** group of the left menu) and scroll to **Plans**. Each plan card has its own button.' },
           { ol: [
             'Click **Pay for Pro** to pay for one month.',
             'Or click **Pay for Annual** to pay for a year. The team owner also has **Pay for Teams** on the Teams card.',
@@ -426,7 +426,7 @@ export const ARTICLES = [
         body: [
           { p: 'Settings has nine tabs. Each tab saves by itself, so finish one before you move to the next.' },
           { ol: [
-            'Click **Settings** in the left menu, under Account. You can also click your name at the top right and choose **Settings**.',
+            'In the left menu, click **Account** to open that group, then click **Settings**. You can also click your name at the top right and choose **Settings**.',
             'Click a tab to open that part of your settings.',
           ] },
           { img: img('how-to-use-settings', '01-open-settings.jpg', 1280, 694, 'The Settings page with the Settings link in the left menu and the row of nine tabs marked') },
@@ -586,7 +586,7 @@ export const ARTICLES = [
         title: 'Open the Security tab',
         body: [
           { ol: [
-            'Click your name at the top right and choose **Settings**. You can also click **Settings** in the left menu.',
+            'Click your name at the top right and choose **Settings**. You can also open the **Account** group in the left menu and click **Settings**.',
             'Click the **Security** tab.',
           ] },
           { img: img('how-to-secure-your-account', '01-open-security.jpg', 1280, 301, 'The top of the Settings page with the account menu at the top right and the Security tab marked') },
@@ -659,7 +659,7 @@ export const ARTICLES = [
       {
         title: 'Open the last Settings tab',
         body: [
-          { p: 'Open **Settings** from the left menu and click the **Data & account** tab (marked). It is the last tab in the row.' },
+          { p: 'Open **Settings** (in the **Account** group of the left menu) and click the **Data & account** tab (marked). It is the last tab in the row.' },
           { img: img('how-to-export-or-delete-your-account', '01-open-data-and-account.jpg', 1280, 301, 'The top of the Settings page with the Data and account tab marked at the end of the tab row') },
         ],
       },
@@ -736,7 +736,7 @@ export const ARTICLES = [
         title: 'Open the Browser extension page',
         body: [
           { ol: [
-            'Click **Browser extension** in the left menu, under Account.',
+            'In the left menu, click **Account** to open that group, then click **Browser extension**.',
             'The card **Set up in three steps** walks you through the setup.',
           ] },
           { img: img('how-to-install-the-browser-extension', '01-open-the-page.jpg', 1280, 1053, 'The Browser extension page with its link in the left menu and the Set up in three steps card marked') },

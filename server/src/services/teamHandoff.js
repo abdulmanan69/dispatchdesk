@@ -11,6 +11,9 @@ import { memberAreas } from '../lib/teamAreas.js';
  */
 
 const LEAD_ROLES = ['owner', 'manager'];
+/** Who assigns signed carriers to dispatchers and is told when one waits. */
+const ASSIGN_ROLES = [...LEAD_ROLES, 'dispatch_lead'];
+const SALES_ROLES = ['sales', 'sales_lead'];
 
 async function teamOf(userId) {
   return prisma.teamMember.findUnique({ where: { userId }, include: { team: true } });
@@ -29,7 +32,7 @@ async function assignable(teamId) {
 }
 
 async function leads(teamId) {
-  return prisma.teamMember.findMany({ where: { teamId, role: { in: LEAD_ROLES } }, select: { userId: true } });
+  return prisma.teamMember.findMany({ where: { teamId, role: { in: ASSIGN_ROLES } }, select: { userId: true } });
 }
 
 /** Give the carrier to `dispatcherId`: assignment, handoff done, notices to the dispatcher and the salesperson. */
@@ -107,11 +110,11 @@ export async function onCarrierSigned(user, carrier) {
   if (!fresh.soldById) {
     // Credit the salesperson who owns it when a lead or dispatcher marks it signed; otherwise whoever signed it.
     const owner = fresh.ownerId !== user.id ? await prisma.teamMember.findFirst({ where: { teamId: m.teamId, userId: fresh.ownerId }, select: { role: true } }) : null;
-    fresh.soldById = owner?.role === 'sales' ? fresh.ownerId : user.id;
+    fresh.soldById = SALES_ROLES.includes(owner?.role) ? fresh.ownerId : user.id;
     await prisma.carrier.update({ where: { id: fresh.id }, data: { soldById: fresh.soldById } });
   }
   if (fresh.handoffStatus) return null; // already waiting or handed over
-  const dispatches = memberAreas(m).includes('dispatch') && m.role !== 'sales';
+  const dispatches = memberAreas(m).includes('dispatch') && !SALES_ROLES.includes(m.role);
   if (dispatches) return null;
   if (fresh.assignedToId && fresh.assignedToId !== user.id) {
     const a = await prisma.teamMember.findFirst({ where: { teamId: m.teamId, userId: fresh.assignedToId } });
@@ -123,7 +126,7 @@ export async function onCarrierSigned(user, carrier) {
 /** A team lead assigns a waiting (or any team) carrier to a member who dispatches. */
 export async function assignHandoff(actor, carrierId, dispatcherId) {
   const m = await teamOf(actor.id);
-  if (!m || !LEAD_ROLES.includes(m.role)) throw forbidden('Only the team owner or a manager can assign carriers to dispatchers');
+  if (!m || !ASSIGN_ROLES.includes(m.role)) throw forbidden('Only the team owner, a manager or the dispatch team lead can assign carriers to dispatchers');
   const memberIds = (await prisma.teamMember.findMany({ where: { teamId: m.teamId }, select: { userId: true } })).map((x) => x.userId);
   const carrier = await prisma.carrier.findFirst({ where: { id: carrierId, ownerId: { in: memberIds } } });
   if (!carrier) throw notFound('Carrier not found in your team');

@@ -53,6 +53,7 @@ import trainingRoutes from './routes/training.js';
 import marketplaceRoutes from './routes/marketplace.js';
 import communityRoutes from './routes/community.js';
 import teamRoutes from './routes/teams.js';
+import teamChatRoutes from './routes/teamChat.js';
 import billingRoutes, { webhookHandler } from './routes/billing.js';
 import { paddleWebhookHandler } from './services/billing/paddleBilling.js';
 import { polarWebhookHandler } from './services/billing/polarBilling.js';
@@ -294,6 +295,7 @@ export function createApp() {
   app.use('/api/automations', requireAuth, requireArea('sales'), automationRoutes);
   app.use('/api/ai', requireAuth, aiRoutes);
   app.use('/api/teams', teamRoutes); // invitation preview is public
+  app.use('/api/team-chat', teamChatRoutes);
   app.use('/api/admin/setup', requireAuth, adminSetupRoutes);
   app.use('/api/admin', requireAuth, adminRoutes);
   app.use('/api/settings', requireAuth, settingsRoutes);

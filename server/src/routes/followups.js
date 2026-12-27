@@ -3,7 +3,7 @@ import { prisma } from '../db.js';
 import { ah, notFound, badRequest } from '../lib/errors.js';
 import { parse, z, optStr, paginate, pageResult } from '../lib/validate.js';
 import { requirePermission } from '../middleware/auth.js';
-import { loadCarrier, canViewTeam, teamMemberIds } from '../lib/access.js';
+import { loadCarrier, canViewTeam, visibleMemberIds } from '../lib/access.js';
 import { logActivity } from '../lib/activity.js';
 import { onlySent } from '../services/carriers/normalize.js';
 import { addLocalDays, endOfUserDay, localParts, serverTimezone, startOfUserDay, zonedTimeToUtc, DEFAULT_TZ } from '../lib/timezones.js';
@@ -133,7 +133,7 @@ r.get('/', ah(async (req, res) => {
   const tz = req.user.timezone || DEFAULT_TZ; // Today/Upcoming split at the user's midnight, not the server's
   const owner = {};
   if (q.carrierId) owner.carrierId = (await loadCarrier(req.user, q.carrierId)).id;
-  else if (q.scope === 'team' && canViewTeam(req.user)) owner.userId = { in: await teamMemberIds(req.user) };
+  else if (q.scope === 'team' && canViewTeam(req.user)) owner.userId = { in: await visibleMemberIds(req.user) };
   else owner.userId = req.user.id;
 
   const and = [owner];

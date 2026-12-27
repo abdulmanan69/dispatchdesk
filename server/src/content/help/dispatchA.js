@@ -19,7 +19,7 @@ const TODAY = {
       title: 'Open the Today board',
       body: [
         { ol: [
-          'Click **Today** in the left menu, under Dispatch. The red number beside it counts the rows that need action now.',
+          'Click **Today** in the left menu. The red number beside it counts the rows that need action now.',
           'The **Check-call reminders** card sets how often the board asks you for a check call on a rolling load.',
           'The tabs split the board by kind of work. Each tab shows its count, and a tab is shown only when it has something in it.',
           'Rows are sorted into three groups: **Needs action now**, **Today** and **Coming up and paperwork**.',
@@ -172,7 +172,7 @@ const BROKERS = {
       title: 'Open the broker list',
       body: [
         { ol: [
-          'Click **Brokers** in the left menu, under Dispatch.',
+          'In the left menu, click **Dispatch** to open that group, then click **Brokers**.',
           'Click **Add broker** to save a new broker.',
           '**Post a truck to brokers** opens Post trucks, where you email your broker contacts about an empty truck.',
           'Type in the search box and press Enter to find a broker by name, contact, MC number, email or phone.',
@@ -564,7 +564,7 @@ const LOADS = {
       title: 'Open the Loads page',
       body: [
         { ol: [
-          'Click **Loads** in the left menu, under Dispatch.',
+          'In the left menu, click **Dispatch** to open that group, then click **Loads**.',
           'Click **New load** to record a load.',
           '**Rate calculator** opens the calculator to check a load before you book it. **Import rate con** fills a new load from a rate confirmation.',
           'The page has three tabs: **Loads**, **Dedicated lanes** and **Lane history**.',

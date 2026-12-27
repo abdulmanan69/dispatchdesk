@@ -19,7 +19,7 @@ const OPPORTUNITIES = {
     {
       title: 'Open Opportunities',
       body: [
-        { p: 'In the left menu, under **Sales**, click **Opportunities**.' },
+        { p: 'In the left menu, click **Sales** to open that group, then click **Opportunities**.' },
         { ol: [
           '**New opportunity** adds a carrier by hand.',
           'The four cards add up your deals. **Active opportunities** counts the Open, Negotiating and Trial ones. **Pipeline value / mo** is their estimated monthly value added together. **Weighted value / mo** multiplies each value by its probability. **Win rate** is won deals out of won plus lost.',

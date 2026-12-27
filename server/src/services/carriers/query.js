@@ -1,5 +1,5 @@
 import { z, optStr } from '../../lib/validate.js';
-import { ownerWhere, canViewTeam, isTeamLead, teamMemberIds } from '../../lib/access.js';
+import { ownerWhere, canViewTeam, isTeamLead, leadArea, visibleMemberIds, writableMemberIds } from '../../lib/access.js';
 import { digits } from './normalize.js';
 import { prisma } from '../../db.js';
 
@@ -50,7 +50,8 @@ export async function carrierWhere(user, f) {
   const and = [];
   // Records assigned to this user by a team lead are visible in "mine" too.
   if (scope === 'mine') and.push(user.teamMembership ? { OR: [base, { assignedToId: user.id }] } : base);
-  else and.push(base);
+  // A sales or dispatch team lead also sees the carriers handed to someone on their side.
+  else and.push(leadArea(user) ? { OR: [base, { assignedToId: { in: await writableMemberIds(user) } }] } : base);
   if (f.q) {
     const q = f.q.trim();
     const d = digits(q).replace(/^0+/, '');
@@ -167,10 +168,14 @@ export const yieldToLoop = () => new Promise((resolve) => setImmediate(resolve))
  */
 export async function accessChecker(user) {
   const viewTeam = canViewTeam(user);
-  const lead = isTeamLead(user);
-  const team = viewTeam || lead ? new Set(await teamMemberIds(user)) : new Set([user.id]);
-  const readable = (c) => c.ownerId === user.id || c.assignedToId === user.id || (viewTeam && team.has(c.ownerId));
-  const writable = (c) => readable(c) && (c.ownerId === user.id || c.assignedToId === user.id || (lead && team.has(c.ownerId)));
+  const lead = isTeamLead(user) || !!leadArea(user);
+  const side = !!leadArea(user);
+  const sees = viewTeam ? new Set(await visibleMemberIds(user)) : new Set([user.id]);
+  const edits = lead ? new Set(await writableMemberIds(user)) : new Set([user.id]);
+  // A side lead also has the carriers assigned to someone in their group.
+  const inGroup = (c) => side && !!c.assignedToId && edits.has(c.assignedToId);
+  const readable = (c) => c.ownerId === user.id || c.assignedToId === user.id || (viewTeam && sees.has(c.ownerId)) || inGroup(c);
+  const writable = (c) => readable(c) && (c.ownerId === user.id || c.assignedToId === user.id || (lead && edits.has(c.ownerId)) || inGroup(c));
   return { readable, writable };
 }
 

@@ -43,7 +43,7 @@ const SEQUENCES = [
     title: 'How to use Sequences',
     description: 'Set up a follow-up plan of calls, emails, texts and tasks in DispatchDesk, add carriers to it, and work each day’s steps. With screenshots.',
     published: '2026-12-22',
-    updated: '2026-12-22',
+    updated: '2026-12-27',
     feature: 'sequences',
     appPath: '/app/sequences',
     appLabel: 'Open Sequences',
@@ -53,7 +53,7 @@ const SEQUENCES = [
       {
         title: 'Open Sequences',
         body: [
-          { p: 'In the left menu, under **Sales**, click **Sequences**.' },
+          { p: 'In the left menu, click **Sequences**. The page has two tabs. **Running** lists who is due today in the sequence you are working. **All sequences** holds your sequences as cards. Click **All sequences**.' },
           { ol: [
             'Click **New sequence** to make one.',
             'Each sequence card shows its steps by day. **Start** opens today’s work for that sequence in the Power dialer.',
@@ -124,7 +124,15 @@ const SEQUENCES = [
       {
         title: 'Work today’s steps',
         body: [
-          { p: 'Each morning, open the **Power dialer**:' },
+          { p: 'Each morning, open **Sequences**. The **Running** tab lists everyone due today in dial order, with the carrier, the contact, the truck type, the local time and the step that is due. When you run more than one sequence, pick one in the list above the table.' },
+          { ul: [
+            '**Dial** starts the call from your click, through your own phone service. **Log** saves what happened on the call.',
+            '**Skip** moves the carrier to the next step without doing this one.',
+            'A text or task step has **Done**. An email step has **Open**, which opens it in the Power dialer.',
+            'The same people are listed under **Dial order** in the left menu, so you can see who is next from any page.',
+            'The call button in the bottom right corner opens a small call panel for the next carrier, with **Dial**, **Log** and **Skip step**. It stays in place while you move between pages.',
+          ] },
+          { p: 'To go through them one by one on a full screen, click **Start due today**. It opens the **Power dialer**:' },
           { ol: [
             'Pick your sequence. Everyone due today is lined up, with their local time.',
             'Press **Start** and work them one by one. Every call starts from your click, through your own phone service (Google Voice, RingCentral, 8x8, Dialpad or your phone app).',
@@ -200,7 +208,7 @@ const ORDER = [
   'how-to-use-email', 'how-to-detect-replies-and-bounces', 'how-to-approve-ai-written-emails', 'how-to-manage-your-do-not-email-list', 'how-to-use-templates', 'how-to-use-merge-fields',
   'how-to-use-automations', 'how-to-use-the-ai-dispatcher', 'how-to-use-the-knowledge-base', 'how-to-add-your-own-ai-key',
   // Grow
-  'how-to-use-training', 'how-to-use-the-community', 'how-to-use-teams', 'how-to-set-team-roles-and-work-areas', 'how-to-hand-signed-carriers-to-dispatchers',
+  'how-to-use-training', 'how-to-use-the-community', 'how-to-use-teams', 'how-to-set-team-roles-and-work-areas', 'how-to-hand-signed-carriers-to-dispatchers', 'how-to-use-team-chat',
   // Account
   'how-to-pay-for-a-plan', 'how-to-use-the-free-trial', 'how-to-use-the-partner-program', 'how-to-use-settings', 'how-to-set-up-notifications', 'how-to-connect-your-calendar',
   'how-to-secure-your-account', 'how-to-export-or-delete-your-account', 'how-to-install-the-browser-extension', 'how-to-call-from-any-website-with-the-extension',

@@ -21,7 +21,7 @@ export const ARTICLES = [
       {
         title: 'Open the Pipeline',
         body: [
-          { p: 'In the left menu, under **Sales**, click **Pipeline**.' },
+          { p: 'In the left menu, click **Pipeline**.' },
           { ol: [
             '**Board** shows the stages as columns of cards. **Table** shows the same carriers as rows. The page remembers your choice in this browser.',
             'Type a name, MC number or DOT number in the filter, then press Enter or click outside the box.',
@@ -133,7 +133,7 @@ export const ARTICLES = [
       {
         title: 'Open Prospecting',
         body: [
-          { p: 'In the left menu, under **Sales**, click **Prospecting**.' },
+          { p: 'In the left menu, click **Sales** to open that group, then click **Prospecting**.' },
           { ol: [
             '**Today’s calls** is the work list. **Prospect lists** holds your saved lists of carriers.',
             'Four counters: **Due today**, **Overdue**, **Callable right now** (carriers inside calling hours at this moment) and **Calls logged today**, with a count for each outcome.',
@@ -367,7 +367,7 @@ export const ARTICLES = [
       {
         title: 'Open the Power dialer',
         body: [
-          { p: 'In the left menu, under **Sales**, click **Power dialer**. The start screen shows who you are about to work.' },
+          { p: 'In the left menu, click **Sales** to open that group, then click **Power dialer**. The start screen shows who you are about to work.' },
           { ol: [
             '**Who to work**: the source of the session.',
             'Each carrier with the reason it is here, its local time and a note about calling now, such as **Prime window**, **Good window** or **After hours locally**.',
@@ -553,7 +553,7 @@ export const ARTICLES = [
       {
         title: 'Open Call scripts',
         body: [
-          { p: 'In the left menu, under **Sales**, click **Call scripts**. A new account has no scripts yet.' },
+          { p: 'In the left menu, click **Sales** to open that group, then click **Call scripts**. A new account has no scripts yet.' },
           { ol: [
             '**Add starter scripts** adds seven ready-made scripts to your library.',
             '**New script** starts an empty one.',
@@ -994,7 +994,7 @@ export const ARTICLES = [
       {
         title: 'Open Follow-ups',
         body: [
-          { p: 'In the left menu, under **Sales**, click **Follow-ups**.' },
+          { p: 'In the left menu, click **Follow-ups**.' },
           { ol: [
             'Four tabs with counts: **Overdue**, **Today**, **Upcoming** and **Done**.',
             '**Layout** switches between **List** and **Week**.',

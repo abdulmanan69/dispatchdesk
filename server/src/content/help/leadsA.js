@@ -20,7 +20,7 @@ const LEAD_GENERATOR = {
     {
       title: 'Open the Lead generator',
       body: [
-        { p: 'In the left menu, under **Leads**, click **Lead generator**.' },
+        { p: 'In the left menu, click **Lead generator**.' },
         { ol: [
           'Click **New generator** to make one.',
           'The card at the top shows **Leads generated this month** and **Generator profiles** (how many generators you have) against your plan’s limits, and whether your plan includes scheduled runs.',
@@ -370,7 +370,7 @@ const CARRIER_CHECK = {
     {
       title: 'Open Carrier check and search',
       body: [
-        { p: 'In the left menu, under **Leads**, click **Carrier check**.' },
+        { p: 'In the left menu, click **Leads** to open that group, then click **Carrier check**.' },
         { ol: [
           '**Search** looks up one carrier.',
           '**Bulk check** takes a list of numbers. See [How to check many carriers at once](/help/how-to-bulk-check-carriers).',
@@ -523,7 +523,7 @@ const BULK_CHECK = {
     {
       title: 'Paste your numbers',
       body: [
-        { p: 'In the left menu, under **Leads**, click **Carrier check**.' },
+        { p: 'In the left menu, click **Leads** to open that group, then click **Carrier check**.' },
         { ol: [
           'Click the **Bulk check** tab.',
           'Paste or type your numbers, one per line. Commas, semicolons and tabs work too, so you can paste a column from a spreadsheet.',
@@ -586,7 +586,7 @@ const FIND_CARRIERS = {
     {
       title: 'Open Find carriers',
       body: [
-        { p: 'In the left menu, under **Leads**, click **Find carriers**.' },
+        { p: 'In the left menu, click **Leads** to open that group, then click **Find carriers**.' },
         { ol: [
           'The labels at the top show the data sources and whether they are available.',
           '**Search the census** is where you set your search.',
@@ -734,7 +734,7 @@ const NEW_AUTHORITY = {
     {
       title: 'Open New authority',
       body: [
-        { p: 'In the left menu, under **Leads**, click **New authority**.' },
+        { p: 'In the left menu, click **Leads** to open that group, then click **New authority**.' },
         { ol: [
           'The card at the top holds the time window and the filters.',
           'The list below stays empty until you pick a state. It shows **Pick a state**.',
@@ -935,7 +935,7 @@ const IMPORT_CSV = {
     {
       title: 'Open Import CSV',
       body: [
-        { p: 'In the left menu, under **Leads**, click **Import CSV**. You can also click **Import** on the **Carrier list** page.' },
+        { p: 'In the left menu, click **Leads** to open that group, then click **Import CSV**. You can also click **Import** on the **Carrier list** page.' },
         { ol: [
           '**Download template** saves an empty CSV file with the right column names.',
           '**Upload** is where you choose your file and the two options.',

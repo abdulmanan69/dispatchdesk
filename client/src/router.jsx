@@ -115,6 +115,7 @@ export const router = createBrowserRouter([
         { path: 'community', lazy: page(() => import('./pages/community/CommunityFeed.jsx')) },
         { path: 'community/:id', lazy: page(() => import('./pages/community/PostDetail.jsx')) },
         { path: 'team', lazy: page(() => import('./pages/team/Team.jsx')) },
+        { path: 'chat', lazy: page(() => import('./pages/team/TeamChat.jsx')) },
         // Account
         { path: 'billing', lazy: page(() => import('./pages/account/Billing.jsx')) },
         { path: 'partner', lazy: page(() => import('./pages/account/Partner.jsx')) },

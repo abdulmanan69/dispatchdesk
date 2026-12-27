@@ -20,7 +20,7 @@ const fleetMap = {
       body: [
         { p: 'The page has a truck list on the left and the map on the right. Your customers appear here on their own. So does any other carrier once it has a truck status, a position, a trip or a live location link.' },
         { ol: [
-          'Click **Fleet map** in the sidebar.',
+          'In the left menu, click **Dispatch** to open that group, then click **Fleet map**.',
           'Use **Find trucks near** to rank trucks around a pickup, or **Plan a trip** to plan the next trip for a truck.',
           'Click a status box (**Available**, **Loaded**, **Off duty**, **Maintenance**, **No status**) to show only those trucks in the list and on the map. Click it again to clear it. You can turn on more than one.',
           'The truck list. Click a truck to open it on the map.',
@@ -565,7 +565,7 @@ const checkCalls = {
     {
       title: 'See which loads are due on Today',
       body: [
-        { p: 'Open **Today** in the sidebar. Loads that are due sit under **Needs action now** and in the **Check calls** tab.' },
+        { p: 'Open **Today** in the left menu. Loads that are due sit under **Needs action now** and in the **Check calls** tab.' },
         { ol: [
           'The **Check-call reminders** switch turns the reminders on or off. Next to it, choose how long a load in transit may go without contact: every 1, 2, 3, 4, 6, 8 or 12 hours. This setting is your own.',
           'A load that is due shows the truck, the time of the last update and the lane.',

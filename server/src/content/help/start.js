@@ -100,12 +100,14 @@ export const ARTICLES = [
       {
         title: 'Find your way around the menu',
         body: [
-          { p: 'The menu on the left holds every page. It is grouped in the order you work: find carriers, sell, dispatch.' },
+          { p: 'The menu on the left holds every page. The pages you use every day sit at the top: **Dashboard**, **Carrier list**, **Sequences**, **Follow-ups**, **Pipeline**, **Customers**, **Today** and **Lead generator**. On a team, **Team chat** is there too.' },
+          { p: 'Everything else is in the groups below them. A group is closed until you click its name. Click the name again to close it. DispatchDesk remembers which groups you left open, and it opens a group by itself when you are on one of its pages.' },
+          { p: 'While a sequence has calls due, the **Dial order** list under the groups shows who to call next. See [How to use sequences](/help/how-to-use-sequences).' },
           { ol: [
             '**Dashboard** is your home page with your numbers.',
-            '**Leads**: Lead generator, Find carriers, Carrier check, Carrier list, Market, New authority and Import CSV.',
-            '**Sales**: Pipeline, Prospecting, Power dialer, Call scripts, Sequences, Follow-ups, Opportunities and Customers.',
-            '**Dispatch**: Today, Brokers, Fleet map, Loads, Invoices, Reports, Post trucks, Rate calculator and Dispatch tools.',
+            '**Leads**: Find carriers, Carrier check, Market, New authority and Import CSV.',
+            '**Sales**: Prospecting, Power dialer, Call scripts and Opportunities.',
+            '**Dispatch**: Brokers, Fleet map, Loads, Invoices, Reports, Post trucks, Rate calculator and Dispatch tools.',
             '**Outreach**: Email, Templates, Automations and AI dispatcher.',
             '**Grow**: Training, Community and Team.',
             '**Account**: Billing, Settings and Browser extension.',
@@ -114,7 +116,7 @@ export const ARTICLES = [
           ] },
           { img: img('getting-started', '08-menu.jpg', 960, 2685, 'The left menu with Dashboard, the Leads, Sales, Dispatch, Outreach, Grow and Account groups, the four time zone clocks and the collapse button marked') },
           { ul: [
-            'A number next to **Prospecting**, **Follow-ups** or **Today** is work that is waiting. A red number on Follow-ups means something is overdue. A red number on Today means something needs action now.',
+            'A number next to **Sequences**, **Follow-ups**, **Today** or **Prospecting** is work that is waiting. A closed group shows the total of its pages. A red number on Follow-ups means something is overdue. A red number on Today means something needs action now.',
             'Under the clocks, **Leads saved today** shows how many leads you saved today against your plan’s daily limit. Click it to open Billing.',
             'During your trial, a chip at the bottom shows the days left with an **Upgrade** link.',
             'On a phone, the menu is hidden. Tap the menu button at the top left to open it.',

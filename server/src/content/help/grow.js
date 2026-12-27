@@ -6,13 +6,13 @@ const HANDOFF = {
   slug: 'how-to-hand-signed-carriers-to-dispatchers',
   group: 'grow',
   title: 'How to hand signed carriers to a dispatcher',
-  description: 'On a DispatchDesk team, carriers that sales signs wait in To assign until the owner or a manager picks a dispatcher. Step by step, with screenshots.',
+  description: 'On a DispatchDesk team, carriers that sales signs wait in To assign until the owner, a manager or the dispatch team lead picks a dispatcher. With screenshots.',
   published: '2026-12-23',
   updated: '2026-12-23',
   feature: 'teams',
   appPath: '/app/team?tab=assign',
   appLabel: 'Open To assign',
-  intro: 'On a team, the person who signs a carrier is often not the person who dispatches it. When a salesperson signs a carrier, DispatchDesk puts it in the **To assign** list on the Team page. The owner or a manager picks a dispatcher there, and both people are told.',
+  intro: 'On a team, the person who signs a carrier is often not the person who dispatches it. When a salesperson signs a carrier, DispatchDesk puts it in the **To assign** list on the Team page. The owner, a manager or the dispatch team lead picks a dispatcher there, and both people are told.',
   lead: 'The orange numbers in each screenshot match the numbered steps above it.',
   steps: [
     {
@@ -45,19 +45,19 @@ const HANDOFF = {
     {
       title: 'Open To assign',
       body: [
-        { p: 'The owner and every manager get a notification when a carrier needs a dispatcher. The person who signed it does not get one for their own carrier.' },
+        { p: 'The owner, every manager and the dispatch team lead get a notification when a carrier needs a dispatcher. The person who signed it does not get one for their own carrier.' },
         { ol: [
           'Click the bell at the top of the app.',
           'The notification names the carrier and who signed it. Click it to go straight to **To assign**.',
         ] },
         { img: img('how-to-hand-signed-carriers-to-dispatchers', '04-notification.jpg', 1280, 660, 'The Notifications list with a notice that a carrier needs a dispatcher marked') },
-        { p: 'You can also start from the Team page. Click **Team** in the menu on the left.' },
+        { p: 'You can also start from the Team page. In the left menu, click **Grow** to open that group, then click **Team**.' },
         { ol: [
           'The yellow bar shows how many signed carriers are waiting. Click **Assign**.',
           'Or click the **To assign** tab. The number next to it is the number of carriers waiting.',
         ] },
         { img: img('how-to-hand-signed-carriers-to-dispatchers', '05-banner.jpg', 1280, 406, 'The Team page with the bar that counts signed carriers waiting for a dispatcher and the To assign tab marked') },
-        { note: 'Only the owner and managers see the yellow bar and the **To assign** tab.' },
+        { note: 'Only the owner, managers and the dispatch team lead see the yellow bar and the **To assign** tab.' },
       ],
     },
     {
@@ -108,7 +108,7 @@ const HANDOFF = {
     },
   ],
   goodToKnow: [
-    'Only the owner and managers can assign carriers. Both the owner and a manager can change **Carriers sales signs go to**.',
+    'Only the owner, managers and the dispatch team lead can assign carriers. Both the owner and a manager can change **Carriers sales signs go to**.',
     'If the owner, a manager or a dispatcher moves a salesperson’s carrier to **Customer**, the salesperson who owns the carrier still gets the **Signed by** credit.',
     'With **The next dispatcher in turn** chosen, a carrier still goes to **To assign** when no member other than the owner and managers has the Dispatch tools.',
     'A carrier that is already waiting cannot be sent again. **Hand to dispatch** is hidden while it waits and after a dispatcher has it.',
@@ -134,16 +134,18 @@ const ROLES = {
     {
       title: 'Choose a role',
       body: [
-        { p: 'Click **Team** in the menu on the left. The **Members** table lists everyone on the team.' },
+        { p: 'In the left menu, click **Grow** to open that group, then click **Team**. The **Members** table lists everyone on the team.' },
         { ol: [
           'Open the list in the **Role** column of the member you want to change.',
-          'Choose **Sales**, **Dispatcher** or **Manager**. The change is saved right away.',
+          'Choose **Sales**, **Sales team lead**, **Dispatcher**, **Dispatch team lead** or **Manager**. The change is saved right away. Only the owner sees the two team lead roles and **Manager** in the list.',
           'The **Owner** badge cannot be changed here. To hand the team to someone else, use **Make owner** on their row.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '01-role.jpg', 1280, 944, 'The Members table with the Role list of one member open, showing Sales, Dispatcher and Manager, and the Owner badge marked') },
+        { img: img('how-to-set-team-roles-and-work-areas', '01-role.jpg', 1280, 944, 'The Members table with the Role list of one member open, showing the roles from Sales to Manager, and the Owner badge marked') },
         { ul: [
           '**Sales** finds and signs carriers. This role starts with the **Leads & sales** tools.',
+          '**Sales team lead** leads the salespeople. They see and work the carriers of the members who have the **Leads & sales** tools, and they see those members in the **Overview** tab. This role starts with the **Leads & sales** tools.',
           '**Dispatcher** dispatches signed carriers. This role starts with the **Dispatch** tools.',
+          '**Dispatch team lead** leads the dispatchers. They hand signed carriers to dispatchers in the **To assign** tab, they see and work the carriers of the members who have the **Dispatch** tools, and they see those members in the **Overview** tab. This role starts with the **Dispatch** tools.',
           '**Manager** sees the team, assigns carriers, and sets roles and tools. A manager always has all tools.',
           '**Owner** is the person who created the team. The owner has all tools and can do everything a manager can, plus the owner-only settings.',
         ] },
@@ -215,7 +217,8 @@ const ROLES = {
   ],
   goodToKnow: [
     'The owner and managers can change roles and tools. Nobody can change their own role or tools.',
-    'Only the owner can make someone a manager, change a manager’s role or remove a manager.',
+    'Only the owner can make someone a manager or a team lead, change the role of a manager or a team lead, or remove one.',
+    'A team lead does not see the carriers of the owner, of a manager or of the other side of the team, and cannot change roles, tools or team settings.',
     'A member with **Manages members** who is not a manager cannot change roles or tools.',
     'You can turn both chips off for a member. They then keep only the shared pages.',
     'Tools are more than a menu setting. The main tools of a set that is turned off, such as loads, invoices, the lead generator and automations, are also refused if the member tries to reach them another way.',
@@ -243,16 +246,17 @@ const INVITE = {
     {
       title: 'Send the invitation',
       body: [
-        { p: 'Click **Team** in the menu on the left. If you do not have a team yet, create one first: see [How to set up and manage a team](/help/how-to-use-teams).' },
+        { p: 'In the left menu, click **Grow** to open that group, then click **Team**. If you do not have a team yet, create one first: see [How to set up and manage a team](/help/how-to-use-teams).' },
         { ol: [
           'Stay on the **Members** tab. The **Invite someone** card is at the top.',
           'Type the person’s email address under **Email**. Use the address they will sign in with.',
-          'Choose a **Role**: **Sales**, **Dispatcher** or **Manager**. Then click **Send invite**.',
+          'Choose a **Role**: **Sales**, **Sales team lead**, **Dispatcher**, **Dispatch team lead** or **Manager**. Then click **Send invite**.',
         ] },
         { img: img('how-to-invite-your-team', '01-invite-form.jpg', 1280, 713, 'The Invite someone card on the Team page with the Members tab, the Email field and the open Role list marked') },
         { ul: [
           '**Sales** finds and signs carriers and starts with the Leads & sales tools.',
           '**Dispatcher** dispatches signed carriers and starts with the Dispatch tools.',
+          '**Sales team lead** leads the salespeople and **Dispatch team lead** leads the dispatchers. Each sees the carriers and numbers of their own side. Only the owner sees these two choices.',
           '**Manager** sees the team, assigns carriers, and sets roles and tools. Only the owner sees this choice.',
         ] },
         { p: 'You can change the role and the tools later. See [How to set roles and work areas for team members](/help/how-to-set-team-roles-and-work-areas).' },
@@ -328,7 +332,7 @@ const INVITE = {
     },
   ],
   goodToKnow: [
-    'The owner, managers and members with **Manages members** turned on can invite people. Only the owner can invite a manager.',
+    'The owner, managers and members with **Manages members** turned on can invite people. Only the owner can invite a manager or a team lead.',
     'The invitation is tied to the email address. A person signed in with another address sees a message that asks them to log in with the invited email.',
     'A person can be in one team at a time. Someone who is already in a team has to leave it before they can accept.',
     'There can be one open invitation per email address. To send it again, revoke the open one first.',
@@ -357,7 +361,7 @@ const TEAMS = {
       body: [
         { p: 'Until you are in a team, the Team page shows a **Create a team** card and your own **Leaderboard**.' },
         { ol: [
-          'Click **Team** in the menu on the left, under **Grow**.',
+          'In the left menu, click **Grow** to open that group, then click **Team**.',
           'Type a **Team name**, for example your company name.',
           'Click **Create team**. You become the owner.',
         ] },
@@ -376,7 +380,7 @@ const TEAMS = {
           '**Invite someone** adds a person by email. See [How to invite your team](/help/how-to-invite-your-team).',
         ] },
         { img: img('how-to-use-teams', '02-team-page.jpg', 1280, 900, 'The Team page of an owner with the line under the team name, the yellow bar, the tabs and the Invite someone card marked') },
-        { note: '**To assign**, **Overview** and the yellow bar are for the owner and managers. Other members do not see them.' },
+        { note: '**To assign** and the yellow bar are for the owner, managers and the dispatch team lead. **Overview** is for the owner, managers and the two team leads; a team lead sees only the members of their own side there. Other members do not see these tabs.' },
       ],
     },
     {
@@ -384,7 +388,7 @@ const TEAMS = {
       body: [
         { p: 'The **Members** table has one row per person, with their name, email address and last login.' },
         { ol: [
-          '**Role**: Sales, Dispatcher or Manager.',
+          '**Role**: Sales, Sales team lead, Dispatcher, Dispatch team lead or Manager.',
           '**Tools**: click a chip to turn **Leads & sales** or **Dispatch** on or off for that member.',
           '**Sees team data**: lets the member see the other members’ carriers and activity.',
           '**Manages members**: lets the member invite and remove people. Only the owner can set this.',
@@ -544,7 +548,7 @@ const TEAMS = {
   ],
   goodToKnow: [
     'The owner can do everything. A manager can invite salespeople and dispatchers, set roles and tools, assign carriers, remove salespeople and dispatchers, and change the team name, the handoff choice and the team board switch.',
-    'Only the owner can make or remove a manager, set **Manages members**, change who sees what, transfer ownership and delete the team.',
+    'Only the owner can make or remove a manager or a team lead, set **Manages members**, change who sees what, transfer ownership and delete the team.',
     'When you make someone else the owner, the new owner controls billing and roles.',
     '**Last 7 days** on the Overview and the Team board counts back 7 days from now. It is not the calendar week.',
     'A member who leaves keeps their own account. With **Work stays with the team when someone leaves** on, the carriers they added while in the team go to the owner.',
@@ -570,7 +574,7 @@ const TRAINING = {
       title: 'Open Training',
       body: [
         { ol: [
-          'In the left menu, under **Grow**, click **Training**.',
+          'In the left menu, click **Grow** to open that group, then click **Training**.',
           'The cards at the top count your progress: **Lessons completed**, **Courses started** and **Courses completed** out of all courses.',
           '**Continue where you left off** shows up once you have started a course and not finished it.',
           '**All courses** lists every course you can take.',
@@ -683,7 +687,7 @@ const COMMUNITY = {
       title: 'Open the Community',
       body: [
         { ol: [
-          'In the left menu, under **Grow**, click **Community**.',
+          'In the left menu, click **Grow** to open that group, then click **Community**.',
           '**New post** starts a new discussion.',
           '**Search discussions** looks through the titles and the text of all posts.',
           'The sort list switches between **Newest** and **Most discussed**.',
@@ -818,4 +822,81 @@ const COMMUNITY = {
   related: ['how-to-use-training', 'how-to-use-teams'],
 };
 
-export const ARTICLES = [INVITE, TRAINING, COMMUNITY, TEAMS, ROLES, HANDOFF];
+const CHAT = {
+  slug: 'how-to-use-team-chat',
+  group: 'grow',
+  title: 'How to use team chat',
+  description: 'Message your DispatchDesk team inside the CRM: one channel for everyone, one for sales, one for dispatch, and private messages between two members.',
+  published: '2026-12-27',
+  updated: '2026-12-27',
+  feature: 'teams',
+  appPath: '/app/chat',
+  appLabel: 'Open Team chat',
+  intro: 'Team chat lets the people on your team write to each other without leaving DispatchDesk. There is a channel for the whole team, a channel for each side of the team, and a private conversation with each member. Only members of your team can read the messages.',
+  lead: 'The orange numbers in each screenshot match the numbered steps above it.',
+  steps: [
+    {
+      title: 'Open Team chat',
+      body: [
+        { p: 'Team chat is for teams. The **Team chat** row shows in the left menu as soon as you are on a team. If you are not on one yet, see [How to set up and manage a team](/help/how-to-use-teams).' },
+        { ol: [
+          'Click **Team chat** in the left menu. A number next to it counts the messages you have not read.',
+          'The first channel carries your team name. Everyone on the team reads it.',
+          '**Sales** is for the members who have the **Leads & sales** tools. **Dispatch** is for the members who have the **Dispatch** tools. The owner and managers are in both. You see only the channels you are in.',
+          '**People** lists your teammates. Click a name to write to that person in private.',
+        ] },
+        { img: img('how-to-use-team-chat', '01-open-team-chat.jpg', 1280, 800, 'The Team chat page with the Team chat row in the left menu, the team channel, the Sales and Dispatch channels and a teammate under People marked') },
+      ],
+    },
+    {
+      title: 'Send a message',
+      body: [
+        { ol: [
+          'Click the channel you want to write in. Its name and who reads it show at the top of the conversation.',
+          'Type in the message box at the bottom. Press Shift and Enter together to start a new line.',
+          'Click **Send**, or press Enter.',
+        ] },
+        { img: img('how-to-use-team-chat', '02-send-a-message.jpg', 1280, 800, 'The team channel with a message typed in the message box and the channel, the message box and the Send button marked') },
+        { ul: [
+          'New messages from your teammates show by themselves within a few seconds. You do not need to reload the page.',
+          'A channel with unread messages shows a number on its row, and its name turns bold.',
+          'In a long conversation, click **Earlier messages** at the top to load older ones.',
+        ] },
+      ],
+    },
+    {
+      title: 'Write to one person in private',
+      body: [
+        { ol: [
+          'Click the person under **People**. Their role shows under their name until the first message is sent.',
+          'The line at the top says the conversation is private. Only the two of you can read it. The owner and managers cannot.',
+          'Type your message and press Enter.',
+        ] },
+        { img: img('how-to-use-team-chat', '03-private-message.jpg', 1280, 800, 'A private conversation with a teammate, with their row under People, the private line at the top and the message box marked') },
+      ],
+    },
+    {
+      title: 'Delete a message',
+      body: [
+        { p: 'Move the mouse over one of your own messages. A bin button shows at the right end of the row.' },
+        { ol: [
+          'Click the bin to delete the message. It is removed for everyone right away and cannot be brought back.',
+        ] },
+        { img: img('how-to-use-team-chat', '04-delete-a-message.jpg', 1280, 800, 'The team channel with the mouse over one of your own messages and the delete button at the end of the row marked') },
+        { note: 'The owner and managers also see the bin on other people’s messages in the team, **Sales** and **Dispatch** channels. Nobody can delete another person’s private message.' },
+      ],
+    },
+  ],
+  goodToKnow: [
+    'Team chat needs a team. A person who leaves the team or is removed loses the chat at the same moment.',
+    'Which side channels you see follows your tools. If a manager turns **Dispatch** on for you on the Team page, the **Dispatch** channel shows for you too.',
+    'A message can be up to 2,000 characters long.',
+    'Chat does not send email or a notification. The number next to **Team chat** in the left menu is how you see that something is new.',
+    'After a free trial ends without a plan, you can still read the chat but you cannot send messages.',
+    'On a phone, the list of conversations shows first. Tap one to open it, and tap **Back** to return to the list.',
+  ],
+  related: ['how-to-use-teams', 'how-to-set-team-roles-and-work-areas', 'how-to-invite-your-team'],
+};
+
+
+export const ARTICLES = [INVITE, TRAINING, COMMUNITY, TEAMS, ROLES, HANDOFF, CHAT];

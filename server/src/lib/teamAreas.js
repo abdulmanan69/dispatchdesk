@@ -11,8 +11,12 @@ import { HttpError } from './errors.js';
 export const AREAS = ['sales', 'dispatch'];
 export const AREA_LABEL = { sales: 'Leads & sales', dispatch: 'Dispatch' };
 /** The areas a member starts with for each team role. */
-export const ROLE_AREAS = { sales: ['sales'], dispatcher: ['dispatch'] };
-export const TEAM_ROLES = ['owner', 'manager', 'sales', 'dispatcher'];
+export const ROLE_AREAS = { sales: ['sales'], sales_lead: ['sales'], dispatcher: ['dispatch'], dispatch_lead: ['dispatch'] };
+export const TEAM_ROLES = ['owner', 'manager', 'sales_lead', 'sales', 'dispatch_lead', 'dispatcher'];
+/** Roles the owner or a manager can give a member (the owner is made by transfer). */
+export const MEMBER_ROLES = ['manager', 'sales_lead', 'sales', 'dispatch_lead', 'dispatcher'];
+/** Team leads of one side: the work area whose members they lead. */
+export const LEAD_AREA = { sales_lead: 'sales', dispatch_lead: 'dispatch' };
 
 export const parseAreas = (s) => [...new Set(String(s || '').split(',').map((x) => x.trim()).filter((a) => AREAS.includes(a)))];
 export const formatAreas = (list) => AREAS.filter((a) => list.includes(a)).join(',');

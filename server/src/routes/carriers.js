@@ -6,7 +6,7 @@ import { prisma } from '../db.js';
 import { ah, badRequest, conflict, notFound, forbidden } from '../lib/errors.js';
 import { parse, z, optStr, optEmail, optInt, optDate, reqStr, paginate, pageResult, pageQuery } from '../lib/validate.js';
 import { requirePermission, hasPermission, refuseApiToken } from '../middleware/auth.js';
-import { loadCarrier, teamMemberIds, isTeamLead } from '../lib/access.js';
+import { loadCarrier, teamMemberIds, isTeamLead, leadArea, writableMemberIds } from '../lib/access.js';
 import { logActivity } from '../lib/activity.js';
 import { assertLimit } from '../lib/plans.js';
 import { audit } from '../lib/audit.js';
@@ -113,12 +113,15 @@ async function assertAssignable(user, assigneeId) {
   if (!assigneeId || assigneeId === user.id) return;
   const ids = await teamMemberIds(user);
   if (!ids.includes(assigneeId)) throw badRequest('You can only assign carriers to yourself or members of your team');
-  if (!isTeamLead(user)) throw forbidden('Only team owners and managers can assign carriers to other members');
+  if (isTeamLead(user)) return;
+  // A sales or dispatch team lead assigns inside their own side.
+  if (leadArea(user) && (await writableMemberIds(user)).includes(assigneeId)) return;
+  throw forbidden(leadArea(user) ? 'You can assign carriers to the members of your side of the team' : 'Only team owners, managers and team leads can assign carriers to other members');
 }
 
 /** Users this user may assign carriers to. */
 r.get('/meta/assignees', ah(async (req, res) => {
-  const ids = isTeamLead(req.user) ? await teamMemberIds(req.user) : [req.user.id];
+  const ids = isTeamLead(req.user) || leadArea(req.user) ? await writableMemberIds(req.user) : [req.user.id];
   const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true }, orderBy: { name: 'asc' } });
   res.json({ items: users });
 }));

@@ -6,8 +6,8 @@ import { parse, z, reqStr, reqEmail, pageQuery, paginate, pageResult } from '../
 import { randomToken, sha256 } from '../lib/crypto.js';
 import { audit } from '../lib/audit.js';
 import { logActivity, notify } from '../lib/activity.js';
-import { canViewTeam, loadCarrier } from '../lib/access.js';
-import { AREAS, ROLE_AREAS, formatAreas, memberAreas } from '../lib/teamAreas.js';
+import { canViewTeam, loadCarrier, visibleMemberIds } from '../lib/access.js';
+import { AREAS, LEAD_AREA, MEMBER_ROLES, ROLE_AREAS, formatAreas, memberAreas } from '../lib/teamAreas.js';
 import { assignHandoff, keepTeamWork, listHandoffs, queueHandoff } from '../services/teamHandoff.js';
 import { requireAuth, requirePermission, invalidateUserSessions, avatarUrl } from '../middleware/auth.js';
 import { invalidatePlans } from '../lib/plans.js';
@@ -75,6 +75,12 @@ async function stopCrossMemberWork(userId, otherIds) {
 }
 
 const isLead = (m) => m.role === 'owner' || m.role === 'manager';
+/** The side a sales or dispatch team lead runs, or null. */
+const sideOf = (m) => LEAD_AREA[m.role] || null;
+/** Who hands signed carriers to dispatchers: the owner, managers and the dispatch team lead. */
+const canAssign = (m) => isLead(m) || m.role === 'dispatch_lead';
+/** Roles only the owner gives or takes away: managers and the two team leads. */
+const OWNER_GIVEN = ['manager', 'sales_lead', 'dispatch_lead'];
 const canManage = (m) => isLead(m) || m.canManageMembers;
 
 function maskEmail(email) {
@@ -150,8 +156,8 @@ r.get('/mine', ah(async (req, res) => {
     },
     me: {
       role: m.role, canViewTeamData: m.canViewTeamData, canManageMembers: m.canManageMembers, canManage: canManage(m), canViewTeam: canViewTeam({ teamMembership: m }),
-      isLead: isLead(m), areas: memberAreas(m),
-      toAssign: isLead(m) ? await prisma.carrier.count({ where: { handoffStatus: 'pending', ownerId: { in: members.map((x) => x.userId) } } }) : 0,
+      isLead: isLead(m), leadArea: sideOf(m), canAssign: canAssign(m), areas: memberAreas(m),
+      toAssign: canAssign(m) ? await prisma.carrier.count({ where: { handoffStatus: 'pending', ownerId: { in: members.map((x) => x.userId) } } }) : 0,
     },
     seats,
     members: members.map(serializeMember),
@@ -225,8 +231,8 @@ r.post('/transfer', ah(async (req, res) => {
 r.post('/invitations', ah(async (req, res) => {
   const m = await requireMembership(req);
   if (!canManage(m)) throw forbidden('You do not have permission to invite members');
-  const body = parse(z.object({ email: reqEmail, role: z.enum(['manager', 'sales', 'dispatcher']).default('dispatcher') }), req.body);
-  if (body.role === 'manager' && m.role !== 'owner') throw forbidden('Only the owner can invite managers');
+  const body = parse(z.object({ email: reqEmail, role: z.enum(MEMBER_ROLES).default('dispatcher') }), req.body);
+  if (OWNER_GIVEN.includes(body.role) && m.role !== 'owner') throw forbidden('Only the owner can invite managers and team leads');
   const existingUser = await prisma.user.findUnique({ where: { email: body.email }, include: { teamMembership: true } });
   if (existingUser?.teamMembership?.teamId === m.teamId) throw conflict('That person is already a member of this team');
   const pending = await prisma.invitation.findFirst({ where: { teamId: m.teamId, email: body.email, status: 'pending', expiresAt: { gt: new Date() } } });
@@ -300,17 +306,17 @@ r.patch('/members/:userId', ah(async (req, res) => {
   const m = await requireMembership(req);
   if (!canManage(m)) throw forbidden();
   const body = parse(z.object({
-    role: z.enum(['manager', 'sales', 'dispatcher']).optional(), canViewTeamData: z.boolean().optional(), canManageMembers: z.boolean().optional(),
+    role: z.enum(MEMBER_ROLES).optional(), canViewTeamData: z.boolean().optional(), canManageMembers: z.boolean().optional(),
     areas: z.array(z.enum(AREAS)).max(AREAS.length).optional(),
   }), req.body);
   const target = await prisma.teamMember.findFirst({ where: { teamId: m.teamId, userId: String(req.params.userId) } });
   if (!target) throw notFound('Member not found');
   if (target.role === 'owner') throw forbidden('The owner\'s role cannot be changed. Transfer ownership instead.');
   if (target.userId === req.user.id && m.role !== 'owner') throw forbidden('You cannot change your own permissions');
-  // Managers move people between sales and dispatch and set their work areas; making or unmaking a manager, and
-  // member-management rights, stay with the owner.
-  const managerChange = body.role !== undefined && (body.role === 'manager' || target.role === 'manager') && body.role !== target.role;
-  if ((managerChange || body.canManageMembers !== undefined) && m.role !== 'owner') throw forbidden('Only the owner can make or remove managers and change member-management rights');
+  // Managers move people between sales and dispatch and set their work areas; making or unmaking a manager or a
+  // team lead, and member-management rights, stay with the owner.
+  const managerChange = body.role !== undefined && (OWNER_GIVEN.includes(body.role) || OWNER_GIVEN.includes(target.role)) && body.role !== target.role;
+  if ((managerChange || body.canManageMembers !== undefined) && m.role !== 'owner') throw forbidden('Only the owner can make or remove managers and team leads and change member-management rights');
   if ((body.role !== undefined || body.areas !== undefined) && !isLead(m)) throw forbidden('Only the team owner or a manager can change roles and work areas');
   const data = { ...body };
   delete data.areas;
@@ -330,7 +336,7 @@ r.delete('/members/:userId', ah(async (req, res) => {
   if (target.role === 'owner') throw forbidden(targetId === req.user.id ? 'Transfer ownership or delete the team before leaving.' : 'The owner cannot be removed');
   if (targetId !== req.user.id) {
     if (!canManage(m)) throw forbidden();
-    if (target.role === 'manager' && m.role !== 'owner') throw forbidden('Only the owner can remove a manager');
+    if (OWNER_GIVEN.includes(target.role) && m.role !== 'owner') throw forbidden('Only the owner can remove a manager or a team lead');
   }
   // Work added while in the team stays with it: handed to the member the lead picks, or to the owner.
   let kept = { carriers: 0, skipped: 0 };
@@ -362,7 +368,7 @@ r.delete('/members/:userId', ah(async (req, res) => {
 /** Team leads: carriers waiting for a dispatcher, the recently handed ones, and who can dispatch. */
 r.get('/handoffs', ah(async (req, res) => {
   const m = await requireMembership(req);
-  if (!isLead(m)) throw forbidden('Only the team owner or a manager sees the To assign list');
+  if (!canAssign(m)) throw forbidden('Only the team owner, a manager or the dispatch team lead sees the To assign list');
   res.json({ ...(await listHandoffs(m.teamId)), handoffMode: m.team.handoffMode });
 }));
 
@@ -390,10 +396,13 @@ r.post('/handoffs/:carrierId/assign', ah(async (req, res) => {
  */
 r.get('/overview', ah(async (req, res) => {
   const m = await requireMembership(req);
-  if (!isLead(m)) throw forbidden('Only the team owner or a manager sees the team overview');
+  const side = sideOf(m);
+  if (!isLead(m) && !side) throw forbidden('Only the team owner, a manager or a team lead sees the team overview');
   const q = parse(z.object({ range: z.enum(['week', 'month']).default('week') }), req.query);
   const since = new Date(Date.now() - (q.range === 'week' ? 7 : 30) * DAY);
-  const members = await prisma.teamMember.findMany({ where: { teamId: m.teamId }, include: memberInclude, orderBy: { joinedAt: 'asc' } });
+  // A sales or dispatch team lead gets the numbers of their own side only.
+  const only = side ? await visibleMemberIds({ id: req.user.id, teamMembership: m }) : null;
+  const members = await prisma.teamMember.findMany({ where: { teamId: m.teamId, ...(only ? { userId: { in: only } } : {}) }, include: memberInclude, orderBy: { joinedAt: 'asc' } });
   const ids = members.map((x) => x.userId);
   const g = (rows, key) => Object.fromEntries(rows.map((x) => [x[key], x._count?._all ?? x._sum?.rateCents ?? 0]));
   const [metrics, signed, handling, loads, revenue, toAssign] = await Promise.all([
@@ -412,7 +421,7 @@ r.get('/overview', ah(async (req, res) => {
   }));
   const sum = (path) => rows.reduce((n, r) => n + path(r), 0);
   res.json({
-    range: q.range, since, toAssign, rows,
+    range: q.range, since, toAssign, rows, side,
     totals: {
       dials: sum((r) => r.sales.dials), added: sum((r) => r.sales.added), inTouch: sum((r) => r.sales.inTouch), signed: sum((r) => r.sales.signed),
       loads: sum((r) => r.dispatch.loads), revenueCents: sum((r) => r.dispatch.revenueCents),

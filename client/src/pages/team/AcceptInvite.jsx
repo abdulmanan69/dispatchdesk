@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { date, label } from '../../lib/format.js';
 import { Button, Loading, ErrorState } from '../../components/ui.jsx';
 
-const ROLE_PHRASE = { manager: 'a manager', sales: 'a salesperson', dispatcher: 'a dispatcher' };
+import { ROLE_PHRASE } from '../../lib/teamAreas.js';
 
 export default function AcceptInvite() {
   const { token } = useParams();

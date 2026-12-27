@@ -136,6 +136,8 @@ export function resetPasswordMessage({ appName = 'DispatchDesk', name, link }) {
   };
 }
 
+const INVITE_ROLE = { manager: 'a manager', sales_lead: 'the sales team lead', sales: 'a salesperson', dispatch_lead: 'the dispatch team lead', dispatcher: 'a dispatcher' };
+
 export function inviteMessage({ appName = 'DispatchDesk', inviter, team, role, link }) {
   return {
     subject: `${inviter} invited you to ${team} on ${appName}`,
@@ -143,7 +145,7 @@ export function inviteMessage({ appName = 'DispatchDesk', inviter, team, role, l
       appName,
       preheader: `Join ${team} on ${appName}.`,
       heading: `Join ${team} on ${appName}`,
-      paragraphs: [`${inviter} invited you to join the team "${team}" as ${role}.`, 'You will share carriers, loads and follow-ups with the team.'],
+      paragraphs: [`${inviter} invited you to join the team "${team}" as ${INVITE_ROLE[role] || role}.`, 'You will share carriers, loads and follow-ups with the team.'],
       button: { label: 'Accept invitation', url: link },
       after: ['The link works for 7 days.'],
       footer: `You get this email because ${inviter} invited this address. If you do not know them, ignore it.`,

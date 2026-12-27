@@ -311,7 +311,17 @@ function CarrierHeader({ carrier: c, callWindow, canWrite, nav, navigate, onStag
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="relative rounded-2xl border border-line bg-surface p-5">
+      {/* A soft brand light in the corner; clipped in its own layer so the More menu can still open past the card. */}
+      <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden>
+        <span className="absolute -right-20 -top-28 size-80 rounded-full bg-brand-500/20 blur-3xl" />
+        <span className="absolute -bottom-32 left-1/4 size-64 rounded-full bg-signal-500/10 blur-3xl" />
+      </span>
+      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 gap-4">
+          <span className="hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-brand-500 to-brand-700 text-lg font-semibold tracking-wide text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-6px_var(--color-brand-600)] sm:flex" aria-hidden>
+            {monogram(c.companyName)}
+          </span>
         <div className="min-w-0">
           <h1 className="text-2xl font-medium tracking-[-0.01em]">{c.companyName}</h1>
           <p className="mt-1 text-sm text-fg-2">
@@ -346,8 +356,9 @@ function CarrierHeader({ carrier: c, callWindow, canWrite, nav, navigate, onStag
             </p>
           )}
         </div>
+        </div>
         {canWrite && (
-          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
             {c.phone && !c.doNotCall && <CallButton variant="button" phone={c.phone} carrierId={c.id} label={`Call ${prettyPhone(c.phone)}`} />}
             <Button variant="secondary" icon={Mail} disabled={!c.email || c.doNotEmail} title={!c.email ? 'No email on file' : c.doNotEmail ? 'Do-not-email is on' : undefined} onClick={() => onModal('compose')}>Email</Button>
             <Button variant="secondary" icon={Phone} onClick={() => onModal('call')}>Log call</Button>
@@ -355,8 +366,32 @@ function CarrierHeader({ carrier: c, callWindow, canWrite, nav, navigate, onStag
           </div>
         )}
       </div>
+      <dl className="relative mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+        {[
+          ['Trucks', c.fleetSize ?? '—'],
+          ['Drivers', c.drivers ?? '—'],
+          ['Authority', c.authorityDate ? ageText(c.authorityDate) : '—', c.authorityDate ? `Since ${date(c.authorityDate)}` : 'No authority date'],
+          ['Calls logged', c._count?.calls ?? c.calls.length],
+          ['Last contact', c.lastContactedAt ? relative(c.lastContactedAt) : 'Never'],
+          ['Next follow-up', c.nextFollowUpAt ? dateTime(c.nextFollowUpAt) : 'None'],
+        ].map(([k, v, hint]) => (
+          <div key={k} className="bg-surface/80 px-3.5 py-2.5" title={hint}>
+            <dt className="text-[11.5px] text-muted">{k}</dt>
+            <dd className="mt-0.5 truncate text-[15px] font-medium tabular">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      </div>
     </div>
   );
+}
+
+/** Two letters for the header tile: the first letters of the first two words of the company name. */
+const monogram = (name) => String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+/** "14 mo" or "3 yr" since a date. */
+function ageText(d) {
+  const months = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / (30.44 * 86400000)));
+  return months < 24 ? `${months} mo` : `${Math.floor(months / 12)} yr`;
 }
 
 /** Contact and location fields: click to copy, pencil to edit in place. Extra phones live on contacts. */

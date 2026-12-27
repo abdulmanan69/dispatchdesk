@@ -8,7 +8,7 @@ const CARRIER_LIST = {
   title: 'How to use the Carrier list',
   description: 'Search, filter and sort every carrier in your DispatchDesk pipeline, open a carrier, select many at once and run bulk actions. With screenshots.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   appPath: '/app/carriers',
   appLabel: 'Open the Carrier list',
   intro: 'The Carrier list holds every carrier you have saved, from a new lead to a signed customer. Use it to find a carrier fast, narrow the list with filters, and act on many carriers in one go.',
@@ -17,7 +17,7 @@ const CARRIER_LIST = {
     {
       title: 'Open the Carrier list',
       body: [
-        { p: 'In the left menu, under **Leads**, click **Carrier list**.' },
+        { p: 'In the left menu, click **Carrier list**.' },
         { ol: [
           'Type in the search box to find a carrier.',
           'Narrow the list with **All stages**, **Any activity**, **Any authority**, **Any lead tier** and **Filters**.',
@@ -26,6 +26,13 @@ const CARRIER_LIST = {
           '**Export CSV** downloads the list as a file. **Import** opens the CSV import page.',
         ] },
         { img: img('how-to-use-the-carrier-list', '01-carrier-list.jpg', 1280, 1192, 'The Carrier list with the search box, the filters, a carrier row, the Add carrier button and the Export CSV and Import buttons marked') },
+        { p: 'Each row lets you work the carrier without opening its page:' },
+        { ul: [
+          '**Notes** shows the latest note. Click **Add a note**, type, and press Enter to save it. Shift and Enter together start a new line, and Escape cancels.',
+          '**Contact** shows the phone number and the email address. Click the phone number to start a call with your calling app.',
+          '**Last call** and **Last activity** show when you last reached the carrier.',
+          '**Resources** opens outside pages about the carrier in a new tab: **SAFER**, **SMS** and **Licensing** from FMCSA, **Motus**, **DotLookup**, **DotSearch**, **CarrierSource**, **Google** and **Map**. Some links need the carrier’s USDOT number, so a carrier without one shows fewer.',
+        ] },
       ],
     },
     {
@@ -892,7 +899,7 @@ const MARKET = {
     {
       title: 'Check fuel prices',
       body: [
-        { p: 'Open **Market** from the left menu. Fuel is at the top.' },
+        { p: 'Open **Market** (in the **Leads** group of the left menu). Fuel is at the top.' },
         { ol: [
           '**Diesel, U.S. average** is this week’s price per gallon, with the change from last week. The line shows the last 12 weeks.',
           '**Regular gasoline, U.S. average** is useful for box trucks and pickups that run on gas.',
@@ -1027,7 +1034,7 @@ const TRIP = {
     {
       title: 'Enter the trip',
       body: [
-        { p: 'Open **Market** from the left menu and scroll down to **Trip fuel planner**.' },
+        { p: 'Open **Market** (in the **Leads** group of the left menu) and scroll down to **Trip fuel planner**.' },
         { ol: [
           'Type the origin (A) and the destination. Write a city with its state, such as Dallas, TX, or pick one from the list. A state name alone works too.',
           '**Add stop** adds a pickup or drop between them. **Reverse** turns the trip around. The x removes a stop, and the arrows move it up.',

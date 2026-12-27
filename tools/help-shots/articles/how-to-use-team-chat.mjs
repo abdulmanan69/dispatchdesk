@@ -1,0 +1,81 @@
+// Help article "How to use team chat": screenshots from the batch demo copy (fictional Northline Dispatch team).
+//   node tools/help-shots/articles/how-to-use-team-chat.mjs <port> <raw dir>
+import { open } from '../lib.mjs';
+import { hideFab } from './grow-util.mjs';
+const [port, out] = [Number(process.argv[2]), process.argv[3]];
+const OWNER = 'maya.17@northline-dispatch.test';
+const MEMBER = 'jordan.reyes@northline-dispatch.test';
+// This workspace is saved with the dark theme; the help pictures are all light.
+const fixtures = { '/api/auth/me': (j) => { if (j?.user) j.user.theme = 'light'; return j; } };
+const say = async (page, text) => { await page.getByLabel(/^Message /).fill(text); await page.keyboard.press('Enter'); await page.waitForTimeout(700); };
+
+// The conversation is written through the chat page itself, by the two fictional members, only when it is empty.
+{
+  const s = await open({ port, out, email: OWNER, viewport: { width: 1280, height: 800 }, fixtures });
+  await s.go('/app/chat', { quiet: false });
+  await s.page.waitForTimeout(800);
+  // Earlier trial messages of this copy are removed so the conversation reads as one exchange.
+  for (const old of ['Reefer lanes out of Georgia look strong today.', 'Morning. Two new signed carriers are in To assign.']) {
+    const li = s.page.locator('ol > li').filter({ hasText: old }).last();
+    if (await li.count()) { await li.hover(); await li.getByRole('button', { name: 'Delete this message' }).click(); await s.page.waitForTimeout(600); }
+  }
+  const done = await s.page.getByText('Thanks. Assigning them to you now.').first().isVisible().catch(() => false);
+  const jordan = await s.page.getByText('I can take both.').first().isVisible().catch(() => false);
+  if (!jordan && await s.page.getByText('Thanks. Assigning them to you now.').first().isVisible().catch(() => false)) {
+    const li = s.page.locator('ol > li').filter({ hasText: 'Thanks. Assigning them to you now.' }).last();
+    await li.hover(); await li.getByRole('button', { name: 'Delete this message' }).click(); await s.page.waitForTimeout(600);
+  }
+  if (!jordan && await s.page.getByText('No messages yet').isVisible().catch(() => false)) await say(s.page, 'Morning. Two signed carriers are waiting in To assign.');
+  await s.close();
+  if (!jordan) {
+    const m = await open({ port, out, email: MEMBER, viewport: { width: 1280, height: 800 }, fixtures });
+    await m.go('/app/chat', { quiet: false });
+    await say(m.page, 'I can take both. My reefer truck is empty in Atlanta after 2 PM.');
+    await m.page.getByRole('button', { name: /Maya Brooks/ }).click(); await m.page.waitForTimeout(500);
+    await say(m.page, 'Can you call me about the Riverbend rate before noon?');
+    await m.close();
+    const o = await open({ port, out, email: OWNER, viewport: { width: 1280, height: 800 }, fixtures });
+    await o.go('/app/chat', { quiet: false });
+    await say(o.page, 'Thanks. Assigning them to you now.');
+    await o.close();
+  }
+}
+
+const s = await open({ port, out, email: OWNER, viewport: { width: 1280, height: 800 }, fixtures });
+const { page } = s;
+const nav = page.getByRole('navigation').getByRole('link', { name: /^Team chat/ });
+const side = page.getByRole('complementary', { name: 'Conversations' });
+
+await s.go('/app/chat', { quiet: false });
+await hideFab(page);
+await s.snap('01-open-team-chat', { marks: [
+  [1, nav],
+  [2, side.getByRole('button').nth(0)],
+  [3, [side.getByRole('button').nth(1), side.getByRole('button').nth(2)]],
+  [4, side.getByRole('button', { name: /Jordan Reyes/ })],
+] });
+
+await page.getByLabel(/^Message /).fill('Loads for Monday are posted.');
+await s.snap('02-send-a-message', { marks: [
+  [1, side.getByRole('button').nth(0)],
+  [2, page.getByLabel(/^Message /)],
+  [3, page.getByRole('button', { name: 'Send' })],
+] });
+await page.getByLabel(/^Message /).fill('');
+
+await side.getByRole('button', { name: /Jordan Reyes/ }).click(); await page.waitForTimeout(600);
+await hideFab(page);
+await s.snap('03-private-message', { marks: [
+  [1, side.getByRole('button', { name: /Jordan Reyes/ })],
+  [2, page.getByText(/private, only the two of you/)],
+  [3, page.getByLabel(/^Message /)],
+] });
+
+await side.getByRole('button').nth(0).click(); await page.waitForTimeout(600);
+const mine = page.locator('ol > li').filter({ hasText: 'Thanks. Assigning them to you now.' }).last();
+await mine.hover(); await page.waitForTimeout(200);
+await hideFab(page);
+await s.snap('04-delete-a-message', { marks: [
+  [1, mine.getByRole('button', { name: 'Delete this message' })],
+] });
+await s.close();
