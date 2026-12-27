@@ -444,7 +444,7 @@ export const ARTICLES = [
     title: 'How to set up notifications',
     description: 'Read alerts in the bell menu and on the Notifications page, choose which reminders you get, turn on push alerts on your devices and get a daily digest email.',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-28',
     appPath: '/app/notifications',
     appLabel: 'Open Notifications',
     intro: 'DispatchDesk tells you when something needs you: a follow-up is due, a carrier replied, a driver checked in, a document is about to expire. This guide shows where those alerts appear and how to choose which ones reach you, in the app, on your phone and by email.',
@@ -525,11 +525,11 @@ export const ARTICLES = [
         body: [
           { ol: [
             '**Send push notifications** is the main switch. Turn it off to stop push on every device at once.',
-            'Under **What to send**, turn single kinds of alerts on or off, for example **Email replies and bounces**, **Follow-ups due and missed calls** or **Documents expiring**. An alert you turn off here still appears in the bell menu.',
+            'Under **What to send**, turn single kinds of alerts on or off, for example **Email replies and bounces**, **Follow-ups due and missed calls** or **Documents expiring**. An alert you turn off here still appears in the bell menu. **Team chat messages** is the switch for new messages in [team chat](/help/how-to-use-team-chat). Those show on the Team chat page, not in the bell menu.',
             'This browser shows **On for this device**. **Send a test** sends a test alert here. **Turn off on this device** stops push on this browser only.',
             '**Devices** lists every phone and browser where push is on. **Test** sends a test alert to that device, and the bin removes it.',
           ] },
-          { img: img('how-to-set-up-notifications', '06-push-on.jpg', 1280, 1523, 'The Push notifications card with push turned on: the main switch, the What to send list, the On for this device row and the Devices list marked') },
+          { img: img('how-to-set-up-notifications', '06-push-on.jpg', 1280, 1586, 'The Push notifications card with push turned on: the main switch, the What to send list, the On for this device row and the Devices list marked') },
           { note: 'The number of devices is limited. When you add one more than the card allows, it replaces the device that was used least recently. Signing out turns push off on that device.' },
         ],
       },

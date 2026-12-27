@@ -169,4 +169,105 @@ describe('team chat', () => {
     expect((await a.owner.agent.delete(`/api/teams/members/${a.members.sales.user.id}`)).status).toBe(200);
     expect((await a.members.sales.agent.get('/api/team-chat/messages').query({ channel: 'team' })).status).toBe(404);
   });
+
+  it('shows who a message reached and who read it, and when a teammate was last seen', async () => {
+    const { owner, members: { sales, disp } } = await teamWith([['sales', 'sales', 'Sales Sam'], ['disp', 'dispatcher', 'Dispatcher Dee']]);
+    // Nobody but the owner has opened the app yet.
+    await prisma.teamMember.updateMany({ where: { userId: { in: [sales.user.id, disp.user.id] } }, data: { chatSeenAt: null } });
+    const sent = (await owner.agent.post('/api/team-chat/messages').send({ channel: 'team', body: 'Stand-up at nine' })).body.message;
+    let rc = (await owner.agent.get('/api/team-chat/messages').query({ channel: 'team' })).body.receipts;
+    expect(rc.map((x) => x.name).sort()).toEqual(['Dispatcher Dee', 'Sales Sam']);
+    expect(rc.every((x) => !x.readAt && !x.seenAt && !x.online)).toBe(true);
+
+    // The salesperson's app asks for news: delivered to them, with who wrote and what for the browser notification.
+    const news = (await sales.agent.get('/api/team-chat/unread')).body;
+    expect(news).toMatchObject({ count: 1, latest: { id: sent.id, channel: 'team', name: 'Owner Olivia', body: 'Stand-up at nine', group: null } });
+    // Then they open the channel: read.
+    expect((await sales.agent.post('/api/team-chat/read').send({ channel: 'team' })).status).toBe(200);
+    const delta = (await owner.agent.get('/api/team-chat/messages').query({ channel: 'team', after: sent.createdAt })).body;
+    expect(delta.items).toEqual([]);
+    rc = Object.fromEntries(delta.receipts.map((x) => [x.name, x]));
+    expect(new Date(rc['Sales Sam'].readAt) >= new Date(sent.createdAt)).toBe(true);
+    expect(rc['Sales Sam'].online).toBe(true);
+    expect(rc['Dispatcher Dee']).toMatchObject({ readAt: null, seenAt: null, online: false });
+
+    // Only what is new comes back when the page asks with a time.
+    await sales.agent.post('/api/team-chat/messages').send({ channel: 'team', body: 'On my way' });
+    const fresh = (await owner.agent.get('/api/team-chat/messages').query({ channel: 'team', after: sent.createdAt })).body.items;
+    expect(fresh.map((x) => x.body)).toEqual(['On my way']);
+
+    // The list of people carries online and last seen.
+    const people = (await owner.agent.get('/api/team-chat/channels')).body.channels.filter((c) => c.kind === 'direct');
+    expect(people.find((c) => c.name === 'Sales Sam')).toMatchObject({ online: true });
+    expect(people.find((c) => c.name === 'Dispatcher Dee')).toMatchObject({ online: false, seenAt: null });
+  });
+
+  it('lets a member make a group that only its people read', async () => {
+    const { owner, members: { sales, disp, mgr } } = await teamWith([['sales', 'sales', 'Sales Sam'], ['disp', 'dispatcher', 'Dispatcher Dee'], ['mgr', 'manager', 'Manager Max']]);
+    const outsider = await registerUser();
+    expect((await sales.agent.post('/api/team-chat/groups').send({ name: 'Georgia reefers', memberIds: [] })).status).toBe(400);
+    expect((await sales.agent.post('/api/team-chat/groups').send({ name: 'Georgia reefers', memberIds: [outsider.user.id] })).status).toBe(400);
+    const made = await sales.agent.post('/api/team-chat/groups').send({ name: 'Georgia reefers', memberIds: [disp.user.id, outsider.user.id] });
+    expect(made.status).toBe(201);
+    const ch = made.body.group.channel;
+    const row = async (u) => (await u.agent.get('/api/team-chat/channels')).body.channels.find((c) => c.id === ch);
+    expect(await row(sales)).toMatchObject({ kind: 'group', custom: true, name: 'Georgia reefers', canManage: true });
+    expect((await row(sales)).memberIds.sort()).toEqual([sales.user.id, disp.user.id].sort());
+    expect(await row(disp)).toMatchObject({ canManage: false });
+    // The owner and the manager are not in it: they do not see it and cannot read or write it.
+    expect(await row(owner)).toBeUndefined();
+    expect((await owner.agent.get('/api/team-chat/messages').query({ channel: ch })).status).toBe(404);
+    expect((await mgr.agent.post('/api/team-chat/messages').send({ channel: ch, body: 'x' })).status).toBe(404);
+
+    expect((await sales.agent.post('/api/team-chat/messages').send({ channel: ch, body: 'Two reefers free Monday' })).status).toBe(201);
+    expect((await disp.agent.get('/api/team-chat/unread')).body).toMatchObject({ count: 1, latest: { group: 'Georgia reefers', body: 'Two reefers free Monday' } });
+    expect((await owner.agent.get('/api/team-chat/unread')).body.count).toBe(0);
+    const rc = (await sales.agent.get('/api/team-chat/messages').query({ channel: ch })).body.receipts;
+    expect(rc.map((x) => x.name)).toEqual(['Dispatcher Dee']);
+
+    // Only the maker changes it; adding the manager lets the manager in.
+    const gid = made.body.group.id;
+    expect((await disp.agent.patch(`/api/team-chat/groups/${gid}`).send({ name: 'Mine' })).status).toBe(403);
+    expect((await sales.agent.patch(`/api/team-chat/groups/${gid}`).send({ name: 'Southeast reefers', memberIds: [disp.user.id, mgr.user.id] })).status).toBe(200);
+    expect(await row(mgr)).toMatchObject({ name: 'Southeast reefers', canManage: true });
+    // Leaving closes it for that person; deleting removes its messages.
+    expect((await disp.agent.post(`/api/team-chat/groups/${gid}/leave`)).status).toBe(200);
+    expect(await row(disp)).toBeUndefined();
+    expect((await disp.agent.get('/api/team-chat/messages').query({ channel: ch })).status).toBe(404);
+    expect((await mgr.agent.delete(`/api/team-chat/groups/${gid}`)).status).toBe(200);
+    expect(await prisma.teamMessage.count({ where: { channel: ch } })).toBe(0);
+    expect(await row(sales)).toBeUndefined();
+  });
+
+  it('deletes a message for me, or for everyone in the first 15 minutes', async () => {
+    const { owner, members: { sales, disp } } = await teamWith([['sales', 'sales', 'Sales Sam'], ['disp', 'dispatcher', 'Dispatcher Dee']]);
+    const dm = `dm:${[sales.user.id, disp.user.id].sort().join(':')}`;
+    const say = async (u, channel, body) => (await u.agent.post('/api/team-chat/messages').send({ channel, body })).body.message;
+    const bodies = async (u, channel) => (await u.agent.get('/api/team-chat/messages').query({ channel })).body.items.map((x) => x.body);
+    const a = await say(sales, dm, 'First');
+    const b = await say(sales, dm, 'Second');
+
+    // For me: gone for the dispatcher only, also from the list row and the unread count.
+    expect((await disp.agent.get('/api/team-chat/unread')).body.count).toBe(2);
+    expect((await disp.agent.delete(`/api/team-chat/messages/${b.id}`).query({ for: 'me' })).body).toEqual({ ok: true, for: 'me' });
+    expect(await bodies(disp, dm)).toEqual(['First']);
+    expect(await bodies(sales, dm)).toEqual(['First', 'Second']);
+    expect((await disp.agent.get('/api/team-chat/unread')).body.count).toBe(1);
+    expect((await disp.agent.get('/api/team-chat/channels')).body.channels.find((c) => c.id === dm).last.body).toBe('First');
+    // Not somebody else's conversation.
+    expect((await owner.agent.delete(`/api/team-chat/messages/${a.id}`).query({ for: 'me' })).status).toBe(400);
+
+    // For everyone: the writer, inside 15 minutes; never the other person.
+    expect((await disp.agent.delete(`/api/team-chat/messages/${a.id}`).query({ for: 'everyone' })).status).toBe(403);
+    await prisma.teamMessage.update({ where: { id: b.id }, data: { createdAt: new Date(Date.now() - 16 * 60_000) } });
+    expect((await sales.agent.delete(`/api/team-chat/messages/${b.id}`).query({ for: 'everyone' })).status).toBe(400);
+    expect((await sales.agent.delete(`/api/team-chat/messages/${b.id}`).query({ for: 'me' })).status).toBe(200);
+    expect((await sales.agent.delete(`/api/team-chat/messages/${a.id}`).query({ for: 'everyone' })).status).toBe(200);
+    expect(await bodies(disp, dm)).toEqual([]);
+
+    // The owner removes an old message of the team channel at any time.
+    const old = await say(sales, 'team', 'Old news');
+    await prisma.teamMessage.update({ where: { id: old.id }, data: { createdAt: new Date(Date.now() - 60 * 60_000) } });
+    expect((await owner.agent.delete(`/api/team-chat/messages/${old.id}`)).status).toBe(200);
+  });
 });

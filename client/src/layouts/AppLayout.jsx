@@ -102,6 +102,30 @@ const NAV_COUNT = { '/app/today': 'today' };
 
 // Shell polls run only while the tab is visible (TanStack pauses intervals in hidden tabs), refresh when the tab
 // comes back if the data is older than staleTime, and are shared between open tabs (context/tabSync.js).
+/**
+ * A browser notification for a new team chat message, when the person allowed notifications (the button is on the
+ * Team chat page) and is not looking at the chat. Messages that were already waiting when the app opened are skipped.
+ */
+function useChatAlert(data) {
+  const navigate = useNavigate();
+  const seen = useRef(undefined);
+  const latest = data?.latest || null;
+  useEffect(() => {
+    if (!data) return;
+    const id = latest?.id || null;
+    const first = seen.current === undefined;
+    const fresh = !!id && id !== seen.current;
+    seen.current = id;
+    if (first || !fresh) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    if (!document.hidden && window.location.pathname.startsWith('/app/chat')) return;
+    try {
+      const n = new Notification(latest.group ? `${latest.name} in ${latest.group}` : latest.name, { body: latest.body, tag: 'dd-team-chat', icon: '/icons/icon-192.png' });
+      n.onclick = () => { window.focus(); navigate(`/app/chat?c=${encodeURIComponent(latest.channel)}`); n.close(); };
+    } catch { /* some browsers allow notifications only from a service worker */ }
+  }, [data, latest?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 const POLL = { refetchIntervalInBackground: false, refetchOnWindowFocus: true };
 
 /** The queue count endpoint may not exist on older servers: a 404 means "no badge", not an error. */
@@ -160,9 +184,10 @@ function useNavCounts(uid, user) {
   // Team chat: unread messages from teammates. Members of a team only.
   const chat = useQuery({
     queryKey: ['team-chat', 'unread', uid],
-    queryFn: sharedQueryFn(`chat-unread:${uid}`, ({ signal }) => api.get('/api/team-chat/unread', undefined, { signal }), 25_000),
-    staleTime: 20_000, refetchInterval: 30_000, retry: false, enabled: !!user.team, ...POLL,
+    queryFn: sharedQueryFn(`chat-unread:${uid}`, ({ signal }) => api.get('/api/team-chat/unread', undefined, { signal }), 12_000),
+    staleTime: 10_000, refetchInterval: 15_000, retry: false, enabled: !!user.team, ...POLL,
   });
+  useChatAlert(chat.data);
   const c = fu.data?.counts;
   return {
     chat: chat.data?.count || null,

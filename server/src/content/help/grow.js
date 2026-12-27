@@ -558,7 +558,7 @@ const TEAMS = {
     'A member who leaves keeps their own account. With **Work stays with the team when someone leaves** on, the carriers they added while in the team go to the owner.',
     'On a Teams plan with a set number of seats, you cannot invite more people than you have seats. To invite more people, revoke an open invitation or remove a member, or contact support to add seats. Your plan is on the **Billing** page. See [the pricing page](/pricing) for the plans.',
   ],
-  related: ['how-to-invite-your-team', 'how-to-set-team-roles-and-work-areas', 'how-to-hand-signed-carriers-to-dispatchers'],
+  related: ['how-to-invite-your-team', 'how-to-set-team-roles-and-work-areas', 'how-to-hand-signed-carriers-to-dispatchers', 'how-to-use-team-chat'],
 };
 
 
@@ -830,13 +830,13 @@ const CHAT = {
   slug: 'how-to-use-team-chat',
   group: 'grow',
   title: 'How to use team chat',
-  description: 'Message your DispatchDesk team inside the CRM: one channel for everyone, one for sales, one for dispatch, and private messages between two members.',
+  description: 'Message your DispatchDesk team inside the CRM: team, sales and dispatch channels, your own groups, private messages, read ticks, last seen and notifications.',
   published: '2026-12-27',
-  updated: '2026-12-27',
+  updated: '2026-12-28',
   feature: 'teams',
   appPath: '/app/chat',
   appLabel: 'Open Team chat',
-  intro: 'Team chat lets the people on your team write to each other without leaving DispatchDesk. There is a channel for the whole team, a channel for each side of the team, and a private conversation with each member. Only members of your team can read the messages.',
+  intro: 'Team chat lets the people on your team write to each other without leaving DispatchDesk. There is a channel for the whole team, a channel for each side of the team, groups you make yourself, and a private conversation with each member. Ticks show how far each of your messages got. Only members of your team can read the messages.',
   lead: 'The orange numbers in each screenshot match the numbered steps above it.',
   steps: [
     {
@@ -847,9 +847,10 @@ const CHAT = {
           'Click **Team chat** in the left menu. A number next to it counts the messages you have not read.',
           'The first channel carries your team name. Everyone on the team reads it.',
           '**Sales** is for the members who have the **Leads & sales** tools. **Dispatch** is for the members who have the **Dispatch** tools. The owner and managers are in both. You see only the channels you are in.',
-          '**People** lists your teammates. Click a name to write to that person in private.',
+          '**People** lists your teammates. Click a name to write to that person in private. A green dot on a picture means that person has DispatchDesk open right now.',
+          'Click **Turn on notifications** to get a browser notification for new messages. See the last step of this guide.',
         ] },
-        { img: img('how-to-use-team-chat', '01-open-team-chat.jpg', 1280, 800, 'The Team chat page with the Team chat row in the left menu, the team channel, the Sales and Dispatch channels and a teammate under People marked') },
+        { img: img('how-to-use-team-chat', '01-open-team-chat.jpg', 1280, 800, 'The Team chat page with the Team chat row in the left menu, the team channel, the Sales and Dispatch channels, a teammate under People and the Turn on notifications button marked') },
       ],
     },
     {
@@ -896,21 +897,68 @@ const CHAT = {
       body: [
         { ol: [
           'Click the person under **People**. Their role shows under their name until the first message is sent.',
-          'The line at the top says the conversation is private. Only the two of you can read it. The owner and managers cannot.',
+          'The line at the top starts with **Online** when the person has DispatchDesk open. Otherwise it says when they were last seen, for example "Last seen today at 2:15 PM". The same line says the conversation is private. Only the two of you can read it. The owner and managers cannot.',
           'Type your message and press Enter.',
         ] },
-        { img: img('how-to-use-team-chat', '03-private-message.jpg', 1280, 800, 'A private conversation with a teammate, with their row under People, the private line at the top and the message box marked') },
+        { img: img('how-to-use-team-chat', '03-private-message.jpg', 1280, 800, 'A private conversation with a teammate, with their row under People, the line with Online or last seen and private at the top and the message box marked') },
+      ],
+    },
+    {
+      title: 'See if your message was read',
+      body: [
+        { p: 'Each message you send has a tick at the right end of its row.' },
+        { ul: [
+          'One gray tick: the message is sent.',
+          'Two gray ticks: the message is delivered. It reached the open app of everyone in the conversation.',
+          'Two blue ticks: the message is read. Everyone in the conversation opened it after you sent the message.',
+        ] },
+        { ol: [
+          'Click the tick of a message to open **Message info**.',
+          'The window shows the message, when you sent it, and one row per person: **Read**, **Delivered** or **Not delivered yet**. Under each name you see **Online** or when the person was last seen.',
+        ] },
+        { img: img('how-to-use-team-chat', '08-message-info.jpg', 1280, 800, 'The Message info window over the team channel, with the message and the row of each person with Read or Delivered marked') },
+        { note: 'In a channel or a group the ticks turn blue only when every person in it has read the message. **Message info** shows who has and who has not.' },
+      ],
+    },
+    {
+      title: 'Make a group',
+      body: [
+        { p: 'A group is a conversation for the people you pick, for example the people who work one lane. Any member of the team can make one.' },
+        { ol: [
+          'Click the **New group** button, the plus sign next to **Channels and groups**. Then type a **Group name**.',
+          'Tick the teammates who belong in the group. You are always in it.',
+          'Click **Create group**. The group opens, and it shows in the list of every person in it.',
+        ] },
+        { img: img('how-to-use-team-chat', '09-new-group.jpg', 1280, 800, 'The New group window with the group name, the list of teammates with one ticked and the Create group button marked') },
+        { ol: [
+          'A group sits under the channels, with a people icon.',
+          'Click **Group info** at the top of the conversation to see who is in the group.',
+        ] },
+        { img: img('how-to-use-team-chat', '10-group.jpg', 1280, 800, 'A group conversation with the group in the list and the Group info button marked') },
+        { ul: [
+          'Only the people in a group read its messages. The owner and managers do not, unless they are in the group.',
+          'The person who made the group can rename it and add or remove people in **Group info**, then click **Save**. The owner and managers can do the same in a group they are in.',
+          'Anyone in the group can click **Leave group**. When the last person leaves, the group and its messages are removed.',
+          '**Delete group**, then **Delete for everyone**, removes the group and all its messages. This cannot be undone.',
+          'A team can have up to 30 groups.',
+        ] },
       ],
     },
     {
       title: 'Delete a message',
       body: [
-        { p: 'Move the mouse over one of your own messages. A bin button shows at the right end of the row.' },
+        { p: 'Move the mouse over a message. A bin button shows at the right end of the row. Click it to open the **Delete message** window.' },
         { ol: [
-          'Click the bin to delete the message. It is removed for everyone right away and cannot be brought back.',
+          'Click **Delete for me** to hide the message on your side only. Everyone else still sees it. This works on any message, yours or a teammate’s.',
+          'Click **Delete for everyone** to remove the message for all. You can do this with your own message in the first 15 minutes after you send it. It cannot be undone.',
         ] },
-        { img: img('how-to-use-team-chat', '04-delete-a-message.jpg', 1280, 800, 'The team channel with the mouse over one of your own messages and the delete button at the end of the row marked') },
-        { note: 'The owner and managers also see the bin on other people’s messages in the team, **Sales** and **Dispatch** channels. Nobody can delete another person’s private message.' },
+        { img: img('how-to-use-team-chat', '04-delete-a-message.jpg', 1280, 800, 'The Delete message window with the Delete for me and Delete for everyone buttons marked') },
+        { ul: [
+          'After 15 minutes the **Delete for everyone** button no longer shows on your own message. **Delete for me** still works.',
+          'The owner and managers see **Delete for everyone** on any message in the team, **Sales** and **Dispatch** channels, with no time limit.',
+          'Nobody can delete another person’s message for everyone in a private conversation or in a group.',
+          'After someone deletes a message for everyone, it leaves your screen within about half a minute.',
+        ] },
       ],
     },
     {
@@ -930,12 +978,28 @@ const CHAT = {
         ] },
       ],
     },
+    {
+      title: 'Get a notification for new messages',
+      body: [
+        { ol: [
+          'On the Team chat page, click **Turn on notifications** at the top right.',
+          'Your browser asks for permission. Click **Allow**. The button changes to **Notifications are on**.',
+        ] },
+        { ul: [
+          'While DispatchDesk is open in a browser tab, a notification shows when a teammate writes and you are on another page or in another window. It shows who wrote and the start of the message. Click it to open the conversation.',
+          'DispatchDesk looks for new messages about every 15 seconds, so a notification can come a few seconds after the message.',
+          'To get chat messages while DispatchDesk is closed, turn on push notifications in Settings and keep **Team chat messages** on. See [How to set up notifications](/help/how-to-set-up-notifications).',
+          'If you see **Notifications are blocked in this browser**, allow notifications for DispatchDesk in the site settings of your browser, then reload the page.',
+        ] },
+      ],
+    },
   ],
   goodToKnow: [
     'Team chat needs a team. A person who leaves the team or is removed loses the chat at the same moment.',
     'Which side channels you see follows your tools. If a manager turns **Dispatch** on for you on the Team page, the **Dispatch** channel shows for you too.',
     'A message can be up to 2,000 characters long.',
-    'Chat does not send email or a notification. The number next to **Team chat** in the left menu is how you see that something is new.',
+    'Chat does not send email. The number next to **Team chat** in the left menu counts the messages you have not read.',
+    'An open conversation shows new messages and new ticks within about two seconds.',
     'After a free trial ends without a plan, you can still read the chat but you cannot send messages.',
     'On a phone, the list of conversations shows first. Tap one to open it, and tap **Back** to return to the list.',
   ],

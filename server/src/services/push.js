@@ -42,6 +42,7 @@ export const PUSH_CATEGORIES = Object.freeze([
   { key: 'fmcsa', label: 'FMCSA watchlist changes', types: ['fmcsa_change'] },
   { key: 'onboarding', label: 'Carrier onboarding (signatures and documents)', types: ['onboarding'] },
   { key: 'team', label: 'Team and assigned carriers', types: ['team', 'assignment'] },
+  { key: 'team_chat', label: 'Team chat messages', types: ['team_chat'] },
   { key: 'other', label: 'Everything else (billing, automations, lead generators, community, training)' },
 ]);
 export const PUSH_CATEGORY_KEYS = PUSH_CATEGORIES.map((c) => c.key);

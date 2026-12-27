@@ -1,17 +1,22 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Hash, MessageCircle, Search, Send, Smile, Trash2, Trophy, Users } from 'lucide-react';
+import { Bell, BellOff, Check, CheckCheck, Hash, Lock, MessageCircle, Plus, Search, Send, Settings2, Smile, Trash2, Trophy, Users } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { errorToast, useApiMutation } from '../../lib/hooks.js';
 import { useToast } from '../../components/Toast.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLE_LABEL } from '../../lib/teamAreas.js';
-import { Avatar, Button, EmptyState, ErrorState, IconButton, Loading, PageHeader, cx } from '../../components/ui.jsx';
+import { Avatar, Button, Checkbox, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, cx } from '../../components/ui.jsx';
+import { Modal } from '../../components/Modal.jsx';
 
 /** While the tab is open the list of channels and the open conversation refresh on their own. */
 const LIST_EVERY = 10_000;
-const THREAD_EVERY = 4_000;
+/** The open conversation asks only for what is new every two seconds, and reads itself in full every half minute. */
+const THREAD_EVERY = 30_000;
+const NEWS_EVERY = 2_000;
+/** The writer can delete a message for everyone this long after sending it. */
+const DELETE_ALL_MS = 15 * 60_000;
 const STATS_EVERY = 5 * 60_000;
 
 /** Ready lines: type / or \ and the first letters, then Enter. The text lands in the box, so it can be changed before it goes. */
@@ -45,6 +50,22 @@ function dayLabel(d) {
   if (day.toDateString() === y.toDateString()) return 'Yesterday';
   return day.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
 }
+/** "today at 4:12 PM", "yesterday at 9:03 AM", "Dec 21 at 2:40 PM". */
+function lastSeen(d) {
+  const label = dayLabel(d);
+  const day = label === 'Today' || label === 'Yesterday' ? label.toLowerCase() : new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return `${day} at ${clock(d)}`;
+}
+const presence = (p) => (p?.online ? 'Online' : p?.seenAt ? `Last seen ${lastSeen(p.seenAt)}` : 'Has not opened the app yet');
+const at = (d) => (d ? new Date(d).getTime() : 0);
+/** How far one of your messages got: 'sent', 'delivered' (it reached everyone's open app) or 'read' (everyone read it). */
+function tickOf(m, receipts) {
+  if (!receipts?.length) return 'sent';
+  const t = at(m.createdAt);
+  if (receipts.every((x) => at(x.readAt) >= t)) return 'read';
+  return receipts.every((x) => at(x.readAt) >= t || at(x.seenAt) >= t) ? 'delivered' : 'sent';
+}
+const TICK_LABEL = { sent: 'Sent', delivered: 'Delivered', read: 'Read' };
 const shortWhen = (d) => (new Date(d).toDateString() === new Date().toDateString() ? clock(d) : new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' }));
 
 /** Team chat: one channel for everyone, one per side (sales, dispatch) and private messages between members. */
@@ -68,6 +89,9 @@ export default function TeamChat() {
 function Chat() {
   const [params, setParams] = useSearchParams();
   const [find, setFind] = useState('');
+  const [group, setGroup] = useState(null); // null, 'new' or the group channel being changed
+  const [perm, setPerm] = useState(() => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission));
+  const qc = useQueryClient();
   const list = useQuery({ queryKey: ['team-chat', 'channels'], queryFn: () => api.get('/api/team-chat/channels'), refetchInterval: LIST_EVERY });
   const channels = useMemo(() => list.data?.channels || [], [list.data]);
   const active = channels.find((c) => c.id === params.get('c')) || channels[0] || null;
@@ -78,15 +102,24 @@ function Chat() {
 
   const q = find.trim().toLowerCase();
   const groups = channels.filter((c) => c.kind === 'group');
+  const everyone = channels.filter((c) => c.kind === 'direct');
+  const askAlerts = () => Notification.requestPermission().then(setPerm).catch(() => {});
+  const groupDone = (id) => { setGroup(null); qc.invalidateQueries({ queryKey: ['team-chat', 'channels'] }); if (id !== undefined) setParams(id ? { c: id } : {}, { replace: true }); };
   const people = channels.filter((c) => c.kind === 'direct' && (!q || c.name.toLowerCase().includes(q)));
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Team chat" subtitle="Only the members of your team read these messages." />
+      <PageHeader title="Team chat" subtitle="Only the members of your team read these messages."
+        actions={perm === 'default' ? <Button variant="secondary" size="sm" icon={Bell} onClick={askAlerts}>Turn on notifications</Button>
+          : perm === 'granted' ? <span className="inline-flex items-center gap-1.5 text-xs text-muted"><Bell className="size-3.5" aria-hidden />Notifications are on</span>
+            : perm === 'denied' ? <span className="inline-flex items-center gap-1.5 text-xs text-muted"><BellOff className="size-3.5" aria-hidden />Notifications are blocked in this browser</span> : null} />
       <div className="grid h-[calc(100dvh-13.5rem)] min-h-[26rem] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className={cx('min-h-0 flex-col border-line md:flex md:border-r', params.get('c') ? 'hidden' : 'flex')} aria-label="Conversations">
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted">Channels</p>
+            <div className="flex items-center justify-between px-2 pb-1 pt-1">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Channels and groups</p>
+              <IconButton icon={Plus} label="New group" className="size-7" onClick={() => setGroup('new')} />
+            </div>
             {groups.map((c) => <ChannelRow key={c.id} c={c} active={active?.id === c.id} onOpen={open} />)}
             <p className="px-2 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wide text-muted">People</p>
             {channels.filter((c) => c.kind === 'direct').length > 6 && (
@@ -100,10 +133,57 @@ function Chat() {
           </div>
         </aside>
         {active
-          ? <Thread key={active.id} channel={active} me={list.data.me} onBack={() => setParams({}, { replace: true })} showBack={!!params.get('c')} />
+          ? <Thread key={active.id} channel={active} me={list.data.me} onBack={() => setParams({}, { replace: true })} showBack={!!params.get('c')} onGroup={() => setGroup(active)} />
           : <div className="hidden items-center justify-center text-sm text-muted md:flex">Pick a conversation.</div>}
       </div>
+      {group && <GroupDialog group={group === 'new' ? null : group} people={everyone} onClose={() => setGroup(null)} onDone={groupDone} />}
     </div>
+  );
+}
+
+/** Make a group, or change one: its name and who is in it. Everyone in a group can leave it. */
+function GroupDialog({ group, people, onClose, onDone }) {
+  const [name, setName] = useState(group?.name || '');
+  const [picked, setPicked] = useState(() => new Set(group ? group.memberIds : []));
+  const edits = !group || group.canManage;
+  const toggle = (id) => setPicked((old) => { const next = new Set(old); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const ids = people.filter((p) => picked.has(p.userId)).map((p) => p.userId);
+  const save = useApiMutation(() => (group ? api.patch(`/api/team-chat/groups/${group.groupId}`, { name: name.trim(), memberIds: ids }) : api.post('/api/team-chat/groups', { name: name.trim(), memberIds: ids })), {
+    success: group ? 'Group saved' : 'Group created', onSuccess: (d) => onDone(group ? undefined : d.group.channel),
+  });
+  const leave = useApiMutation(() => api.post(`/api/team-chat/groups/${group.groupId}/leave`), { success: 'You left the group', onSuccess: () => onDone(null) });
+  const remove = useApiMutation(() => api.del(`/api/team-chat/groups/${group.groupId}`), { success: 'Group deleted', onSuccess: () => onDone(null) });
+  const [sure, setSure] = useState(false);
+  return (
+    <Modal open onClose={onClose} title={group ? 'Group info' : 'New group'} size="sm"
+      footer={<>
+        {group && <Button variant="ghost" loading={leave.isPending} onClick={() => leave.mutate()}>Leave group</Button>}
+        {group?.canManage && (sure
+          ? <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>Delete for everyone</Button>
+          : <Button variant="ghost" onClick={() => setSure(true)}>Delete group</Button>)}
+        {edits && <Button loading={save.isPending} disabled={!name.trim() || !ids.length} onClick={() => save.mutate()}>{group ? 'Save' : 'Create group'}</Button>}
+      </>}>
+      <div className="space-y-4">
+        {edits
+          ? <Field label="Group name"><Input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="For example: Georgia reefers" /></Field>
+          : <p className="text-sm font-medium">{group.name}</p>}
+        <div>
+          <p className="pb-1.5 text-[13px] font-medium">{edits ? 'Who is in it' : 'People in this group'}</p>
+          <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+            {edits && <li className="flex items-center gap-2 px-1 py-1 text-sm text-muted"><Checkbox checked disabled readOnly label="You" /></li>}
+            {people.filter((p) => edits || picked.has(p.userId)).map((p) => (
+              <li key={p.userId} className="flex items-center gap-2 px-1 py-1">
+                {edits ? <Checkbox checked={picked.has(p.userId)} onChange={() => toggle(p.userId)} label={p.name} /> : <span className="text-sm">{p.name}</span>}
+                <span className="text-xs text-muted">{ROLE_LABEL[p.role] || ''}</span>
+              </li>
+            ))}
+            {!edits && <li className="px-1 py-1 text-sm">You</li>}
+          </ul>
+        </div>
+        <p className="flex items-start gap-1.5 text-xs text-muted"><Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />Only the people in a group read its messages. The owner and managers do not, unless they are in it.</p>
+        {sure && <p className="text-xs text-red-600 dark:text-red-400">Deleting removes the group and all its messages for everyone. This cannot be undone.</p>}
+      </div>
+    </Modal>
   );
 }
 
@@ -112,8 +192,13 @@ function ChannelRow({ c, active, onOpen }) {
     <button type="button" onClick={() => onOpen(c.id)} aria-current={active ? 'true' : undefined}
       className={cx('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-ui', active ? 'bg-brand-600/10' : 'hover:bg-surface-2')}>
       {c.kind === 'group'
-        ? <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600/12 text-brand-700 dark:text-brand-300"><Hash className="size-4" aria-hidden /></span>
-        : <Avatar name={c.name} src={c.avatarUrl} size={32} />}
+        ? <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600/12 text-brand-700 dark:text-brand-300">{c.custom ? <Users className="size-4" aria-hidden /> : <Hash className="size-4" aria-hidden />}</span>
+        : (
+          <span className="relative shrink-0">
+            <Avatar name={c.name} src={c.avatarUrl} size={32} />
+            {c.online && <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-surface bg-emerald-500" aria-label="Online" />}
+          </span>
+        )}
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span className={cx('min-w-0 flex-1 truncate text-sm', c.unread ? 'font-semibold' : 'font-medium')}>{c.name}</span>
@@ -202,7 +287,7 @@ function Board({ title, rows }) {
 }
 
 /** One message. Memoized, so typing in the box does not draw the whole conversation again. */
-const Message = memo(function Message({ m, mine, joined, newDay, canDelete, onDelete }) {
+const Message = memo(function Message({ m, mine, joined, newDay, onDelete, tick, onInfo }) {
   return (
     <li>
       {newDay && <p className="my-3 flex items-center gap-3 text-[11px] font-medium text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{dayLabel(m.createdAt)}</p>}
@@ -212,27 +297,58 @@ const Message = memo(function Message({ m, mine, joined, newDay, canDelete, onDe
           {!joined && <p className="text-[13px]"><span className="font-semibold">{mine ? 'You' : m.name}</span> <span className="text-[11px] text-muted">{m.sending ? 'Sending' : clock(m.createdAt)}</span></p>}
           <p className="whitespace-pre-wrap break-words text-sm text-fg-2">{m.body}</p>
         </div>
-        {canDelete && !m.sending && <IconButton icon={Trash2} label="Delete this message" className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => onDelete(m.id)} />}
+        {!m.sending && <IconButton icon={Trash2} label="Delete this message" className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => onDelete(m)} />}
+        {mine && !m.sending && tick && (
+          <button type="button" onClick={() => onInfo(m)} aria-label={`${TICK_LABEL[tick]}. Message info`} title={`${TICK_LABEL[tick]}. Click for message info`}
+            className={cx('mt-0.5 inline-flex size-6 shrink-0 items-center justify-center self-end rounded-md transition-ui hover:bg-surface-2', tick === 'read' ? 'text-sky-500' : 'text-muted')}>
+            {tick === 'sent' ? <Check className="size-4" aria-hidden /> : <CheckCheck className="size-4" aria-hidden />}
+          </button>
+        )}
       </div>
     </li>
   );
 });
 
-function Thread({ channel, me, onBack, showBack }) {
+function Thread({ channel, me, onBack, showBack, onGroup }) {
   const qc = useQueryClient();
   const toast = useToast();
   const { user } = useAuth();
   // The owner and managers can remove any message in a channel; everyone can remove their own.
-  const moderates = channel.kind === 'group' && ['owner', 'manager'].includes(user.team?.role);
+  const moderates = channel.kind === 'group' && !channel.custom && ['owner', 'manager'].includes(user.team?.role);
   const numbers = useTeamNumbers(user.team?.role);
   const [older, setOlder] = useState([]);
   const [noMore, setNoMore] = useState(false);
   const [sending, setSending] = useState([]);
+  const [info, setInfo] = useState(null);
   const end = useRef(null);
   const box = useRef(null);
   const key = useMemo(() => ['team-chat', 'messages', channel.id], [channel.id]);
   const q = useQuery({ queryKey: key, queryFn: () => api.get('/api/team-chat/messages', { channel: channel.id }), refetchInterval: THREAD_EVERY });
   const latest = q.data?.items;
+  const receipts = q.data?.receipts;
+
+  // Every two seconds, while the tab is in view: only the messages written since the last one, and how far the others read.
+  useEffect(() => {
+    let busy = false;
+    const news = async () => {
+      const cur = qc.getQueryData(key);
+      if (busy || !cur || document.hidden) return;
+      busy = true;
+      try {
+        const last = cur.items[cur.items.length - 1];
+        const d = await api.get('/api/team-chat/messages', { channel: channel.id, after: last?.createdAt || new Date(0).toISOString() });
+        qc.setQueryData(key, (old) => {
+          if (!old) return old;
+          const have = new Set(old.items.map((m) => m.id));
+          const add = (d.items || []).filter((m) => !have.has(m.id));
+          const same = !d.receipts || JSON.stringify(d.receipts) === JSON.stringify(old.receipts);
+          return !add.length && same ? old : { ...old, items: add.length ? [...old.items, ...add] : old.items, receipts: d.receipts || old.receipts };
+        });
+      } catch { /* the full read every half minute shows a real problem */ } finally { busy = false; }
+    };
+    const t = setInterval(news, NEWS_EVERY);
+    return () => clearInterval(t);
+  }, [channel.id, key, qc]);
   const items = useMemo(() => {
     const now = latest || [];
     const seen = new Set(now.map((m) => m.id));
@@ -266,10 +382,17 @@ function Thread({ channel, me, onBack, showBack }) {
     });
   }, [channel.id, key, me, qc, toast, user.name, user.avatarUrl]);
 
-  const remove = useApiMutation((id) => api.del(`/api/team-chat/messages/${id}`), {
-    invalidate: [key, ['team-chat', 'channels']], onSuccess: (_d, id) => setOlder((o) => o.filter((m) => m.id !== id)),
+  const [del, setDel] = useState(null);
+  const remove = useApiMutation(({ id, scope }) => api.del(`/api/team-chat/messages/${id}?for=${scope}`), {
+    invalidate: [['team-chat', 'channels']],
+    onSuccess: (_d, { id }) => {
+      // Gone from the screen at once; the next read agrees.
+      qc.setQueryData(key, (old) => (old ? { ...old, items: old.items.filter((m) => m.id !== id) } : old));
+      setOlder((o) => o.filter((m) => m.id !== id));
+      setDel(null);
+    },
   });
-  const onDelete = useCallback((id) => remove.mutate(id), [remove.mutate]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onDelete = setDel;
   const loadOlder = useApiMutation(() => api.get('/api/team-chat/messages', { channel: channel.id, before: items[0].id }), {
     onSuccess: (d) => {
       const h = box.current?.scrollHeight || 0;
@@ -286,12 +409,20 @@ function Thread({ channel, me, onBack, showBack }) {
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         {showBack && <Button variant="ghost" size="sm" className="md:hidden" onClick={onBack}>Back</Button>}
         {channel.kind === 'group'
-          ? <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600/12 text-brand-700 dark:text-brand-300"><Hash className="size-4" aria-hidden /></span>
+          ? <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600/12 text-brand-700 dark:text-brand-300">{channel.custom ? <Users className="size-4" aria-hidden /> : <Hash className="size-4" aria-hidden />}</span>
           : <Avatar name={channel.name} src={channel.avatarUrl} size={36} />}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="truncate text-[15px] font-semibold">{channel.name}</h2>
-          <p className="truncate text-xs text-muted">{channel.kind === 'group' ? channel.hint : `${ROLE_LABEL[channel.role] || 'Member'} · private, only the two of you`}</p>
+          <p className="truncate text-xs text-muted">
+            {channel.kind === 'group' ? channel.hint : (
+              <>
+                <span className={cx((receipts?.[0] || channel).online && 'font-medium text-emerald-600 dark:text-emerald-400')}>{presence(receipts?.[0] || channel)}</span>
+                {` · ${ROLE_LABEL[channel.role] || 'Member'} · private, only the two of you`}
+              </>
+            )}
+          </p>
         </div>
+        {channel.custom && <Button variant="ghost" size="sm" icon={Settings2} onClick={onGroup}>Group info</Button>}
       </header>
       {numbers && <TeamNumbers n={numbers} />}
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
@@ -310,7 +441,7 @@ function Thread({ channel, me, onBack, showBack }) {
                 const newDay = !prev || new Date(prev.createdAt).toDateString() !== new Date(m.createdAt).toDateString();
                 const joined = !newDay && prev.userId === m.userId && new Date(m.createdAt) - new Date(prev.createdAt) < 5 * 60_000;
                 const mine = m.userId === me;
-                return <Message key={m.id} m={m} mine={mine} joined={joined} newDay={newDay} canDelete={mine || moderates} onDelete={onDelete} />;
+                return <Message key={m.id} m={m} mine={mine} joined={joined} newDay={newDay} onDelete={onDelete} tick={mine ? tickOf(m, receipts) : null} onInfo={setInfo} />;
               })}
             </ol>
             <div ref={end} />
@@ -318,7 +449,68 @@ function Thread({ channel, me, onBack, showBack }) {
         )}
       </div>
       <Composer name={channel.name} onSend={send} extra={numbers} />
+      {del && (
+        <DeleteDialog m={del} busy={remove.isPending} onClose={() => setDel(null)} onPick={(scope) => remove.mutate({ id: del.id, scope })}
+          mine={del.userId === me} everyone={moderates || (del.userId === me && Date.now() - at(del.createdAt) < DELETE_ALL_MS)} />
+      )}
+      {info && <MessageInfo m={info} receipts={receipts || []} onClose={() => setInfo(null)} />}
     </section>
+  );
+}
+
+/** Delete for me (hide it on my side) or, when allowed, for everyone. */
+function DeleteDialog({ m, mine, everyone, busy, onClose, onPick }) {
+  return (
+    <Modal open onClose={onClose} title="Delete message" size="sm"
+      footer={<>
+        <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button variant="secondary" loading={busy} onClick={() => onPick('me')}>Delete for me</Button>
+        {everyone && <Button variant="danger" loading={busy} onClick={() => onPick('everyone')}>Delete for everyone</Button>}
+      </>}>
+      <div className="space-y-3">
+        <p className="whitespace-pre-wrap break-words rounded-xl border border-line bg-surface-2/60 px-3 py-2 text-sm">{m.body}</p>
+        <p className="text-xs text-muted">
+          <span className="font-medium text-fg-2">Delete for me</span> hides the message on your side only. The others still see it.
+          {everyone
+            ? <> <span className="font-medium text-fg-2">Delete for everyone</span> removes it for all and cannot be undone.</>
+            : mine ? ' You can delete your own message for everyone in the first 15 minutes after you send it.' : ''}
+        </p>
+      </div>
+    </Modal>
+  );
+}
+
+/** Where one of your messages stands with each person it went to. */
+function MessageInfo({ m, receipts, onClose }) {
+  const t = at(m.createdAt);
+  const rows = receipts.map((x) => ({ ...x, state: at(x.readAt) >= t ? 'read' : at(x.seenAt) >= t ? 'delivered' : 'sent' }));
+  return (
+    <Modal open onClose={onClose} title="Message info" size="sm">
+      <div className="space-y-4">
+        <div className="rounded-xl border border-line bg-surface-2/60 px-3 py-2">
+          <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>
+          <p className="pt-1 text-[11px] text-muted">Sent {lastSeen(m.createdAt)}</p>
+        </div>
+        {rows.length ? (
+          <ul className="divide-y divide-line">
+            {rows.map((x) => (
+              <li key={x.userId} className="flex items-center gap-3 py-2">
+                <Avatar name={x.name} size={28} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{x.name}</span>
+                  <span className="block truncate text-xs text-muted">{presence(x)}</span>
+                </span>
+                <span className={cx('inline-flex items-center gap-1 text-xs font-medium', x.state === 'read' ? 'text-sky-500' : 'text-muted')}>
+                  {x.state === 'sent' ? <Check className="size-4" aria-hidden /> : <CheckCheck className="size-4" aria-hidden />}
+                  {x.state === 'sent' ? 'Not delivered yet' : TICK_LABEL[x.state]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-muted">Nobody else is in this conversation yet.</p>}
+        <p className="text-xs text-muted">One gray tick: sent. Two gray ticks: it reached the app of everyone in the conversation. Two blue ticks: everyone opened the conversation after you sent it.</p>
+      </div>
+    </Modal>
   );
 }
 

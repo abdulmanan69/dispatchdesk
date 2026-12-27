@@ -85,6 +85,7 @@ model User {
   teamMembership     TeamMember?
   teamMessages       TeamMessage[]
   teamChatReads      TeamChatRead[]
+  teamChatGroups     TeamChatGroupMember[]
   ownedTeams         Team[]                @relation("TeamOwner")
   sentInvitations    Invitation[]          @relation("InvitedBy")
   subscriptions      Subscription[]
@@ -210,6 +211,7 @@ model Team {
   activities         Activity[]
   messages           TeamMessage[]
   chatReads          TeamChatRead[]
+  chatGroups         TeamChatGroup[]
 
   @@index([ownerId])
 }
@@ -225,6 +227,9 @@ model TeamMember {
   canViewTeamData  Boolean  @default(false)
   canManageMembers Boolean  @default(false)
   joinedAt         DateTime @default(now())
+  // Last time the member's open app asked for chat news: "online" and "last seen" in team chat, and the moment a
+  // message counts as delivered to them.
+  chatSeenAt       DateTime?
   team             Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -242,8 +247,44 @@ model TeamMessage {
   createdAt DateTime @default(now())
   team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hides     TeamMessageHide[]
 
   @@index([teamId, channel, createdAt])
+}
+
+// "Delete for me": the message stays for everyone else and is hidden for this one person.
+model TeamMessageHide {
+  id        String      @id @default(cuid())
+  messageId String
+  userId    String
+  message   TeamMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId])
+}
+
+// A chat group made by a member: only the people in it read it. Its channel is "grp:<id>".
+model TeamChatGroup {
+  id          String                @id @default(cuid())
+  teamId      String
+  name        String
+  createdById String
+  createdAt   DateTime              @default(now())
+  team        Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  members     TeamChatGroupMember[]
+
+  @@index([teamId])
+}
+
+model TeamChatGroupMember {
+  id      String        @id @default(cuid())
+  groupId String
+  userId  String
+  group   TeamChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
 }
 
 // How far a member has read a channel: messages after readAt count as unread.
