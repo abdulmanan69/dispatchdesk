@@ -134,12 +134,16 @@ async function loadGen(req) {
 }
 
 r.get('/', ah(async (req, res) => {
-  const gens = await prisma.leadGenerator.findMany({
+  const all = await prisma.leadGenerator.findMany({
     where: { ownerId: req.user.id }, orderBy: { createdAt: 'desc' },
     include: { runs: { orderBy: { createdAt: 'desc' }, take: 1 } },
   });
+  const gens = all.filter((g) => !g.quick);
+  const quick = all.find((g) => g.quick);
   res.json({
     items: (await withLists(req.user.id, gens)).map(shape),
+    // The last "Find leads" search, so the form opens with the same filters.
+    quick: quick ? shape({ ...quick, list: null, sequence: null }) : null,
     entitlements: await entitlements(req.user),
     cargoOptions: Object.entries(CARGO_LABELS).map(([value, label]) => ({ value, label })),
     playbooks: PLAYBOOKS.map(playbookView),
@@ -205,10 +209,40 @@ r.delete('/:id', ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/**
+ * Find leads without saving a generator first: the filters are kept on one hidden generator per user (`quick`), so a
+ * second click with the same filters continues where the last one stopped, and new filters start from the top.
+ */
+const findSchema = z.object({
+  criteria: criteriaSchema,
+  batchSize: z.coerce.number().int().min(1).max(200).default(100),
+  minScore: z.coerce.number().int().min(0).max(100).default(40),
+  stageKey: z.enum(['lead', 'prospecting']).default('lead'),
+});
+export const QUICK_NAME = 'Find leads';
+r.post('/find', ah(async (req, res) => {
+  const body = parse(findSchema, req.body);
+  await assertLimit(req.user, 'leadGenMonth', 1);
+  const old = await prisma.leadGenerator.findFirst({ where: { ownerId: req.user.id, quick: true } });
+  const data = { criteria: JSON.stringify(body.criteria), batchSize: body.batchSize, minScore: body.minScore, stageKey: body.stageKey };
+  const g = old
+    ? await prisma.leadGenerator.update({
+      where: { id: old.id },
+      data: { ...data, ...(criteriaHash(body.criteria, body.minScore) !== criteriaHash(old.criteria, old.minScore) ? { cursor: null } : {}) },
+    })
+    : await prisma.leadGenerator.create({ data: { ...data, ownerId: req.user.id, name: QUICK_NAME, quick: true } });
+  res.json(await runAndShape(req.user, g));
+}));
+
 r.post('/:id/run', ah(async (req, res) => {
   const g = await loadGen(req);
   await assertLimit(req.user, 'leadGenMonth', 1);
-  const run = await runGenerator(req.user, g, { trigger: 'manual' });
+  res.json(await runAndShape(req.user, g));
+}));
+
+async function runAndShape(user, g) {
+  const req = { user };
+  const run = await runGenerator(user, g, { trigger: 'manual' });
   const shaped = runShape(run);
   const carriers = shaped.carrierIds.length ? await prisma.carrier.findMany({
     where: { id: { in: shaped.carrierIds }, ownerId: req.user.id },
@@ -218,8 +252,8 @@ r.post('/:id/run', ah(async (req, res) => {
     },
     orderBy: [{ leadScore: { sort: 'desc', nulls: 'last' } }, { createdAt: 'asc' }],
   }) : [];
-  res.json({ run: shaped, carriers: carriers.map((c) => ({ ...c, leadSignals: parseJson(c.leadSignals) || [] })), entitlements: await entitlements(req.user) });
-}));
+  return { run: shaped, carriers: carriers.map((c) => ({ ...c, leadSignals: parseJson(c.leadSignals) || [] })), entitlements: await entitlements(user) };
+}
 
 r.get('/runs', ah(async (req, res) => {
   const q = parse(z.object({ generatorId: z.string().max(40).optional() }), req.query);

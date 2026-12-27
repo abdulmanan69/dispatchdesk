@@ -8,13 +8,13 @@ const LEAD_GENERATOR = {
   slug: 'how-to-use-the-lead-generator',
   group: 'leads',
   title: 'How to use the Lead generator',
-  description: 'Set up a saved FMCSA search in DispatchDesk that adds new, scored carrier leads to your list, by hand or on a schedule. Step by step, with screenshots.',
+  description: 'Find new, scored carrier leads from the FMCSA Census in DispatchDesk with one click, or save a search that runs by hand or on a schedule. With screenshots.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   feature: 'lead-generator',
   appPath: '/app/lead-generator',
   appLabel: 'Open the Lead generator',
-  intro: 'A lead generator is a saved search of the public FMCSA Census. Each time it runs, it finds carriers that match your filters, leaves out the ones you already have, scores the rest and adds the best ones to your list. You can run it by hand or let it run on a schedule.',
+  intro: 'The Lead generator searches the public FMCSA Census. It finds carriers that match your filters, leaves out the ones you already have, scores the rest and adds the best ones to your CRM as leads. Use **Find leads** for a quick search, or save a search as a generator to run it again by hand or on a schedule.',
   lead: LEAD,
   steps: [
     {
@@ -22,19 +22,37 @@ const LEAD_GENERATOR = {
       body: [
         { p: 'In the left menu, click **Lead generator**.' },
         { ol: [
-          'Click **New generator** to make one.',
+          '**Find leads** is the quick way: pick states and click. The next step explains it.',
+          'Click **New generator** to save a search you want to run again.',
           'The card at the top shows **Leads generated this month** and **Generator profiles** (how many generators you have) against your plan’s limits, and whether your plan includes scheduled runs.',
           'Each generator has its own card with its filters, its last run and a **Run now** button.',
           '**Run history** lists your latest runs.',
         ] },
-        { img: img('how-to-use-the-lead-generator', '01-lead-generator-page.jpg', 1280, 1876, 'The Lead generator page with the New generator button, the usage card, a generator card and the Run history marked') },
-        { p: 'If you have no generators yet, the page shows **No generators yet** and a **Create your first generator** button.' },
+        { img: img('how-to-use-the-lead-generator', '01-lead-generator-page.jpg', 1280, 2850, 'The Lead generator page with the Find leads card, the New generator button, the usage card, a generator card and the Run history marked') },
+        { p: 'If you have no generators yet, the page shows **No saved generators** and a **Create your first generator** button.' },
+      ],
+    },
+    {
+      title: 'Find leads with one click',
+      body: [
+        { p: 'You do not need to name or save anything first.' },
+        { ol: [
+          '**States**: click each state you want, up to 15, or click **Select all** under a region name.',
+          '**Fleet up to** and **Authority newer than** set the size and the age of the carriers. **How many** sets how many leads one search may add (100, 150 or 200). Leave **Has MC authority** ticked to get only carriers with an MC number.',
+          '**Equipment** is optional. Click the trailer types you book.',
+          'Click **Find leads**. A search can take a minute or two.',
+          '**More filters and schedule** opens the **New lead generator** window with these filters filled in.',
+        ] },
+        { img: img('how-to-use-the-lead-generator', '11-find-leads.jpg', 1280, 1100, 'The Find leads card with the States chips, the fleet, authority and How many fields, the Equipment chips, the Find leads button and More filters and schedule marked') },
+        { p: 'When the search ends, a window lists the new leads. It is the same window as in “Run it and look at the new leads” below. The leads are now in your CRM, in the **All Leads** stage of the Pipeline. Nobody is called or emailed.' },
+        { p: 'A quick search adds only carriers with a phone number and active authority, and with a lead score of 40 or more.' },
+        { p: 'The page remembers your last search. Click **Find leads** again with the same filters and the search continues where the last one stopped, so you get new carriers. In **Run history**, these searches are named **Find leads**.' },
       ],
     },
     {
       title: 'Start from a playbook and name it',
       body: [
-        { p: 'The **New lead generator** window opens.' },
+        { p: 'Click **New generator**. The **New lead generator** window opens.' },
         { ol: [
           'Under **Start from playbooks**, click a card to fill in the filters for a common kind of lead. You can click more than one card. Click a card again to turn it off. You can change every filter afterwards.',
           'Type a **Name** you will recognise later, like “Georgia and Tennessee new MCs”.',
@@ -162,6 +180,7 @@ const LEAD_GENERATOR = {
     'Every run skips carriers that are already in your CRM, carriers a teammate already has, phone numbers of carriers you marked do not call, and email addresses on your do-not-email list.',
     'Each new lead gets a lead score, a tier and a note that says where the score came from. It is added to the list and the sequence you chose, and your “carrier created” automations run for it.',
     'With **Active authority only (FMCSA licensing)** on, a run adds nothing if FMCSA licensing cannot be reached. The run shows **Failed**, and you can try again a few minutes later.',
+    'Leads from **Find leads** count toward the leads you can generate each month. A quick search does not count as one of your generators.',
     'The number of generators, the leads you can generate each month and the total number of carriers depend on your plan. **Run on a schedule** needs a plan that includes scheduled runs. See **Billing** in the app or [the pricing page](/pricing).',
     'A scheduled generator runs about once a day or once a week, counted from the time you turned the schedule on. You get a notification when a scheduled run adds leads, or when it ends in any way other than **Completed**.',
     TEAM_NOTE,

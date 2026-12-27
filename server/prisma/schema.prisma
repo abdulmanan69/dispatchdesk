@@ -1755,6 +1755,8 @@ model LeadGenerator {
   // JSON: per-state crawl position { v, criteriaHash, states: { TX: { deepOffset, headSeenAt, exhaustedAt } } } (services/leadgen.js)
   cursor     String?
   active     Boolean      @default(true)
+  // The one unsaved search behind "Find leads" on the Lead generator page: not listed, not counted against the plan.
+  quick      Boolean      @default(false)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
   owner      User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)

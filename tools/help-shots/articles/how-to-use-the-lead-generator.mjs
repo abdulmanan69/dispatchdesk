@@ -10,7 +10,7 @@ await mock(ctx, 'POST', /\/api\/lead-generators\/preview$/, {
   addressMill: 0, linkedInactive: 0, unsafe: 0, exhausted: false, note: null, authorityError: null, source: 'FMCSA Company Census (public)', retrievedAt: new Date().toISOString(),
 });
 const picks = previewItems;
-await mock(ctx, 'POST', /\/api\/lead-generators\/[^/]+\/run$/, {
+await mock(ctx, 'POST', /\/api\/lead-generators\/([^/]+\/run|find)$/, {
   run: { id: 'run1', trigger: 'manual', status: 'ok', created: picks.length, scanned: 412, skipped: 9, belowScore: 31, inactiveAuthority: 14,
     exclusions: { sharedContact: 6, outOfService: 2, inactiveAuthority: 14 }, carrierIds: picks.map((_, i) => `demo${i}`),
     message: `Added ${picks.length} new leads. Read 412 carriers this run; the next run continues where this one stopped. Enrolled ${picks.length} in "New authority outreach". 14 skipped: authority not active.` },
@@ -18,16 +18,30 @@ await mock(ctx, 'POST', /\/api\/lead-generators\/[^/]+\/run$/, {
     city: c.city, state: c.state, fleetSize: c.fleetSize, authorityStatus: 'active', operatingStatus: c.operatingStatus, priority: c.tier === 'A' ? 2 : 1 })),
 });
 
-await tall(page, 1330);
+await tall(page, 2000);
 await s.go('/app/lead-generator');
 const main = page.locator('main');
 const cardOf = (name) => page.locator('h3', { hasText: name }).locator('xpath=ancestor::*[contains(@class,"border") and contains(@class,"bg-surface")][1]');
 const history = s.card(page.getByRole('heading', { name: 'Run history' }));
 await s.snap('01-lead-generator-page', { clip: main, marks: [
-  [1, page.getByRole('button', { name: 'New generator' })],
-  [2, s.card(page.getByText('Leads generated this month'))],
-  [3, cardOf('Southeast new MCs')],
-  [4, history],
+  [1, s.card(page.getByRole('heading', { name: 'Find leads' }))],
+  [2, page.getByRole('button', { name: 'New generator' })],
+  [3, s.card(page.getByText('Leads generated this month'))],
+  [4, cardOf('Southeast new MCs')],
+  [5, history],
+] });
+
+// Find leads: the quick search card (nothing is searched here, the button is only marked).
+const find = s.card(page.getByRole('heading', { name: 'Find leads' }));
+for (const st of ['GA', 'TN']) await find.getByRole('button', { name: st, exact: true }).click();
+await find.getByRole('button', { name: 'Dry van' }).click().catch(() => {});
+await page.waitForTimeout(300);
+await s.snap('11-find-leads', { clip: find, pad: 20, marks: [
+  [1, find.locator('fieldset').filter({ hasText: 'States' }).first()],
+  [2, [find.getByLabel('Fleet up to'), find.getByLabel('Has MC authority')]],
+  [3, find.getByRole('group', { name: 'Equipment' })],
+  [4, find.getByRole('button', { name: 'Find leads' })],
+  [5, find.getByRole('button', { name: 'More filters and schedule' })],
 ] });
 
 // The generator card

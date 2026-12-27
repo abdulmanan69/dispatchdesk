@@ -212,6 +212,36 @@ describe('lead generator editor', () => {
     expect(mergePlaybookCriteria([a, { ...b, equipment: [] }]).equipment).toEqual([]);
   });
 
+  it('Find leads runs from the page without a generator and opens the result', async () => {
+    post.mockResolvedValue({ run: { status: 'ok', created: 1, scanned: 40, skipped: 0, belowScore: 0, carrierIds: ['c1'], message: null, exclusions: {} }, carriers: [{ id: 'c1', companyName: 'FRESH START TRUCKING LLC', dotNumber: '7001', leadScore: 88, leadTier: 'A', leadSignals: [] }] });
+    openEditor();
+    const card = (await screen.findByRole('heading', { name: 'Find leads' })).closest('section');
+    const go = within(card).getByRole('button', { name: 'Find leads' });
+    expect(go).toBeDisabled();
+    fireEvent.click(within(card).getByRole('button', { name: 'TX' }));
+    fireEvent.click(go);
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/api/lead-generators/find', {
+      criteria: expect.objectContaining({ states: ['TX'], maxPowerUnits: 10, authorityAgeMaxMonths: 24, requirePhone: true, requireMc: true, activeOnly: true }),
+      batchSize: 100, minScore: 40, stageKey: 'lead',
+    }));
+    expect(await screen.findByRole('dialog', { name: '1 new lead' })).toHaveTextContent('FRESH START TRUCKING LLC');
+  });
+
+  it('Find leads opens with the last search, and its filters can start a new generator', async () => {
+    get.mockImplementation(async (url) => {
+      if (url === '/api/lead-generators') return { items: [], quick: { name: 'Find leads', criteria: { states: ['OH', 'GA'], maxPowerUnits: 5, requireMc: true, requirePhone: true }, batchSize: 150, stageKey: 'lead', minScore: 40, autoRun: false, frequency: 'daily' }, entitlements: { ...ENT, generators: 0 }, cargoOptions: [], playbooks: PLAYBOOKS, equipmentOptions: [], insurerSuggestions: [] };
+      return { items: [] };
+    });
+    openEditor();
+    const card = (await screen.findByRole('heading', { name: 'Find leads' })).closest('section');
+    expect(within(card).getByText('2 of 15 selected')).toBeInTheDocument();
+    expect(within(card).getByRole('combobox', { name: 'How many' })).toHaveTextContent(/^150$/);
+    fireEvent.click(within(card).getByRole('button', { name: 'More filters and schedule' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New lead generator' });
+    expect(within(dialog).getByText('2 of 15 selected')).toBeInTheDocument();
+    expect(within(dialog).getByRole('textbox', { name: /Name/ })).toHaveValue('');
+  });
+
   it('states are grouped by region; a region button picks its states up to the limit of 15', async () => {
     expect(STATE_REGIONS.flatMap((r) => r.states).sort()).toEqual([...US_STATES].sort());
     openEditor();

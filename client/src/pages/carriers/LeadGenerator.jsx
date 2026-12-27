@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Check, Crosshair, Eye, ListOrdered, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, Crosshair, Eye, ListOrdered, Pencil, Play, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation } from '../../lib/hooks.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -216,9 +216,10 @@ function StatePicker({ value, onChange, max = MAX_STATES }) {
   );
 }
 
-function GeneratorEditor({ generator, cargoOptions, entitlements, onClose, playbooks = [], equipmentOptions, insurerSuggestions = [] }) {
+function GeneratorEditor({ generator, initial, cargoOptions, entitlements, onClose, playbooks = [], equipmentOptions, insurerSuggestions = [] }) {
   const toast = useToast();
-  const [f, setF] = useState(() => toForm(generator));
+  // `initial`: the filters of the Find leads card, for a new generator that starts from them.
+  const [f, setF] = useState(() => (initial ? { ...BLANK, ...initial, name: '' } : toForm(generator)));
   const [preview, setPreview] = useState(null);
   const previewRef = useRef(null);
   useEffect(() => { if (preview) previewRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); }, [preview]);
@@ -424,6 +425,46 @@ function RunResult({ result, onClose }) {
   );
 }
 
+/**
+ * Find leads right on the page: pick states and a fleet size, click, and the leads land in the CRM. Nothing to name or
+ * save first. The server keeps the last search (`quick`), so the card opens with the same filters, and a second click
+ * with the same filters continues where the last one stopped.
+ */
+function FindLeads({ quick, equipmentOptions, leftThisMonth, onFound, onMore }) {
+  const [f, setF] = useState(() => (quick ? toForm(quick) : BLANK));
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e }));
+  const find = useApiMutation((body) => api.post('/api/lead-generators/find', body), {
+    invalidate: [['lead-generators'], ['carriers'], ['pipeline'], ['prospecting'], ['billing']],
+    onSuccess: onFound,
+  });
+  const none = leftThisMonth === 0;
+  return (
+    <Card title="Find leads" actions={<Button size="sm" variant="ghost" icon={SlidersHorizontal} onClick={() => onMore(f)}>More filters and schedule</Button>}>
+      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); find.mutate({ criteria: criteriaOf(f), batchSize: Number(f.batchSize), minScore: Number(f.minScore), stageKey: 'lead' }); }}>
+        <StatePicker value={f.states} onChange={(states) => setF((x) => ({ ...x, states }))} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Fleet up to"><Select value={f.maxPowerUnits} onChange={set('maxPowerUnits')}>{FLEET.map((v) => <option key={v} value={v}>{v ? `${v} truck${v === '1' ? '' : 's'}` : 'Any'}</option>)}</Select></Field>
+          <Field label="Authority newer than"><Select value={f.authorityAgeMaxMonths} onChange={set('authorityAgeMaxMonths')}>{AGE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+          <Field label="How many"><Select value={f.batchSize} onChange={set('batchSize')}>{BATCH.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>
+          <div className="flex items-end pb-2"><Checkbox label="Has MC authority" checked={f.requireMc} onChange={set('requireMc')} /></div>
+        </div>
+        <fieldset className="space-y-2">
+          <legend className="text-[13px] font-medium">Equipment <span className="font-normal text-muted">{f.lead.equipment.length ? 'matches any selected' : 'optional'}</span></legend>
+          <EquipmentChips value={f.lead.equipment} options={equipmentOptions} onChange={(equipment) => setF((x) => ({ ...x, lead: { ...x.lead, equipment } }))} />
+        </fieldset>
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <Button type="submit" icon={Search} loading={find.isPending} disabled={!f.states.length || none}>Find leads</Button>
+          <p className="text-xs text-muted">
+            {none ? 'Your plan’s leads for this month are used up.'
+              : find.isPending ? 'Reading the FMCSA Census and checking authority. This can take a minute.'
+                : 'New carriers are added to your CRM as leads, scored and without duplicates. Nobody is called or emailed.'}
+          </p>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
 function GeneratorCard({ g, cargoLabels, entitlements, onEdit, onRun, running, playbookTitles = {} }) {
   const confirm = useConfirm();
   const c = g.criteria;
@@ -473,7 +514,7 @@ function GeneratorCard({ g, cargoLabels, entitlements, onEdit, onRun, running, p
 }
 
 export default function LeadGenerator() {
-  const [editing, setEditing] = useState(null); // null | 'new' | generator
+  const [editing, setEditing] = useState(null); // null | 'new' | generator | { initial } (filters from Find leads)
   const [result, setResult] = useState(null);
   const [runningId, setRunningId] = useState(null);
   const q = useQuery({ queryKey: ['lead-generators'], queryFn: () => api.get('/api/lead-generators') });
@@ -496,8 +537,8 @@ export default function LeadGenerator() {
   return (
     <div>
       <PageHeader title="Lead generator"
-        subtitle="Saved FMCSA Census searches that add fresh, scored carriers to your CRM and call queue"
-        actions={<Button icon={Plus} disabled={!ent || atLimit} title={atLimit ? 'Your plan’s generator limit is reached' : undefined} onClick={() => setEditing('new')}>New generator</Button>} />
+        subtitle="Pick states and a fleet size, and fresh, scored carriers from the FMCSA Census land in your CRM and call queue"
+        actions={<Button variant="secondary" icon={Plus} disabled={!ent || atLimit} title={atLimit ? 'Your plan’s generator limit is reached' : undefined} onClick={() => setEditing('new')}>New generator</Button>} />
 
       <QueryState query={q}>
         {(d) => (
@@ -511,11 +552,15 @@ export default function LeadGenerator() {
               </div>
             </Card>
 
+            <FindLeads quick={d.quick} equipmentOptions={d.equipmentOptions} onFound={setResult}
+              leftThisMonth={d.entitlements.monthlyLimit < 0 ? -1 : Math.max(0, d.entitlements.monthlyLimit - d.entitlements.usedThisMonth)}
+              onMore={(f) => setEditing({ initial: f })} />
+
             {d.items.length === 0 ? (
               <Card>
-                <EmptyState icon={Crosshair} title="No generators yet"
-                  action={<Button icon={Plus} disabled={atLimit} onClick={() => setEditing('new')}>Create your first generator</Button>}>
-                  Start from a playbook, or pick states, fleet size, MC age and equipment. Each run pulls carriers from the public FMCSA Census, skips anyone already in your CRM, likely served by another dispatcher or without active operating authority (FMCSA licensing), scores them A, B or C, and adds the best to your pipeline.
+                <EmptyState icon={Crosshair} title="No saved generators"
+                  action={<Button variant="secondary" icon={Plus} disabled={atLimit} onClick={() => setEditing('new')}>Create your first generator</Button>}>
+                  A generator is a saved search you run again with one click, or on a schedule. Start from a playbook, send the leads to a prospect list or enroll them in a sequence. Every search skips carriers already in your CRM, likely served by another dispatcher or without active operating authority (FMCSA licensing).
                 </EmptyState>
               </Card>
             ) : (
@@ -548,7 +593,7 @@ export default function LeadGenerator() {
       </QueryState>
 
       {editing && ent && (
-        <GeneratorEditor generator={editing === 'new' ? null : editing} cargoOptions={cargoOptions} entitlements={ent} onClose={() => setEditing(null)}
+        <GeneratorEditor generator={editing === 'new' || editing.initial ? null : editing} initial={editing.initial} cargoOptions={cargoOptions} entitlements={ent} onClose={() => setEditing(null)}
           playbooks={playbooks} equipmentOptions={q.data?.equipmentOptions} insurerSuggestions={q.data?.insurerSuggestions || []} />
       )}
       {result && <RunResult result={result} onClose={() => setResult(null)} />}

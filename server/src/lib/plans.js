@@ -176,7 +176,7 @@ const COUNTERS = {
   automations: (u) => prisma.automation.count({ where: { ownerId: u.id } }),
   discoveryToday: async (u, t) => prisma.carrier.count({ where: { ownerId: u.id, source: { in: ['fmcsa_census', 'fmcsa_qc'] }, createdAt: { gte: await t.day() } } }),
   leadGenMonth: async (u, t) => (await prisma.leadGenRun.aggregate({ where: { ownerId: u.id, createdAt: { gte: await t.month() } }, _sum: { created: true } }))._sum.created || 0,
-  leadGenerators: (u) => prisma.leadGenerator.count({ where: { ownerId: u.id } }),
+  leadGenerators: (u) => prisma.leadGenerator.count({ where: { ownerId: u.id, quick: false } }),
 };
 export const USAGE_KEYS = Object.keys(COUNTERS);
 
