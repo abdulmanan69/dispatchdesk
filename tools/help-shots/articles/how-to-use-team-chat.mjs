@@ -128,6 +128,18 @@ await s.snap('07-team-numbers', { marks: [
   [3, box],
 ] });
 await box.fill('');
+// Reply to a teammate's message. The reply is typed, not sent, so a rerun starts from the same conversation.
+const theirs = page.locator('ol > li').filter({ hasText: 'I can take both.' }).last();
+await theirs.hover(); await theirs.getByRole('button', { name: 'Reply' }).click(); await page.waitForTimeout(300);
+await box.fill('Good. I will send you both rate confirmations.');
+await page.mouse.move(640, 300);
+await hideFab(page);
+await s.snap('11-reply', { marks: [
+  [1, page.getByText(/^Replying to /).locator('xpath=../..')],
+  [2, box],
+] });
+await box.fill(''); await page.getByRole('button', { name: 'Cancel reply' }).click();
+
 // Ticks and message info.
 await page.getByRole('button', { name: 'Hide leaderboard' }).click().catch(() => {});
 const sentRow = page.locator('ol > li').filter({ hasText: 'Thanks. Assigning them to you now.' }).last();

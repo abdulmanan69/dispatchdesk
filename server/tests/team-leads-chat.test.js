@@ -270,4 +270,28 @@ describe('team chat', () => {
     await prisma.teamMessage.update({ where: { id: old.id }, data: { createdAt: new Date(Date.now() - 60 * 60_000) } });
     expect((await owner.agent.delete(`/api/team-chat/messages/${old.id}`)).status).toBe(200);
   });
+
+  it('replies to a message and shows who is typing', async () => {
+    const { owner, members: { sales, disp } } = await teamWith([['sales', 'sales', 'Sales Sam'], ['disp', 'dispatcher', 'Dispatcher Dee']]);
+    const first = (await owner.agent.post('/api/team-chat/messages').send({ channel: 'team', body: 'Who takes the Macon load?' })).body.message;
+    expect(first.reply).toBeNull();
+    const answer = await disp.agent.post('/api/team-chat/messages').send({ channel: 'team', body: 'I do', replyTo: first.id });
+    expect(answer.status).toBe(201);
+    expect(answer.body.message.reply).toEqual({ id: first.id, name: 'Owner Olivia', body: 'Who takes the Macon load?' });
+    // A reply stays inside its conversation.
+    expect((await sales.agent.post('/api/team-chat/messages').send({ channel: 'sales', body: 'x', replyTo: first.id })).status).toBe(400);
+    // When the first message is deleted, the reply says so.
+    expect((await owner.agent.delete(`/api/team-chat/messages/${first.id}`)).status).toBe(200);
+    const list = (await sales.agent.get('/api/team-chat/messages').query({ channel: 'team' })).body.items;
+    expect(list.map((x) => [x.body, x.reply])).toEqual([['I do', { id: first.id, gone: true }]]);
+
+    // Typing: the others see it in that channel only, and it ends when the message is sent.
+    const typing = async (u, channel) => Object.fromEntries((await u.agent.get('/api/team-chat/messages').query({ channel })).body.receipts.map((x) => [x.name, x.typing]));
+    expect((await sales.agent.post('/api/team-chat/typing').send({ channel: 'team' })).status).toBe(200);
+    expect((await disp.agent.post('/api/team-chat/typing').send({ channel: 'sales' })).status).toBe(403);
+    expect(await typing(owner, 'team')).toEqual({ 'Sales Sam': true, 'Dispatcher Dee': false });
+    expect((await typing(owner, 'sales'))['Sales Sam']).toBe(false);
+    await sales.agent.post('/api/team-chat/messages').send({ channel: 'team', body: 'Done typing' });
+    expect((await typing(owner, 'team'))['Sales Sam']).toBe(false);
+  });
 });

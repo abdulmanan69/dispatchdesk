@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellOff, Check, CheckCheck, Hash, Lock, MessageCircle, Plus, Search, Send, Settings2, Smile, Trash2, Trophy, Users } from 'lucide-react';
+import { Bell, BellOff, Check, CheckCheck, CornerUpLeft, Hash, X, Lock, MessageCircle, Plus, Search, Send, Settings2, Smile, Trash2, Trophy, Users } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { errorToast, useApiMutation } from '../../lib/hooks.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -17,6 +17,8 @@ const THREAD_EVERY = 30_000;
 const NEWS_EVERY = 2_000;
 /** The writer can delete a message for everyone this long after sending it. */
 const DELETE_ALL_MS = 15 * 60_000;
+/** While you write, the page tells the server at most this often. */
+const TYPING_EVERY = 3_000;
 const STATS_EVERY = 5 * 60_000;
 
 /** Ready lines: type / or \ and the first letters, then Enter. The text lands in the box, so it can be changed before it goes. */
@@ -287,7 +289,7 @@ function Board({ title, rows }) {
 }
 
 /** One message. Memoized, so typing in the box does not draw the whole conversation again. */
-const Message = memo(function Message({ m, mine, joined, newDay, onDelete, tick, onInfo }) {
+const Message = memo(function Message({ m, mine, joined, newDay, onDelete, tick, onInfo, onReply }) {
   return (
     <li>
       {newDay && <p className="my-3 flex items-center gap-3 text-[11px] font-medium text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{dayLabel(m.createdAt)}</p>}
@@ -295,8 +297,14 @@ const Message = memo(function Message({ m, mine, joined, newDay, onDelete, tick,
         <div className="w-8 shrink-0">{!joined && <Avatar name={m.name} src={m.avatarUrl} size={32} />}</div>
         <div className="min-w-0 flex-1">
           {!joined && <p className="text-[13px]"><span className="font-semibold">{mine ? 'You' : m.name}</span> <span className="text-[11px] text-muted">{m.sending ? 'Sending' : clock(m.createdAt)}</span></p>}
+          {m.reply && (
+            <p className="mb-0.5 mt-0.5 truncate border-l-2 border-brand-600/60 pl-2 text-xs text-muted">
+              {m.reply.gone ? 'Deleted message' : <><span className="font-medium text-fg-2">{m.reply.name}</span>{`: ${m.reply.body}`}</>}
+            </p>
+          )}
           <p className="whitespace-pre-wrap break-words text-sm text-fg-2">{m.body}</p>
         </div>
+        {!m.sending && <IconButton icon={CornerUpLeft} label="Reply" className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => onReply(m)} />}
         {!m.sending && <IconButton icon={Trash2} label="Delete this message" className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => onDelete(m)} />}
         {mine && !m.sending && tick && (
           <button type="button" onClick={() => onInfo(m)} aria-label={`${TICK_LABEL[tick]}. Message info`} title={`${TICK_LABEL[tick]}. Click for message info`}
@@ -320,6 +328,7 @@ function Thread({ channel, me, onBack, showBack, onGroup }) {
   const [noMore, setNoMore] = useState(false);
   const [sending, setSending] = useState([]);
   const [info, setInfo] = useState(null);
+  const [replyTo, setReplyTo] = useState(null);
   const end = useRef(null);
   const box = useRef(null);
   const key = useMemo(() => ['team-chat', 'messages', channel.id], [channel.id]);
@@ -367,10 +376,14 @@ function Thread({ channel, me, onBack, showBack, onGroup }) {
   }, [lastId, channel.id, qc]);
 
   // A message shows the moment it is sent; the server's copy replaces it when it answers.
-  const send = useCallback((body, restore) => {
-    const tmp = { id: `sending-${Date.now()}-${Math.random()}`, userId: me, name: user.name, avatarUrl: user.avatarUrl || null, body, createdAt: new Date().toISOString(), sending: true };
+  const send = useCallback((body, restore, answers) => {
+    const tmp = {
+      id: `sending-${Date.now()}-${Math.random()}`, userId: me, name: user.name, avatarUrl: user.avatarUrl || null, body, createdAt: new Date().toISOString(), sending: true,
+      reply: answers ? { id: answers.id, name: answers.userId === me ? 'You' : answers.name, body: answers.body.slice(0, 140) } : null,
+    };
     setSending((s) => [...s, tmp]);
-    api.post('/api/team-chat/messages', { channel: channel.id, body }).then((d) => {
+    setReplyTo(null);
+    api.post('/api/team-chat/messages', { channel: channel.id, body, ...(answers ? { replyTo: answers.id } : {}) }).then((d) => {
       if (d?.message) qc.setQueryData(key, (old) => (old && !old.items.some((m) => m.id === d.message.id) ? { ...old, items: [...old.items, d.message] } : old));
       else qc.invalidateQueries({ queryKey: key });
       setSending((s) => s.filter((m) => m.id !== tmp.id));
@@ -403,6 +416,14 @@ function Thread({ channel, me, onBack, showBack, onGroup }) {
     },
   });
   const hasMore = !noMore && (older.length ? true : q.data?.hasMore);
+  // Tell the others you are writing, at most every few seconds.
+  const typedAt = useRef(0);
+  const onTyping = useCallback(() => {
+    if (Date.now() - typedAt.current < TYPING_EVERY) return;
+    typedAt.current = Date.now();
+    api.post('/api/team-chat/typing', { channel: channel.id }).catch(() => {});
+  }, [channel.id]);
+  const writers = (receipts || []).filter((x) => x.typing).map((x) => x.name.split(' ')[0]);
 
   return (
     <section className="flex min-h-0 flex-col" aria-label={`Conversation: ${channel.name}`}>
@@ -441,14 +462,17 @@ function Thread({ channel, me, onBack, showBack, onGroup }) {
                 const newDay = !prev || new Date(prev.createdAt).toDateString() !== new Date(m.createdAt).toDateString();
                 const joined = !newDay && prev.userId === m.userId && new Date(m.createdAt) - new Date(prev.createdAt) < 5 * 60_000;
                 const mine = m.userId === me;
-                return <Message key={m.id} m={m} mine={mine} joined={joined} newDay={newDay} onDelete={onDelete} tick={mine ? tickOf(m, receipts) : null} onInfo={setInfo} />;
+                return <Message key={m.id} m={m} mine={mine} joined={joined} newDay={newDay} onDelete={onDelete} tick={mine ? tickOf(m, receipts) : null} onInfo={setInfo} onReply={setReplyTo} />;
               })}
             </ol>
             <div ref={end} />
           </>
         )}
       </div>
-      <Composer name={channel.name} onSend={send} extra={numbers} />
+      <p className="h-5 px-4 text-xs text-muted" aria-live="polite">
+        {writers.length === 1 ? `${writers[0]} is typing…` : writers.length === 2 ? `${writers[0]} and ${writers[1]} are typing…` : writers.length > 2 ? 'Several people are typing…' : ''}
+      </p>
+      <Composer name={channel.name} onSend={send} extra={numbers} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onTyping={onTyping} me={me} />
       {del && (
         <DeleteDialog m={del} busy={remove.isPending} onClose={() => setDel(null)} onPick={(scope) => remove.mutate({ id: del.id, scope })}
           mine={del.userId === me} everyone={moderates || (del.userId === me && Date.now() - at(del.createdAt) < DELETE_ALL_MS)} />
@@ -515,7 +539,7 @@ function MessageInfo({ m, receipts, onClose }) {
 }
 
 /** The message box, with the emoji list and the shortcuts. It keeps its own text, so typing draws only this part. */
-function Composer({ name, onSend, extra }) {
+function Composer({ name, onSend, extra, replyTo, onCancelReply, onTyping, me }) {
   const [text, setText] = useState('');
   const [emoji, setEmoji] = useState(false);
   const [pick, setPick] = useState(0);
@@ -536,13 +560,15 @@ function Composer({ name, onSend, extra }) {
     return () => document.removeEventListener('mousedown', away);
   }, [emoji]);
 
-  const change = (v) => { setText(v); setShut(false); setPick(0); };
+  const change = (v) => { setText(v); setShut(false); setPick(0); if (v.trim()) onTyping?.(); };
+  // Picking a message to answer puts the cursor in the box.
+  useEffect(() => { if (replyTo) area.current?.focus(); }, [replyTo]);
   const use = (s) => { change(s.text); requestAnimationFrame(() => area.current?.focus()); };
   const submit = () => {
     const body = text.trim();
     if (!body) return;
     setText(''); setEmoji(false);
-    onSend(body, (back) => setText((now) => now || back));
+    onSend(body, (back) => setText((now) => now || back), replyTo || undefined);
   };
   const add = (ch) => {
     const el = area.current;
@@ -560,11 +586,19 @@ function Composer({ name, onSend, extra }) {
       if (e.key === 'Escape') { e.preventDefault(); setShut(true); return; }
     }
     if (e.key === 'Escape' && emoji) { setEmoji(false); return; }
+    if (e.key === 'Escape' && replyTo) { onCancelReply(); return; }
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
   };
 
   return (
-    <form ref={wrap} className="relative flex items-end gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form ref={wrap} className="relative flex flex-wrap items-end gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      {replyTo && (
+        <div className="flex w-full items-center gap-2 rounded-lg border-l-2 border-brand-600 bg-surface-2/70 px-2.5 py-1.5 text-xs">
+          <CornerUpLeft className="size-3.5 shrink-0 text-muted" aria-hidden />
+          <p className="min-w-0 flex-1 truncate"><span className="font-medium">Replying to {replyTo.userId === me ? 'yourself' : replyTo.name}</span><span className="text-muted">{`: ${replyTo.body}`}</span></p>
+          <IconButton icon={X} label="Cancel reply" className="size-6" onClick={onCancelReply} />
+        </div>
+      )}
       {menu && (
         <ul role="listbox" aria-label="Shortcuts" className="absolute bottom-full left-3 right-3 z-10 mb-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-lg sm:right-auto sm:w-96">
           {found.map((s, i) => (

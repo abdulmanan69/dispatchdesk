@@ -904,6 +904,21 @@ const CHAT = {
       ],
     },
     {
+      title: 'Reply to a message',
+      body: [
+        { ol: [
+          'Move the mouse over a message and click the **Reply** arrow at the right end of its row. A line above the message box shows who you are replying to and the start of that message.',
+          'Type your answer and press Enter. Your message shows with the quoted message above it, so everyone sees what you answered.',
+        ] },
+        { img: img('how-to-use-team-chat', '11-reply.jpg', 1280, 800, 'The team channel with the line Replying to a teammate above the message box and the message box marked') },
+        { ul: [
+          'Click the cross on the line, or press Esc, to cancel the reply and write a normal message.',
+          'If the first message is deleted for everyone later, your reply stays and shows **Deleted message** in place of the quote.',
+          'While a teammate writes in the conversation you have open, a line above the message box says so, for example "Jordan is typing…". It goes away a few seconds after they stop.',
+        ] },
+      ],
+    },
+    {
       title: 'See if your message was read',
       body: [
         { p: 'Each message you send has a tick at the right end of its row.' },

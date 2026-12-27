@@ -37,7 +37,7 @@ vi.mock('../../lib/api.js', () => ({
           ],
           receipts: [
             { userId: 'u-own', name: 'Owner Olivia', readAt: new Date(t - 5_000).toISOString(), seenAt: new Date(t).toISOString(), online: true },
-            { userId: 'u-disp', name: 'Dispatcher Dee', readAt: null, seenAt: new Date(t - 10_000).toISOString(), online: false },
+            { userId: 'u-disp', name: 'Dispatcher Dee', readAt: null, seenAt: new Date(t - 10_000).toISOString(), online: false, typing: true },
           ],
         };
       }
@@ -64,6 +64,7 @@ describe('TeamChat', () => {
     show();
     expect(await screen.findByRole('heading', { name: 'Fleet Co' })).toBeTruthy();
     expect(screen.getByLabelText('2 unread')).toBeTruthy();
+    expect(await screen.findByText('Dispatcher is typing…')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Dispatcher Dee/ })).toBeTruthy();
     expect((await screen.findAllByText('Morning all')).length).toBeGreaterThan(0);
     await waitFor(() => expect(calls.post).toContainEqual(['/api/team-chat/read', { channel: 'team' }]));
@@ -172,6 +173,18 @@ describe('TeamChat', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete this message' }).at(-1));
     fireEvent.click(screen.getByRole('button', { name: 'Delete for everyone' }));
     await waitFor(() => expect(calls.del).toContain('/api/team-chat/messages/m2?for=everyone'));
+  });
+
+  it('replies to a message and tells the others you are typing', async () => {
+    show();
+    const box = await screen.findByLabelText('Message Fleet Co');
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Reply' }))[0]);
+    expect(screen.getByText('Replying to Owner Olivia')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'Good morning' } });
+    expect(calls.post).toContainEqual(['/api/team-chat/typing', { channel: 'team' }]);
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await waitFor(() => expect(calls.post).toContainEqual(['/api/team-chat/messages', { channel: 'team', body: 'Good morning', replyTo: 'm1' }]));
+    expect(screen.queryByText('Replying to Owner Olivia')).toBeNull();
   });
 
   it('opens a private conversation', async () => {

@@ -230,6 +230,9 @@ model TeamMember {
   // Last time the member's open app asked for chat news: "online" and "last seen" in team chat, and the moment a
   // message counts as delivered to them.
   chatSeenAt       DateTime?
+  // The channel the member is writing in and when they last pressed a key there ("is typing" for a few seconds).
+  chatTypingIn     String?
+  chatTypingAt     DateTime?
   team             Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -244,6 +247,8 @@ model TeamMessage {
   channel   String
   userId    String
   body      String
+  // The message this one answers (same channel). It may be deleted later; the reply stays.
+  replyToId String?
   createdAt DateTime @default(now())
   team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

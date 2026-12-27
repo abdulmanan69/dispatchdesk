@@ -126,6 +126,18 @@ async function unreadByChannel(m, mine) {
   return out;
 }
 
+/** Shape a page of messages, each reply with a short copy of the message it answers. */
+async function shapeAll(m, rows) {
+  const ids = [...new Set(rows.map((x) => x.replyToId).filter(Boolean))];
+  const found = ids.length ? await prisma.teamMessage.findMany({ where: { id: { in: ids }, teamId: m.teamId }, include: { user: { select: { name: true } } } }) : [];
+  const byId = Object.fromEntries(found.map((x) => [x.id, x]));
+  return rows.map((x) => {
+    const q = x.replyToId ? byId[x.replyToId] : null;
+    return { ...shape(x), reply: x.replyToId ? (q && q.channel === x.channel ? { id: q.id, name: q.user?.name || 'Former member', body: q.body.slice(0, 140) } : { id: x.replyToId, gone: true }) : null };
+  });
+}
+/** "Is typing" lasts this long after the last key press the page reported. */
+export const TYPING_MS = 6_000;
 const shape = (x) => ({ id: x.id, channel: x.channel, userId: x.userId, name: x.user?.name || 'Former member', avatarUrl: x.user ? avatarUrl(x.user) : null, body: x.body, createdAt: x.createdAt });
 const withUser = { user: { select: { id: true, name: true, avatarPath: true, updatedAt: true } } };
 
@@ -189,7 +201,7 @@ r.get('/messages', ah(async (req, res) => {
       prisma.teamMessage.findMany({ where: { teamId: m.teamId, channel, ...shown(m), createdAt: { gt: since } }, orderBy: { createdAt: 'asc' }, take: PAGE, include: withUser }),
       receiptsFor(m, channel),
     ]);
-    return res.json({ channel, items: rows.map(shape), receipts });
+    return res.json({ channel, items: await shapeAll(m, rows), receipts });
   }
   let cut = null;
   if (q.before) {
@@ -200,7 +212,7 @@ r.get('/messages', ah(async (req, res) => {
     where: { teamId: m.teamId, channel, ...shown(m), ...(cut ? { createdAt: { lt: cut } } : {}) },
     orderBy: { createdAt: 'desc' }, take: PAGE + 1, include: withUser,
   });
-  res.json({ channel, hasMore: rows.length > PAGE, items: rows.slice(0, PAGE).reverse().map(shape), receipts: q.before ? undefined : await receiptsFor(m, channel) });
+  res.json({ channel, hasMore: rows.length > PAGE, items: await shapeAll(m, rows.slice(0, PAGE).reverse()), receipts: q.before ? undefined : await receiptsFor(m, channel) });
 }));
 
 /** For each other person in the channel: how far they have read it, and when their app was last open. */
@@ -209,14 +221,19 @@ async function receiptsFor(m, channel) {
   if (!people.length) return [];
   const reads = await prisma.teamChatRead.findMany({ where: { teamId: m.teamId, channel, userId: { in: people.map((x) => x.userId) } }, select: { userId: true, readAt: true } });
   const readAt = Object.fromEntries(reads.map((x) => [x.userId, x.readAt]));
-  return people.map((x) => ({ userId: x.userId, name: x.user.name, readAt: readAt[x.userId] || null, seenAt: x.chatSeenAt, online: isOnline(x) }));
+  return people.map((x) => ({ userId: x.userId, name: x.user.name, readAt: readAt[x.userId] || null, seenAt: x.chatSeenAt, online: isOnline(x),
+    typing: x.chatTypingIn === channel && !!x.chatTypingAt && Date.now() - x.chatTypingAt.getTime() < TYPING_MS,
+  }));
 }
 
 r.post('/messages', ah(async (req, res) => {
   const m = await membership(req);
-  const body = parse(z.object({ channel: z.string().min(1).max(80), body: z.string().trim().min(1, 'Write a message first').max(MAX_BODY, `Keep a message under ${MAX_BODY} characters`) }), req.body);
+  const body = parse(z.object({ channel: z.string().min(1).max(80), body: z.string().trim().min(1, 'Write a message first').max(MAX_BODY, `Keep a message under ${MAX_BODY} characters`), replyTo: z.string().max(60).optional() }), req.body);
   const channel = await openChannel(m, body.channel);
-  const msg = await prisma.teamMessage.create({ data: { teamId: m.teamId, channel, userId: m.userId, body: body.body }, include: withUser });
+  // A reply answers a message of the same conversation.
+  if (body.replyTo && !(await prisma.teamMessage.findFirst({ where: { id: body.replyTo, teamId: m.teamId, channel }, select: { id: true } }))) throw badRequest('The message you are replying to is no longer there');
+  const msg = await prisma.teamMessage.create({ data: { teamId: m.teamId, channel, userId: m.userId, body: body.body, replyToId: body.replyTo || null }, include: withUser });
+  if (m.chatTypingIn) await prisma.teamMember.updateMany({ where: { id: m.id }, data: { chatTypingIn: null, chatTypingAt: null } });
   // Writing in a channel means you have read it.
   await markRead(m, channel, msg.createdAt);
   // A push for the people whose app is closed. The ones with the app open get the message from the page itself.
@@ -226,7 +243,7 @@ r.post('/messages', ah(async (req, res) => {
     if (isOnline(x)) continue;
     enqueuePush({ id: `chat-${msg.id}-${x.userId}`, userId: x.userId, type: 'team_chat', title: group ? `${msg.user.name} in ${group}` : msg.user.name, body: msg.body.slice(0, 140), link: `/app/chat?c=${encodeURIComponent(channel)}` });
   }
-  res.status(201).json({ message: shape(msg) });
+  res.status(201).json({ message: (await shapeAll(m, [msg]))[0] });
 }));
 
 async function markRead(m, channel, at = new Date()) {
@@ -236,6 +253,14 @@ async function markRead(m, channel, at = new Date()) {
     update: { readAt: at },
   });
 }
+
+/** The page says the member is writing in a channel. The others see "is typing" for a few seconds. */
+r.post('/typing', ah(async (req, res) => {
+  const m = await membership(req);
+  const { channel } = parse(z.object({ channel: z.string().min(1).max(80) }), req.body);
+  await prisma.teamMember.updateMany({ where: { id: m.id }, data: { chatTypingIn: await openChannel(m, channel), chatTypingAt: new Date() } });
+  res.json({ ok: true });
+}));
 
 r.post('/read', ah(async (req, res) => {
   const m = await membership(req);
