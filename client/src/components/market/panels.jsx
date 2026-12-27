@@ -209,7 +209,7 @@ export function SpotRatesCard() {
       <SourceLink href={sr?.link || 'https://www.dat.com/trendlines'}>DAT Trendlines, weekly national averages</SourceLink>
       {show ? (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate({ van: f.van || null, reefer: f.reefer || null, flatbed: f.flatbed || null }); }}>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
             {EQUIP.map(([k, l]) => (
               <Field key={k} label={`${l} $/mi`}><Input type="number" min="0.3" max="20" step="0.01" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} placeholder="0.00" /></Field>
             ))}
@@ -221,7 +221,7 @@ export function SpotRatesCard() {
         </form>
       ) : (
         <div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
             {EQUIP.map(([k, l]) => (
               <div key={k} className="rounded-lg border border-line p-3">
                 <div className="text-xs text-muted">{l}</div>

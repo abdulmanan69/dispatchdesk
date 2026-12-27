@@ -68,6 +68,7 @@ await s.snap('06-archived', { clip: main, marks: [
 ] });
 await page.getByText('Show archived').click();
 
+await size(1440, 860);
 await page.getByRole('button', { name: 'Table' }).click();
 await wait(700);
 const row = page.locator('tbody tr').first();

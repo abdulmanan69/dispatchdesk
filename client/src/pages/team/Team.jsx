@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Users, UserPlus, Copy, Trash2, Crown, LogOut, Inbox, ArrowRight, PhoneCall, Truck, BadgeCheck, Package, DollarSign, UserRoundPlus } from 'lucide-react';
+import { Users, UserPlus, Copy, Trash2, Crown, LogOut, Inbox, ArrowRight, ArrowLeftRight, PhoneCall, Truck, BadgeCheck, Package, DollarSign, UserRoundPlus } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation, formData } from '../../lib/hooks.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -374,17 +374,18 @@ function Overview() {
             <p className="text-sm text-fg-2">{d.side ? `${AREA_LABEL[d.side]} side · ` : ''}Since {date(d.since)}</p>
             <Tabs value={range} onChange={setRange} tabs={[{ value: 'week', label: 'Last 7 days' }, { value: 'month', label: 'Last 30 days' }]} />
           </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-7">
             <StatCard label="Calls" value={num(d.totals.dials)} icon={PhoneCall} />
             <StatCard label="Carriers added" value={num(d.totals.added)} icon={Truck} />
             <StatCard label="Carriers signed" value={num(d.totals.signed)} icon={BadgeCheck} tone="green" />
+            <StatCard label="Transfers to dispatch" value={num(d.transferred)} icon={ArrowLeftRight} color="blue" />
             <StatCard label="Waiting to assign" value={num(d.toAssign)} icon={Inbox} tone={d.toAssign ? 'amber' : 'muted'} />
             <StatCard label="Loads booked" value={num(d.totals.loads)} icon={Package} />
             <StatCard label="Delivered revenue" value={money(d.totals.revenueCents, { digits: 0 })} icon={DollarSign} tone="green" />
           </div>
           <Card title="By member" bodyClass="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-sm">
+              <table className="w-full min-w-[980px] text-sm">
                 <thead>
                   <tr className="border-b border-line text-[12px] text-muted">
                     <th className="px-4 py-2 text-left font-medium">Member</th>
@@ -392,7 +393,9 @@ function Overview() {
                     <th className="px-3 py-2 text-right font-medium">Added</th>
                     <th className="px-3 py-2 text-right font-medium">In touch</th>
                     <th className="px-3 py-2 text-right font-medium">Signed</th>
-                    <th className="border-l border-line px-3 py-2 text-right font-medium">Carriers dispatched</th>
+                    <th className="px-3 py-2 text-right font-medium">Handed over</th>
+                    <th className="border-l border-line px-3 py-2 text-right font-medium">Received</th>
+                    <th className="px-3 py-2 text-right font-medium">Carriers dispatched</th>
                     <th className="px-3 py-2 text-right font-medium">Loads</th>
                     <th className="px-3 py-2 text-right font-medium">Revenue</th>
                   </tr>
@@ -413,7 +416,9 @@ function Overview() {
                       <td className="px-3 py-2.5 text-right tabular">{num(r.sales.added)}</td>
                       <td className="px-3 py-2.5 text-right tabular">{num(r.sales.inTouch)}</td>
                       <td className="px-3 py-2.5 text-right tabular font-medium">{num(r.sales.signed)}</td>
-                      <td className="border-l border-line px-3 py-2.5 text-right tabular">{num(r.dispatch.carriers)}</td>
+                      <td className="px-3 py-2.5 text-right tabular">{num(r.sales.handed)}</td>
+                      <td className="border-l border-line px-3 py-2.5 text-right tabular">{num(r.dispatch.received)}</td>
+                      <td className="px-3 py-2.5 text-right tabular">{num(r.dispatch.carriers)}</td>
                       <td className="px-3 py-2.5 text-right tabular">{num(r.dispatch.loads)}</td>
                       <td className="px-3 py-2.5 text-right tabular">{money(r.dispatch.revenueCents, { digits: 0 })}</td>
                     </tr>
@@ -421,7 +426,7 @@ function Overview() {
                 </tbody>
               </table>
             </div>
-            <p className="border-t border-line px-4 py-2 text-xs text-muted">Signed counts carriers each person signed in the period. Carriers dispatched counts active customers assigned to them now. Revenue is delivered, invoiced and paid loads they booked in the period.</p>
+            <p className="border-t border-line px-4 py-2 text-xs text-muted">Signed counts carriers each person signed in the period. Handed over and Received count signed carriers that went from sales to a dispatcher in the period. Carriers dispatched counts active customers assigned to them now. Revenue is delivered, invoiced and paid loads they booked in the period.</p>
           </Card>
         </div>
       )}

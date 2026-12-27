@@ -317,7 +317,7 @@ function CarrierHeader({ carrier: c, callWindow, canWrite, nav, navigate, onStag
         <span className="absolute -right-20 -top-28 size-80 rounded-full bg-brand-500/20 blur-3xl" />
         <span className="absolute -bottom-32 left-1/4 size-64 rounded-full bg-signal-500/10 blur-3xl" />
       </span>
-      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="relative flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="flex min-w-0 gap-4">
           <span className="hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-brand-500 to-brand-700 text-lg font-semibold tracking-wide text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-6px_var(--color-brand-600)] sm:flex" aria-hidden>
             {monogram(c.companyName)}
@@ -358,7 +358,7 @@ function CarrierHeader({ carrier: c, callWindow, canWrite, nav, navigate, onStag
         </div>
         </div>
         {canWrite && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 xl:justify-end">
             {c.phone && !c.doNotCall && <CallButton variant="button" phone={c.phone} carrierId={c.id} label={`Call ${prettyPhone(c.phone)}`} />}
             <Button variant="secondary" icon={Mail} disabled={!c.email || c.doNotEmail} title={!c.email ? 'No email on file' : c.doNotEmail ? 'Do-not-email is on' : undefined} onClick={() => onModal('compose')}>Email</Button>
             <Button variant="secondary" icon={Phone} onClick={() => onModal('call')}>Log call</Button>

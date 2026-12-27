@@ -23,8 +23,10 @@ const MIN = 60_000, H = 60 * MIN;
 const at = (min) => new Date(now + min * MIN);
 /** A time `hours` from now, moved to the quarter hour. */
 const q = (hours) => new Date(Math.round((now + hours * H) / (15 * MIN)) * 15 * MIN);
-// Tomorrow's appointments are fixed clock times (the pictures were taken on the afternoon of 2026-12-22, US Central).
-const T = (hhmm) => new Date(`2026-12-23T${hhmm}:00Z`);
+// Tomorrow's appointments are fixed clock times on the day after today (US Central). T2 is the day after that.
+const dayCT = (plus) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(now + plus * 24 * H));
+const T = (hhmm) => new Date(`${dayCT(1)}T${hhmm}:00Z`);
+const T2 = (hhmm) => new Date(`${dayCT(2)}T${hhmm}:00Z`);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 const carriers = await prisma.carrier.findMany({ where: { ownerId: me.id }, select: { id: true, companyName: true } });
@@ -92,7 +94,7 @@ const l8 = await load('NL-4108', {
 const l9 = await load('NL-4109', {
   ...ends(P.macon, P.jacksonville), carrierId: CEDAR, brokerId: B('Peachtree'), status: 'booked', rateCents: 99500, commodity: 'Bottled drinks', weightLbs: 21000,
   pickupFacility: 'Ocmulgee Bottling', deliveryFacility: 'St. Johns Grocery DC', pickupTz: ET, deliveryTz: ET,
-  pickupDate: T('13:00'), pickupWindowStart: T('13:00'), pickupWindowEnd: T('15:00'), deliveryDate: T('23:00'), deliveryWindowStart: T('23:00'), deliveryWindowEnd: new Date('2026-12-24T03:00:00Z'),
+  pickupDate: T('13:00'), pickupWindowStart: T('13:00'), pickupWindowEnd: T('15:00'), deliveryDate: T('23:00'), deliveryWindowStart: T('23:00'), deliveryWindowEnd: T2('03:00'),
 }, ROADS.maconJacksonville);
 const l10 = await load('NL-4110', {
   ...ends(P.dublin, P.savannah), carrierId: CEDAR, brokerId: B('Bayou'), status: 'booked', rateCents: 62000, commodity: 'Flooring', weightLbs: 14500,
@@ -140,9 +142,9 @@ await ev(l8.id, 'status', -322, 'dispatcher', 'Status changed from booked to in 
 if (flags.has('--consolidated')) {
   const stops = [{ loadId: l9.id, kind: 'pickup' }, { loadId: l10.id, kind: 'pickup' }, { loadId: l10.id, kind: 'delivery' }, { loadId: l9.id, kind: 'delivery' }];
   const r = ROADS.consolidated;
-  const c = await prisma.consolidation.create({ data: { ownerId: me.id, carrierId: CEDAR, name: 'Wednesday Georgia run', status: 'planned', stops: JSON.stringify(stops), routeGeometry: encodePolyline(r.points), routeMiles: r.miles, routeMinutes: r.minutes, routeComputedAt: new Date(now) } });
+  const c = await prisma.consolidation.create({ data: { ownerId: me.id, carrierId: CEDAR, name: 'Georgia two-load run', status: 'planned', stops: JSON.stringify(stops), routeGeometry: encodePolyline(r.points), routeMiles: r.miles, routeMinutes: r.minutes, routeComputedAt: new Date(now) } });
   await prisma.load.updateMany({ where: { id: { in: [l9.id, l10.id] } }, data: { consolidationId: c.id } });
-  for (const l of [l9, l10]) await ev(l.id, 'note', -2, 'dispatcher', `Added to consolidated trip "Wednesday Georgia run"`, { consolidation: { id: c.id, action: 'joined' }, by: me.id });
+  for (const l of [l9, l10]) await ev(l.id, 'note', -2, 'dispatcher', `Added to consolidated trip "Georgia two-load run"`, { consolidation: { id: c.id, action: 'joined' }, by: me.id });
 }
 
 console.log(`seeded b07 at ${new Date(now).toISOString()}: flags [${[...flags].join(' ')}], Red River at ${redPos.lat.toFixed(3)},${redPos.lng.toFixed(3)}; road miles ${Object.entries(ROADS).map(([k, r]) => `${k} ${r.miles}`).join(', ')}; line check ${Math.round(lineMiles(redRoad.points))}`);

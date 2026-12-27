@@ -4,7 +4,24 @@
 import { open } from '../lib.mjs';
 const s = await open({ port: Number(process.argv[2]), out: process.argv[3] });
 const { page } = s;
-const CSV = process.argv[4];
+const CSV = process.argv[4] || 'D:/dispatch/tools/help-shots/articles/assets/new-carrier-leads.csv';   // fictional carriers
+
+// Start clean: remove carriers left by an earlier run of this script (demo copy only, through the app's own API).
+const removed = await page.evaluate(async () => {
+  const csrf = () => (document.cookie.match(/(?:^|;\s*)dd_csrf=([^;]+)/) || [])[1];
+  if (!csrf()) await fetch('/api/auth/csrf', { credentials: 'same-origin' });
+  let n = 0;
+  for (const q of ['58711', 'USDOT 5871']) {
+    const j = await (await fetch('/api/carriers?search=' + encodeURIComponent(q) + '&limit=50', { credentials: 'same-origin' })).json();
+    for (const c of (j.items || j.carriers || j.data || [])) {
+      if (!/^58711\d\d$/.test(String(c.dotNumber || ''))) continue;
+      const r = await fetch('/api/carriers/' + c.id, { method: 'DELETE', credentials: 'same-origin', headers: { 'X-CSRF-Token': decodeURIComponent(csrf() || '') } });
+      if (r.ok) n++;
+    }
+  }
+  return n;
+});
+console.log('removed', removed, 'carriers from an earlier run');
 
 await page.setViewportSize({ width: 1120, height: 1400 });
 await s.go('/app/import');
@@ -52,7 +69,7 @@ const list1 = page.getByRole('listbox').first();
 const l1 = await s.box(list1); const m1 = await s.box(modeSel);
 await s.snap('05-duplicate-choice', { clip: { x: ub2.x, y: m1.y - 40, w: ub2.w, h: l1.y + l1.h - m1.y + 60 }, pad: 0, marks: [
   [1, page.getByRole('option', { name: 'Skip it' })],
-  [2, page.getByRole('option', { name: 'Update empty/changed fields' })],
+  [2, page.getByRole('option', { name: 'Update it from the file' })],
 ] });
 await page.getByRole('option', { name: 'Skip it' }).click(); await page.waitForTimeout(300);
 await stageSel.click(); await page.waitForTimeout(300);
@@ -75,7 +92,7 @@ await s.snap('07-results', { clip: result, pad: 24, marks: [
   [4, stat('Errors')],
   [5, result.getByText(/^Mapped:/)],
   [6, result.locator('table')],
-  [7, [result.getByRole('link', { name: 'View carrier list' }).or(result.getByRole('button', { name: 'View carrier list' })).first(), result.getByRole('link', { name: 'Start prospecting' }).or(result.getByRole('button', { name: 'Start prospecting' })).first()]],
+  [7, [result.getByRole('link', { name: 'View carrier list' }).or(result.getByRole('button', { name: 'View carrier list' })).first(), result.getByRole('link', { name: 'Open Prospecting' }).or(result.getByRole('button', { name: 'Open Prospecting' })).first()]],
 ] });
 
 // The new carriers in the Carrier list

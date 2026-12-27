@@ -53,7 +53,7 @@ await mock(ctx, 'POST', /\/api\/discovery\/save$/, (req) => {
     ...(b.sequenceId ? { enrolled: dots.length, sequence: { id: b.sequenceId, name: seqName } } : {}) };
 });
 
-const wide = (h) => page.setViewportSize({ width: 2300, height: h });
+const wide = (h) => page.setViewportSize({ width: 2040, height: h });   // pages are full width now: the results table needs about 1400 px to show every column
 await page.setViewportSize({ width: 1120, height: 1500 });
 await s.go('/app/discover');
 const main = page.locator('main');

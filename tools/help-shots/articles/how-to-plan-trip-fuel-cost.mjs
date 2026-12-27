@@ -51,7 +51,7 @@ await s.snap('03-route-on-map', { clip: svg, marks: [
 await f('Miles').locator('input').fill('802');
 await f('Rate $/mile').locator('input').fill('2.30');
 await trip.getByRole('button', { name: 'Plan trip' }).click();
-await res.getByText('Miles entered by you').waitFor();
+await res.getByText(/The totals use the miles you entered/).waitFor();
 await page.waitForTimeout(600);
 await s.snap('04-your-own-numbers', { clip: await (async () => { const a = await f('Miles').boundingBox(); const b = await res.boundingBox(); const c = await trip.boundingBox(); return { x: c.x, y: a.y - 10, w: c.width, h: b.y + b.height - a.y + 30 }; })(), pad: 0, marks: [
   [1, [f('Miles'), f('Rate $/mile')]],

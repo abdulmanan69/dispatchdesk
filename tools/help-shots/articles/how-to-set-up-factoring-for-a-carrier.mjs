@@ -8,6 +8,9 @@ await openCustomer(s);
 const custId = page.url().split('/').pop();
 await apiCall(page, 'PATCH', `/api/customers/${custId}`, { factoringCompanyId: null, factoringClientNo: null, factoringAdvancePct: null, factoringFeePct: null, factoringRecourse: null });
 for (const c of (await apiCall(page, 'GET', '/api/factoring-companies')).items) if (c.name === NAME) await apiCall(page, 'DELETE', `/api/factoring-companies/${c.id}`);
+// No notice of assignment on file yet, so the card shows "No NOA uploaded" and the Open Documents link.
+const carrierId = (await apiCall(page, 'GET', `/api/customers/${custId}`)).customer.carrier.id;
+for (const d of (await apiCall(page, 'GET', `/api/documents?carrierId=${carrierId}`)).items) if (d.type === 'noa' || /notice of assignment/i.test(`${d.type} ${d.typeLabel || ''} ${d.filename || d.name || ''}`)) await apiCall(page, 'DELETE', `/api/documents/${d.id}`);
 await openCustomer(s);
 await page.setViewportSize({ width: 1120, height: 2400 }); await page.waitForTimeout(400);
 const card = s.card(page.getByText('Factoring', { exact: true }).first());

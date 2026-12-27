@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Hash, MessageCircle, Search, Send, Trash2, Users } from 'lucide-react';
+import { Hash, MessageCircle, Search, Send, Smile, Trash2, Trophy, Users } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useApiMutation } from '../../lib/hooks.js';
+import { errorToast, useApiMutation } from '../../lib/hooks.js';
+import { useToast } from '../../components/Toast.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLE_LABEL } from '../../lib/teamAreas.js';
 import { Avatar, Button, EmptyState, ErrorState, IconButton, Loading, PageHeader, cx } from '../../components/ui.jsx';
@@ -11,6 +12,29 @@ import { Avatar, Button, EmptyState, ErrorState, IconButton, Loading, PageHeader
 /** While the tab is open the list of channels and the open conversation refresh on their own. */
 const LIST_EVERY = 10_000;
 const THREAD_EVERY = 4_000;
+const STATS_EVERY = 5 * 60_000;
+
+/** Ready lines: type / or \ and the first letters, then Enter. The text lands in the box, so it can be changed before it goes. */
+const SHORTCUTS = [
+  { key: 'hi', text: 'Hi team 👋' },
+  { key: 'onit', text: 'On it 👍' },
+  { key: 'done', text: 'Done ✅' },
+  { key: 'thanks', text: 'Thank you 🙏' },
+  { key: 'brb', text: 'Back in a few minutes.' },
+  { key: 'call', text: 'On a call. I will reply right after.' },
+  { key: 'signed', text: 'Carrier signed ✅ Sending it to dispatch.' },
+  { key: 'assigned', text: 'Assigned. The carrier is with its dispatcher now.' },
+  { key: 'update', text: 'Any update on this one?' },
+  { key: 'eta', text: 'What is the ETA?' },
+  { key: 'booked', text: 'Load booked 🚚' },
+  { key: 'delivered', text: 'Delivered 📦' },
+];
+
+const EMOJI = [
+  ['Reactions', ['👍', '👎', '👏', '🙏', '🙌', '💪', '👀', '🤝', '✅', '❌', '⚠️', '❓', '🔥', '🎉', '💯', '⭐']],
+  ['Faces', ['😀', '😄', '😂', '🙂', '😉', '😎', '🤔', '😅', '😬', '😴', '😢', '😡', '🥳', '🤯', '🫡', '👋']],
+  ['Work', ['🚚', '🚛', '📦', '📍', '🗺️', '⛽', '📞', '📧', '📝', '📄', '💵', '💰', '📈', '⏰', '📅', '🏆']],
+];
 
 const clock = (d) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function dayLabel(d) {
@@ -106,27 +130,118 @@ function ChannelRow({ c, active, onOpen }) {
   );
 }
 
+/** Numbers for the people who run the team: the owner, managers and team leads. Read once, then every five minutes. */
+function useTeamNumbers(role) {
+  const leads = ['owner', 'manager', 'sales_lead', 'dispatch_lead'].includes(role);
+  const q = useQuery({
+    queryKey: ['team', 'overview', 'week'], queryFn: () => api.get('/api/teams/overview', { range: 'week' }),
+    enabled: leads, staleTime: STATS_EVERY, refetchInterval: STATS_EVERY, refetchOnWindowFocus: false, retry: false,
+  });
+  return useMemo(() => {
+    const d = q.data;
+    if (!d) return null;
+    const by = (pick) => [...d.rows].map((r) => ({ name: r.name, n: pick(r) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+    const signed = by((r) => r.sales.signed);
+    const handed = by((r) => r.sales.handed);
+    const received = by((r) => r.dispatch.received);
+    const dials = by((r) => r.sales.dials);
+    return { signedTotal: d.totals.signed, transferred: d.transferred || 0, toAssign: d.toAssign || 0, signed, handed, received, dials, board: signed.length ? signed : dials, boardBy: signed.length ? 'signed' : 'dials' };
+  }, [q.data]);
+}
+
+const rank = (rows, unit) => rows.slice(0, 5).map((x, i) => `${i + 1}. ${x.name}: ${x.n}${unit ? ` ${unit}` : ''}`).join('\n');
+/** Shortcuts that write the team numbers into the message box. Only the people who see those numbers get them. */
+function numberShortcuts(n) {
+  if (!n) return [];
+  return [
+    { key: 'leaderboard', hint: 'Top of the team, last 7 days', text: n.board.length ? `Leaderboard, last 7 days (${n.boardBy === 'signed' ? 'carriers signed' : 'dials'})\n${rank(n.board)}` : 'Leaderboard, last 7 days: nothing on the board yet.' },
+    { key: 'sales', hint: 'Carriers signed, last 7 days', text: `Carriers signed, last 7 days: ${n.signedTotal}${n.signed.length ? `\n${rank(n.signed)}` : ''}` },
+    { key: 'transfers', hint: 'Transfers to dispatch, last 7 days', text: `Transfers to dispatch, last 7 days: ${n.transferred}. Waiting to assign: ${n.toAssign}.${n.received.length ? `\nReceived\n${rank(n.received)}` : ''}` },
+  ];
+}
+
+function TeamNumbers({ n }) {
+  const [open, setOpen] = useState(false);
+  const top = n.board[0];
+  return (
+    <div className="border-b border-line">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 text-xs">
+        <span className="text-muted">Last 7 days</span>
+        <span><span className="tabular font-semibold">{n.signedTotal}</span> <span className="text-muted">signed</span></span>
+        <span><span className="tabular font-semibold">{n.transferred}</span> <span className="text-muted">transfers to dispatch</span></span>
+        <span><span className="tabular font-semibold">{n.toAssign}</span> <span className="text-muted">waiting to assign</span></span>
+        {top && <span className="inline-flex min-w-0 items-center gap-1"><Trophy className="size-3.5 shrink-0 text-signal-500" aria-hidden /><span className="truncate font-medium">{top.name}</span></span>}
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="ml-auto rounded-md px-1.5 py-0.5 font-medium text-brand-700 transition-ui hover:bg-surface-2 dark:text-brand-300">
+          {open ? 'Hide leaderboard' : 'Leaderboard'}
+        </button>
+      </div>
+      {open && (
+        <div className="grid gap-4 px-4 pb-3 text-xs sm:grid-cols-3">
+          <Board title={n.boardBy === 'signed' ? 'Carriers signed' : 'Dials'} rows={n.board} />
+          <Board title="Handed to dispatch" rows={n.handed} />
+          <Board title="Received from sales" rows={n.received} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Board({ title, rows }) {
+  return (
+    <div>
+      <p className="pb-1 font-medium text-muted">{title}</p>
+      {rows.length ? (
+        <ol className="space-y-0.5">
+          {rows.slice(0, 5).map((x, i) => (
+            <li key={x.name + i} className="flex items-baseline gap-2"><span className="w-4 tabular text-muted">{i + 1}</span><span className="min-w-0 flex-1 truncate">{x.name}</span><span className="tabular font-medium">{x.n}</span></li>
+          ))}
+        </ol>
+      ) : <p className="text-muted">Nothing yet</p>}
+    </div>
+  );
+}
+
+/** One message. Memoized, so typing in the box does not draw the whole conversation again. */
+const Message = memo(function Message({ m, mine, joined, newDay, canDelete, onDelete }) {
+  return (
+    <li>
+      {newDay && <p className="my-3 flex items-center gap-3 text-[11px] font-medium text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{dayLabel(m.createdAt)}</p>}
+      <div className={cx('group flex gap-2.5 rounded-lg px-1.5 hover:bg-surface-2/60', joined ? 'py-0.5' : 'pb-0.5 pt-2', m.sending && 'opacity-60')}>
+        <div className="w-8 shrink-0">{!joined && <Avatar name={m.name} src={m.avatarUrl} size={32} />}</div>
+        <div className="min-w-0 flex-1">
+          {!joined && <p className="text-[13px]"><span className="font-semibold">{mine ? 'You' : m.name}</span> <span className="text-[11px] text-muted">{m.sending ? 'Sending' : clock(m.createdAt)}</span></p>}
+          <p className="whitespace-pre-wrap break-words text-sm text-fg-2">{m.body}</p>
+        </div>
+        {canDelete && !m.sending && <IconButton icon={Trash2} label="Delete this message" className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => onDelete(m.id)} />}
+      </div>
+    </li>
+  );
+});
+
 function Thread({ channel, me, onBack, showBack }) {
   const qc = useQueryClient();
+  const toast = useToast();
   const { user } = useAuth();
   // The owner and managers can remove any message in a channel; everyone can remove their own.
   const moderates = channel.kind === 'group' && ['owner', 'manager'].includes(user.team?.role);
-  const [text, setText] = useState('');
+  const numbers = useTeamNumbers(user.team?.role);
   const [older, setOlder] = useState([]);
   const [noMore, setNoMore] = useState(false);
+  const [sending, setSending] = useState([]);
   const end = useRef(null);
   const box = useRef(null);
-  const key = ['team-chat', 'messages', channel.id];
+  const key = useMemo(() => ['team-chat', 'messages', channel.id], [channel.id]);
   const q = useQuery({ queryKey: key, queryFn: () => api.get('/api/team-chat/messages', { channel: channel.id }), refetchInterval: THREAD_EVERY });
-  const latest = q.data?.items || [];
+  const latest = q.data?.items;
   const items = useMemo(() => {
-    const seen = new Set(latest.map((m) => m.id));
-    return [...older.filter((m) => !seen.has(m.id)), ...latest];
-  }, [older, latest]);
-  const lastId = latest[latest.length - 1]?.id;
+    const now = latest || [];
+    const seen = new Set(now.map((m) => m.id));
+    return [...older.filter((m) => !seen.has(m.id)), ...now, ...sending];
+  }, [older, latest, sending]);
+  const lastId = latest?.[latest.length - 1]?.id;
 
   // Keep the newest message in view, and tell the server this conversation is read.
-  useEffect(() => { end.current?.scrollIntoView?.({ block: 'end' }); }, [lastId]);
+  useEffect(() => { end.current?.scrollIntoView?.({ block: 'end' }); }, [lastId, sending.length]);
   useEffect(() => {
     if (!lastId) return;
     api.post('/api/team-chat/read', { channel: channel.id }).then(() => {
@@ -135,12 +250,26 @@ function Thread({ channel, me, onBack, showBack }) {
     }).catch(() => {});
   }, [lastId, channel.id, qc]);
 
-  const send = useApiMutation((body) => api.post('/api/team-chat/messages', { channel: channel.id, body }), {
-    invalidate: [key, ['team-chat', 'channels']], onSuccess: () => setText(''),
-  });
+  // A message shows the moment it is sent; the server's copy replaces it when it answers.
+  const send = useCallback((body, restore) => {
+    const tmp = { id: `sending-${Date.now()}-${Math.random()}`, userId: me, name: user.name, avatarUrl: user.avatarUrl || null, body, createdAt: new Date().toISOString(), sending: true };
+    setSending((s) => [...s, tmp]);
+    api.post('/api/team-chat/messages', { channel: channel.id, body }).then((d) => {
+      if (d?.message) qc.setQueryData(key, (old) => (old && !old.items.some((m) => m.id === d.message.id) ? { ...old, items: [...old.items, d.message] } : old));
+      else qc.invalidateQueries({ queryKey: key });
+      setSending((s) => s.filter((m) => m.id !== tmp.id));
+      qc.invalidateQueries({ queryKey: ['team-chat', 'channels'] });
+    }).catch((err) => {
+      setSending((s) => s.filter((m) => m.id !== tmp.id));
+      restore(body);
+      errorToast(toast, err);
+    });
+  }, [channel.id, key, me, qc, toast, user.name, user.avatarUrl]);
+
   const remove = useApiMutation((id) => api.del(`/api/team-chat/messages/${id}`), {
     invalidate: [key, ['team-chat', 'channels']], onSuccess: (_d, id) => setOlder((o) => o.filter((m) => m.id !== id)),
   });
+  const onDelete = useCallback((id) => remove.mutate(id), [remove.mutate]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadOlder = useApiMutation(() => api.get('/api/team-chat/messages', { channel: channel.id, before: items[0].id }), {
     onSuccess: (d) => {
       const h = box.current?.scrollHeight || 0;
@@ -150,7 +279,6 @@ function Thread({ channel, me, onBack, showBack }) {
       requestAnimationFrame(() => { if (box.current) box.current.scrollTop += box.current.scrollHeight - h; });
     },
   });
-  const submit = () => { const body = text.trim(); if (body && !send.isPending) send.mutate(body); };
   const hasMore = !noMore && (older.length ? true : q.data?.hasMore);
 
   return (
@@ -165,6 +293,7 @@ function Thread({ channel, me, onBack, showBack }) {
           <p className="truncate text-xs text-muted">{channel.kind === 'group' ? channel.hint : `${ROLE_LABEL[channel.role] || 'Member'} · private, only the two of you`}</p>
         </div>
       </header>
+      {numbers && <TeamNumbers n={numbers} />}
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : !items.length ? (
           <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
@@ -181,32 +310,101 @@ function Thread({ channel, me, onBack, showBack }) {
                 const newDay = !prev || new Date(prev.createdAt).toDateString() !== new Date(m.createdAt).toDateString();
                 const joined = !newDay && prev.userId === m.userId && new Date(m.createdAt) - new Date(prev.createdAt) < 5 * 60_000;
                 const mine = m.userId === me;
-                return (
-                  <li key={m.id}>
-                    {newDay && <p className="my-3 flex items-center gap-3 text-[11px] font-medium text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{dayLabel(m.createdAt)}</p>}
-                    <div className={cx('group flex gap-2.5 rounded-lg px-1.5 hover:bg-surface-2/60', joined ? 'py-0.5' : 'pb-0.5 pt-2')}>
-                      <div className="w-8 shrink-0">{!joined && <Avatar name={m.name} src={m.avatarUrl} size={32} />}</div>
-                      <div className="min-w-0 flex-1">
-                        {!joined && <p className="text-[13px]"><span className="font-semibold">{mine ? 'You' : m.name}</span> <span className="text-[11px] text-muted">{clock(m.createdAt)}</span></p>}
-                        <p className="whitespace-pre-wrap break-words text-sm text-fg-2">{m.body}</p>
-                      </div>
-                      {(mine || moderates) && <IconButton icon={Trash2} label="Delete this message" className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => remove.mutate(m.id)} />}
-                    </div>
-                  </li>
-                );
+                return <Message key={m.id} m={m} mine={mine} joined={joined} newDay={newDay} canDelete={mine || moderates} onDelete={onDelete} />;
               })}
             </ol>
             <div ref={end} />
           </>
         )}
       </div>
-      <form className="flex items-end gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={2000} aria-label={`Message ${channel.name}`}
-          placeholder={`Message ${channel.name}`}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
-          className="max-h-40 min-h-10 flex-1 resize-none rounded-xl border border-line bg-surface-2/60 px-3 py-2 text-sm outline-none transition-ui placeholder:text-muted focus:border-brand-600" />
-        <Button type="submit" icon={Send} loading={send.isPending} disabled={!text.trim()}>Send</Button>
-      </form>
+      <Composer name={channel.name} onSend={send} extra={numbers} />
     </section>
+  );
+}
+
+/** The message box, with the emoji list and the shortcuts. It keeps its own text, so typing draws only this part. */
+function Composer({ name, onSend, extra }) {
+  const [text, setText] = useState('');
+  const [emoji, setEmoji] = useState(false);
+  const [pick, setPick] = useState(0);
+  const [shut, setShut] = useState(false);
+  const area = useRef(null);
+  const wrap = useRef(null);
+  const all = useMemo(() => [...SHORTCUTS, ...numberShortcuts(extra)], [extra]);
+  // A shortcut starts the message with / or \ and has no space: "/call", "\thanks".
+  const typed = /^[\\/]([a-z]*)$/i.exec(text);
+  const found = useMemo(() => (typed ? all.filter((s) => s.key.startsWith(typed[1].toLowerCase())) : []), [typed?.[1], all]); // eslint-disable-line react-hooks/exhaustive-deps
+  const menu = !shut && found.length > 0;
+  const at = Math.min(pick, Math.max(0, found.length - 1));
+
+  useEffect(() => {
+    if (!emoji) return undefined;
+    const away = (e) => { if (!wrap.current?.contains(e.target)) setEmoji(false); };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [emoji]);
+
+  const change = (v) => { setText(v); setShut(false); setPick(0); };
+  const use = (s) => { change(s.text); requestAnimationFrame(() => area.current?.focus()); };
+  const submit = () => {
+    const body = text.trim();
+    if (!body) return;
+    setText(''); setEmoji(false);
+    onSend(body, (back) => setText((now) => now || back));
+  };
+  const add = (ch) => {
+    const el = area.current;
+    const from = el?.selectionStart ?? text.length;
+    const to = el?.selectionEnd ?? text.length;
+    setText((text.slice(0, from) + ch + text.slice(to)).slice(0, 2000));
+    requestAnimationFrame(() => { if (el) { el.focus(); el.selectionStart = el.selectionEnd = from + ch.length; } });
+  };
+  const keys = (e) => {
+    if (e.nativeEvent.isComposing) return;
+    if (menu) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setPick((at + 1) % found.length); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setPick((at - 1 + found.length) % found.length); return; }
+      if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); use(found[at]); return; }
+      if (e.key === 'Escape') { e.preventDefault(); setShut(true); return; }
+    }
+    if (e.key === 'Escape' && emoji) { setEmoji(false); return; }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+  };
+
+  return (
+    <form ref={wrap} className="relative flex items-end gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      {menu && (
+        <ul role="listbox" aria-label="Shortcuts" className="absolute bottom-full left-3 right-3 z-10 mb-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-lg sm:right-auto sm:w-96">
+          {found.map((s, i) => (
+            <li key={s.key} role="option" aria-selected={i === at}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => use(s)} onMouseEnter={() => setPick(i)}
+                className={cx('flex w-full items-baseline gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm', i === at && 'bg-brand-600/10')}>
+                <span className="w-24 shrink-0 font-medium text-brand-700 dark:text-brand-300">/{s.key}</span>
+                <span className="min-w-0 flex-1 truncate text-muted">{s.hint || s.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {emoji && (
+        <div role="dialog" aria-label="Emoji" className="absolute bottom-full left-3 z-10 mb-1 w-[19rem] max-w-[calc(100%-1.5rem)] rounded-xl border border-line bg-surface p-2 shadow-lg">
+          {EMOJI.map(([title, list]) => (
+            <div key={title}>
+              <p className="px-1 pb-0.5 pt-1.5 text-[11px] font-medium text-muted">{title}</p>
+              <div className="grid grid-cols-8">
+                {list.map((ch) => (
+                  <button key={ch} type="button" aria-label={`Add ${ch}`} onMouseDown={(e) => e.preventDefault()} onClick={() => add(ch)} className="flex size-9 items-center justify-center rounded-lg text-xl leading-none hover:bg-surface-2">{ch}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <IconButton icon={Smile} label="Emoji" aria-expanded={emoji} className="size-10 shrink-0" onClick={() => setEmoji((v) => !v)} />
+      <textarea ref={area} value={text} onChange={(e) => change(e.target.value)} rows={1} maxLength={2000} aria-label={`Message ${name}`}
+        placeholder={`Message ${name}. Type / for shortcuts`} onKeyDown={keys}
+        className="max-h-40 min-h-10 flex-1 resize-none rounded-xl border border-line bg-surface-2/60 px-3 py-2 text-sm outline-none transition-ui placeholder:text-muted focus:border-brand-600" />
+      <Button type="submit" icon={Send} disabled={!text.trim()}>Send</Button>
+    </form>
   );
 }

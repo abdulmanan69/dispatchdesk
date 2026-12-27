@@ -8,7 +8,8 @@ import { card } from './account-util.mjs';
 const [port, out] = [Number(process.argv[2]), process.argv[3]];
 const fakeIp = (j) => { let n = 20; const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if ('ip' in v) v.ip = `203.0.113.${n++}`; Object.values(v).forEach(walk); } }; walk(j); return j; };
 const fixtures = {
-  '/api/auth/sessions': fakeIp,
+  // The demo user is signed in from many capture runs: show this device and two others, like a real account.
+  '/api/auth/sessions': (j) => { if (Array.isArray(j?.items)) j.items = [...j.items.filter((x) => x.current), ...j.items.filter((x) => !x.current).slice(0, 2)]; return fakeIp(j); },
   '/api/auth/google/status': (j) => ({ ...j, linked: false, hasPassword: true, available: true }),
 };
 const other = await open({ port, out, viewport: { width: 900, height: 700 } });

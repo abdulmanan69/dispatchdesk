@@ -1,7 +1,7 @@
 // Help article: How to record consent to calls and texts. Demo data: _leadsB-seed.mjs (fictional hero carrier).
 // Writes one consent record to the demo copy and revokes it again. Run _leadsB-seed.mjs first to start clean.
 import { openB, HERO } from './_leadsB.mjs';
-const s = await openB({ port: Number(process.argv[2]), out: process.argv[3], viewport: { width: 1120, height: 2600 } });
+const s = await openB({ port: Number(process.argv[2]), out: process.argv[3], viewport: { width: 1120, height: 3400 } });
 const { page } = s;
 const main = page.locator('main');
 const id = await s.carrierId(HERO.name);
@@ -44,8 +44,12 @@ await s.snap('03-consented', { clip: card, marks: [
 ] });
 const h1 = main.getByRole('heading', { level: 1 });
 const badge = main.getByText('Consent', { exact: true }).first();
-const hb = await h1.boundingBox(); const bb = await badge.boundingBox();
-await s.snap('04-header-badge', { clip: { x: hb.x, y: hb.y, w: 560, h: bb.y + bb.height - hb.y + 40 }, pad: 12, marks: [[1, badge]] });
+// the header card sits on one row in a wide window
+await page.setViewportSize({ width: 1440, height: 1200 }); await page.waitForTimeout(500);
+await main.evaluate((el) => { el.scrollTop = 0; }); await page.evaluate(() => window.scrollTo(0, 0));
+const head = h1.locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
+await s.snap('04-header-badge', { clip: head, pad: 12, marks: [[1, badge]] });
+await page.setViewportSize({ width: 1120, height: 3400 }); await page.waitForTimeout(500);
 
 await card.getByRole('button', { name: 'Revoke' }).click();
 const rv = page.getByRole('dialog', { name: 'Revoke consent?' });
@@ -59,6 +63,7 @@ await s.snap('05-revoke', { clip: rv, pad: 40, marks: [
 await rv.getByRole('button', { name: 'Revoke' }).click();
 await card.getByText('Revoked', { exact: true }).first().waitFor();
 await page.waitForTimeout(1200);
+await page.evaluate(() => document.querySelectorAll('[role=status],[role=alert]').forEach((e) => { if (/Consent revoked/.test(e.textContent)) e.style.display = 'none'; }));
 await s.snap('06-revoked', { clip: card, marks: [
   [1, card.getByText('Revoked', { exact: true }).first()],
   [2, card.getByText(/^Revoked .*stop the texts/)],

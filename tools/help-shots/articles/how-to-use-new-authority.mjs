@@ -85,6 +85,8 @@ await toast.waitFor();
 await page.waitForTimeout(500);
 const tb = await s.box(toast);
 const top = Math.min(rb.y, tb.y - 30); const bottom = Math.max(b5.y, tb.y + tb.h + 30);
+// The floating dock (call pill, AI, Map) sits under the toast: hide it for this picture.
+await page.evaluate(() => { for (const b of document.querySelectorAll('button,a')) { if (!/^(AI|Map)$/.test(b.textContent.trim())) continue; let e = b; while (e && getComputedStyle(e).position !== 'fixed') e = e.parentElement; if (e) e.style.display = 'none'; } });
 await s.snap('06-added', { clip: { x: mb.x, y: top, w: Math.max(mb.w, tb.x + tb.w + 40 - mb.x), h: bottom - top }, pad: 0, marks: [
   [1, toast],
   [2, [tr.nth(2).getByText('In your list'), tr.nth(3).getByText('In your list')]],
@@ -107,7 +109,7 @@ await page.waitForTimeout(400);
 const tbT = await s.box(team); const rb2 = await s.box(res);
 await s.snap('08-notes-and-pages', { clip: { x: rb2.x, y: tbT.y - 8, w: rb2.w, h: rb2.y + rb2.h - tbT.y + 8 }, pad: 24, marks: [
   [1, team.locator('td').nth(7)],
-  [2, res.getByText(/^Registered is the USDOT add date/)],
+  [2, res.getByText(/Registered is the USDOT add date/)],
   [3, res.getByRole('button', { name: 'Next' }).locator('xpath=..')],
 ] });
 await s.close();

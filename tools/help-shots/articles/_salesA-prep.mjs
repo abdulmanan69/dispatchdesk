@@ -10,7 +10,9 @@ const day = 864e5;
 const now = new Date();
 // The screens need a weekday inside calling hours. The demo server uses the real clock, so the prep moves the
 // demo user and every demo carrier to a whole-hour zone where it is about 10 AM now (the browser uses the same zone).
-const OFF = (() => { let o = 10 - now.getUTCHours(); if (o < -12) o += 24; const wd = new Date(now.getTime() + o * 3600e3).getUTCDay(); if (wd === 0 || wd === 6) throw new Error('weekend in the screenshot zone: run on a weekday'); return o; })();
+// On a Saturday or Sunday the prep still runs and prints WEEKEND: _salesA.mjs then shows the calling-hours texts as on a weekday (see there).
+let WEEKEND = false;
+const OFF = (() => { let o = 10 - now.getUTCHours(); if (o < -12) o += 24; const wd = new Date(now.getTime() + o * 3600e3).getUTCDay(); WEEKEND = wd === 0 || wd === 6; return o; })();
 const zn = (o) => (o === 0 ? 'Etc/GMT' : `Etc/GMT${o > 0 ? '-' : '+'}${Math.abs(o)}`);
 // ZONE stands in for Central time, ZONE_E (one hour ahead) for Eastern time.
 const ZONE = zn(OFF), ZONE_E = zn(OFF + 1);
@@ -21,7 +23,7 @@ const base = new Date(Math.ceil((now.getTime() + 20 * 60e3) / half) * half);
 /** Later today: n = 1 is the next half hour that is at least 20 minutes away, then one hour apart; never past 11:30 PM. */
 const later = (n) => new Date(Math.min(base.getTime() + (n - 1) * 3600e3, chi(0, 23, 30).getTime()));
 const soon = (min) => new Date(now.getTime() + min * 60e3);
-console.log('ZONE ' + ZONE + ' EAST ' + ZONE_E + ' local now ' + c0.toISOString().slice(0, 16));
+console.log('ZONE ' + ZONE + ' EAST ' + ZONE_E + (WEEKEND ? ' WEEKEND' : ' WEEKDAY') + ' local now ' + c0.toISOString().slice(0, 16));
 const u = await prisma.user.findUniqueOrThrow({ where: { email: 'maya@northline-dispatch.test' } });
 await prisma.user.update({ where: { id: u.id }, data: { timezone: ZONE } });
 const stages = Object.fromEntries((await prisma.pipelineStage.findMany()).map((s) => [s.key, s.id]));

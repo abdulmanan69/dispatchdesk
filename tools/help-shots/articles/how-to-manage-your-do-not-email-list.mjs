@@ -37,15 +37,19 @@ await page.getByText('HIGH PLAINS ROUTE CO').locator('visible=true').first().cli
 await page.waitForURL(/\/app\/carriers\/.+/);
 await page.waitForTimeout(900); await s.calm();
 const sw = page.getByRole('switch', { name: 'Do not email' });
-await fit();
+// The header card and the Pipeline card are far apart on the page, so each gets its own picture.
+await fit(1300);
 await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector('main')?.scrollTo?.(0, 0); });
 await page.waitForTimeout(300);
-const swb = await s.box(sw.locator('xpath=ancestor::section[1]'));
 const cb = await s.box(content);
-const top = (await s.box(page.getByRole('heading', { name: 'HIGH PLAINS ROUTE CO' }).first())).y - 30;
-await s.snap('04-carrier-do-not-email', { clip: { x: cb.x, y: top, w: cb.w, h: Math.min(swb.y + swb.h - top + 10, 1300) }, marks: [
+const top = (await s.box(page.getByRole('heading', { name: 'HIGH PLAINS ROUTE CO' }).first())).y - 40;
+const strip = await s.box(page.getByText('Next follow-up', { exact: true }).first());
+await s.snap('04-carrier-do-not-email', { clip: { x: cb.x, y: top, w: cb.w, h: strip.y + strip.h + 60 - top }, marks: [
   [1, page.getByText('Do not email', { exact: true }).locator('visible=true').first()],
-  [2, sw.locator('xpath=ancestor::label[1]')],
+] });
+const pipe = sw.locator('xpath=ancestor::section[1]');
+await s.snap('04b-do-not-email-switch', { clip: pipe, pad: 20, maxw: 800, marks: [
+  [1, sw.locator('xpath=ancestor::label[1]')],
 ] });
 
 // what the recipient sees

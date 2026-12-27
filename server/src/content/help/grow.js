@@ -8,7 +8,7 @@ const HANDOFF = {
   title: 'How to hand signed carriers to a dispatcher',
   description: 'On a DispatchDesk team, carriers that sales signs wait in To assign until the owner, a manager or the dispatch team lead picks a dispatcher. With screenshots.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   feature: 'teams',
   appPath: '/app/team?tab=assign',
   appLabel: 'Open To assign',
@@ -20,9 +20,9 @@ const HANDOFF = {
       body: [
         { p: 'A carrier counts as signed when it moves to the **Customer** stage. The salesperson opens the carrier page and does this:' },
         { ol: [
-          'Click **Customer** in the stage bar at the top of the carrier page.',
+          'Click **Customer** in the stage bar. It sits under the header of the carrier page.',
         ] },
-        { img: img('how-to-hand-signed-carriers-to-dispatchers', '01-move-to-customer.jpg', 1280, 529, 'A carrier page in the Trial stage with the Customer step of the stage bar marked') },
+        { img: img('how-to-hand-signed-carriers-to-dispatchers', '01-move-to-customer.jpg', 1280, 596, 'A carrier page in the Trial stage with the Customer step of the stage bar marked') },
         { p: 'The handoff starts on its own when the person who signs the carrier does not dispatch it: a member with the **Sales** role, or any member without the **Dispatch** tools. If a dispatcher already has the carrier, nothing changes.' },
       ],
     },
@@ -124,7 +124,7 @@ const ROLES = {
   title: 'How to set roles and work areas for team members',
   description: 'Give each DispatchDesk team member a role, turn the Leads & sales and Dispatch tools on or off, and decide who sees team data. With screenshots.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   feature: 'teams',
   appPath: '/app/team',
   appLabel: 'Open Team',
@@ -140,7 +140,7 @@ const ROLES = {
           'Choose **Sales**, **Sales team lead**, **Dispatcher**, **Dispatch team lead** or **Manager**. The change is saved right away. Only the owner sees the two team lead roles and **Manager** in the list.',
           'The **Owner** badge cannot be changed here. To hand the team to someone else, use **Make owner** on their row.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '01-role.jpg', 1280, 944, 'The Members table with the Role list of one member open, showing the roles from Sales to Manager, and the Owner badge marked') },
+        { img: img('how-to-set-team-roles-and-work-areas', '01-role.jpg', 1280, 753, 'The Members table with the Role list of one member open, showing the roles from Sales to Manager, and the Owner badge marked') },
         { ul: [
           '**Sales** finds and signs carriers. This role starts with the **Leads & sales** tools.',
           '**Sales team lead** leads the salespeople. They see and work the carriers of the members who have the **Leads & sales** tools, and they see those members in the **Overview** tab. This role starts with the **Leads & sales** tools.',
@@ -155,14 +155,14 @@ const ROLES = {
     {
       title: 'Turn tools on or off',
       body: [
-        { p: 'The **Tools** column has two chips for each sales member and dispatcher. A dark chip is on. Click a chip to turn it on or off. The change is saved right away.' },
+        { p: 'The **Tools** column has two chips for every member except the owner and managers. A dark chip is on. Click a chip to turn it on or off. The change is saved right away.' },
         { ol: [
           'The owner and managers show **All tools**. This cannot be changed.',
           'This dispatcher has **Dispatch** on and **Leads & sales** off.',
           'This salesperson has **Leads & sales** on and **Dispatch** off. Click **Dispatch** to give them both.',
           'The note under the table lists what each set of tools holds.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '02-tools.jpg', 1280, 944, 'The Tools column of the Members table with All tools, a dispatcher’s chips, a salesperson’s chips and the note under the table marked') },
+        { img: img('how-to-set-team-roles-and-work-areas', '02-tools.jpg', 1280, 753, 'The Tools column of the Members table with All tools, a dispatcher’s chips, a salesperson’s chips and the note under the table marked') },
         { p: 'Pages that leave the menu when **Leads & sales** is off:' },
         { ul: ['Lead generator, Find carriers, New authority and Import CSV', 'Prospecting, Power dialer, Call scripts, Sequences and Opportunities', 'Automations'] },
         { p: 'Pages that leave the menu when **Dispatch** is off:' },
@@ -173,24 +173,27 @@ const ROLES = {
     {
       title: 'See what a salesperson’s menu looks like',
       body: [
-        { p: 'This is the menu of a member with only the **Leads & sales** tools.' },
+        { p: 'This is the menu of a member with only the **Leads & sales** tools. The groups in the menu are closed until you click their name. They are all open in this picture so you can see what is inside.' },
         { ol: [
-          'The **Leads** group is complete.',
-          'The **Sales** group is complete. There is no **Dispatch** group below it.',
+          'The pages at the top are Dashboard, Carrier list, Sequences, Follow-ups, Pipeline, Customers, Lead generator and Team chat. **Today** is missing, because it belongs to the **Dispatch** tools.',
+          'The **Leads** group is complete: Find carriers, Carrier check, Market, New authority and Import CSV.',
+          'The **Sales** group is complete: Prospecting, Power dialer, Call scripts and Opportunities. There is no **Dispatch** group below it.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '04-sales-menu.jpg', 900, 1770, 'The left menu of a sales member with the Leads and Sales groups marked and no Dispatch group') },
+        { img: img('how-to-set-team-roles-and-work-areas', '04-sales-menu.jpg', 900, 2284, 'The left menu of a sales member with every group open: the top pages without Today, the Leads group and the Sales group marked, and no Dispatch group') },
+        { p: 'In the **Outreach** group this member also has **Automations**.' },
       ],
     },
     {
       title: 'See what a dispatcher’s menu looks like',
       body: [
-        { p: 'This is the menu of a member with only the **Dispatch** tools.' },
+        { p: 'This is the menu of a member with only the **Dispatch** tools, again with every group open.' },
         { ol: [
-          'The **Leads** group keeps the shared pages only.',
-          'The **Sales** group keeps Pipeline, Follow-ups and Customers.',
-          'The **Dispatch** group is complete.',
+          'The pages at the top are Dashboard, Carrier list, Follow-ups, Pipeline, Customers, Today and Team chat. **Sequences** and **Lead generator** are missing, because they belong to the **Leads & sales** tools.',
+          'The **Leads** group keeps the shared pages only: Carrier check and Market.',
+          'The **Dispatch** group is complete: Brokers, Fleet map, Loads, Invoices, Reports, Post trucks, Rate calculator and Dispatch tools.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '05-dispatcher-menu.jpg', 900, 1770, 'The left menu of a dispatcher with the shorter Leads and Sales groups and the full Dispatch group marked') },
+        { img: img('how-to-set-team-roles-and-work-areas', '05-dispatcher-menu.jpg', 900, 2284, 'The left menu of a dispatcher with every group open: the top pages without Sequences and Lead generator, the short Leads group and the full Dispatch group marked, and no Sales group') },
+        { p: 'There is no **Sales** group in this menu. Its shared pages, Pipeline, Follow-ups and Customers, sit at the top, and the other pages of that group belong to the **Leads & sales** tools.' },
         { p: 'If a member opens a page that is not turned on for them, for example from an old link, they see a notice instead of the page.' },
         { ol: [
           'The notice names the tools that are off and tells the member to ask their team manager.',
@@ -206,7 +209,7 @@ const ROLES = {
           '**Sees team data** lets the member see the carriers and records of the other team members, not only their own. It also shows them everyone’s entries in the **Activity** tab.',
           '**Manages members** lets the member invite salespeople and dispatchers, revoke invitations, remove salespeople and dispatchers, and set **Sees team data**. Only the owner can turn this switch on or off.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '03-switches.jpg', 1280, 944, 'The Members table with the Sees team data and Manages members columns marked') },
+        { img: img('how-to-set-team-roles-and-work-areas', '03-switches.jpg', 1280, 753, 'The Members table with the Sees team data and Manages members columns marked') },
         { ul: [
           'Without **Sees team data**, a member sees their own carriers and the ones assigned to them.',
           'The owner always sees team data. A member who becomes a manager gets **Sees team data** turned on.',
@@ -252,7 +255,7 @@ const INVITE = {
           'Type the person’s email address under **Email**. Use the address they will sign in with.',
           'Choose a **Role**: **Sales**, **Sales team lead**, **Dispatcher**, **Dispatch team lead** or **Manager**. Then click **Send invite**.',
         ] },
-        { img: img('how-to-invite-your-team', '01-invite-form.jpg', 1280, 713, 'The Invite someone card on the Team page with the Members tab, the Email field and the open Role list marked') },
+        { img: img('how-to-invite-your-team', '01-invite-form.jpg', 1280, 763, 'The Invite someone card on the Team page with the Members tab, the Email field and the open Role list marked') },
         { ul: [
           '**Sales** finds and signs carriers and starts with the Leads & sales tools.',
           '**Dispatcher** dispatches signed carriers and starts with the Dispatch tools.',
@@ -271,7 +274,7 @@ const INVITE = {
           'The invitation link.',
           'Click **Copy** to copy the link.',
         ] },
-        { img: img('how-to-invite-your-team', '02-invite-sent.jpg', 1280, 396, 'The Invite someone card after sending, with the Email sent line, the invitation link and the Copy button marked') },
+        { img: img('how-to-invite-your-team', '02-invite-sent.jpg', 1280, 416, 'The Invite someone card after sending, with the Email sent line, the invitation link and the Copy button marked') },
         { note: 'The link is shown only right after you send the invitation. If you lose it, revoke the invitation and send a new one.' },
       ],
     },
@@ -283,7 +286,7 @@ const INVITE = {
           'Each invitation shows the email address, the role, who sent it and the day it expires.',
           'Click **Revoke** to cancel an invitation. The link stops working.',
         ] },
-        { img: img('how-to-invite-your-team', '03-pending-invitations.jpg', 1280, 264, 'The Pending invitations card with one invitation and its Revoke button marked') },
+        { img: img('how-to-invite-your-team', '03-pending-invitations.jpg', 1280, 202, 'The Pending invitations card with one invitation and its Revoke button marked') },
         { p: 'An invitation works for 7 days. After that the card shows it as expired. Revoke it and send a new one.' },
       ],
     },
@@ -395,7 +398,7 @@ const TEAMS = {
           '**Make owner** hands the team to that member. You confirm with **Transfer ownership** and become a manager.',
           'The bin removes the member from the team.',
         ] },
-        { img: img('how-to-use-teams', '03-members.jpg', 1280, 929, 'The Members table with the Role list, the Tools chips, the two switches, Make owner and the remove button of one member marked') },
+        { img: img('how-to-use-teams', '03-members.jpg', 1280, 753, 'The Members table with the Role list, the Tools chips, the two switches, Make owner and the remove button of one member marked') },
         { p: 'Roles, tools and the two switches have their own guide: [How to set roles and work areas for team members](/help/how-to-set-team-roles-and-work-areas).' },
       ],
     },
@@ -425,7 +428,7 @@ const TEAMS = {
           'Each open invitation shows the email address, the role, who sent it and when it expires.',
           'Click **Revoke** to cancel it.',
         ] },
-        { img: img('how-to-use-teams', '05-pending-invitations.jpg', 1280, 229, 'The Pending invitations card with an invitation and its Revoke button marked') },
+        { img: img('how-to-use-teams', '05-pending-invitations.jpg', 1280, 204, 'The Pending invitations card with an invitation and its Revoke button marked') },
       ],
     },
     {
@@ -450,12 +453,13 @@ const TEAMS = {
         { ol: [
           'Click the **Overview** tab.',
           'Switch between **Last 7 days** and **Last 30 days**. The date the period starts is on the left.',
-          'The team totals: **Calls**, **Carriers added**, **Carriers signed**, **Waiting to assign**, **Loads booked** and **Delivered revenue**.',
-          '**By member** has one row per person. The left columns are sales numbers: **Calls**, **Added**, **In touch** and **Signed**. The right columns are dispatch numbers: **Carriers dispatched**, **Loads** and **Revenue**.',
+          'The team totals: **Calls**, **Carriers added**, **Carriers signed**, **Transfers to dispatch**, **Waiting to assign**, **Loads booked** and **Delivered revenue**.',
+          '**By member** has one row per person. The left columns are sales numbers: **Calls**, **Added**, **In touch**, **Signed** and **Handed over**. The right columns are dispatch numbers: **Received**, **Carriers dispatched**, **Loads** and **Revenue**.',
         ] },
-        { img: img('how-to-use-teams', '07-overview.jpg', 1280, 1214, 'The Overview tab with the period switch, the six team totals and the By member table marked') },
+        { img: img('how-to-use-teams', '07-overview.jpg', 1280, 1425, 'The Overview tab with the period switch, the team totals and the By member table marked') },
         { ul: [
           '**Signed** counts the carriers each person signed in the period.',
+          '**Transfers to dispatch**, **Handed over** and **Received** count the signed carriers that went from sales to a dispatcher in the period. **Handed over** is on the row of the person who signed the carrier. **Received** is on the row of the dispatcher who got it.',
           '**Carriers dispatched** counts the active customers assigned to that person right now.',
           '**Revenue** adds up the delivered, invoiced and paid loads that person booked in the period.',
           'Under each name you see the role and when the person was last seen.',
@@ -512,7 +516,7 @@ const TEAMS = {
           'Click **Save settings**. Nothing changes until you do.',
           '**Delete team**, in the **Danger zone** card, is for the owner.',
         ] },
-        { img: img('how-to-use-teams', '11-settings.jpg', 1280, 993, 'The Settings tab with the team name, the handoff choice, the Who sees what switches, Work stays with the team, Save settings and Delete team marked') },
+        { img: img('how-to-use-teams', '11-settings.jpg', 1280, 1050, 'The Settings tab with the team name, the handoff choice, the Who sees what switches, Work stays with the team, Save settings and Delete team marked') },
         { ul: [
           'With **Everyone sees all team carriers** off, members see their own carriers and the ones assigned to them. The owner always sees everything.',
           'With **Managers see every member’s carriers** off, a manager sees other members’ carriers only if **Sees team data** is on for that manager.',
@@ -865,6 +869,29 @@ const CHAT = {
       ],
     },
     {
+      title: 'Add an emoji or use a shortcut',
+      body: [
+        { ol: [
+          'Click the **Emoji** button, the face to the left of the message box. A list opens with three groups: **Reactions**, **Faces** and **Work**.',
+          'Click an emoji. It goes into your message at the place of the cursor. The list stays open, so you can add more. Click anywhere outside the list to close it.',
+        ] },
+        { img: img('how-to-use-team-chat', '05-emoji.jpg', 1280, 800, 'The message box with the Emoji button and the open emoji list marked') },
+        { p: 'A shortcut writes a ready line for you. Type a forward slash or a backslash as the first character of the message.' },
+        { ol: [
+          'Type `/` in an empty message box. The **Shortcuts** list opens above it.',
+          'Keep typing to narrow the list, for example `/on`. Use the up and down arrow keys to move in the list.',
+          'Press Enter or Tab, or click the row. The ready line lands in the message box. Nothing is sent yet, so you can change the text.',
+          'Press Enter again to send it.',
+        ] },
+        { img: img('how-to-use-team-chat', '06-shortcuts.jpg', 1280, 800, 'The message box with a slash typed and the Shortcuts list open above it, with the typed slash, the list and one row marked') },
+        { ul: [
+          'The shortcuts are `/hi`, `/onit`, `/done`, `/thanks`, `/brb`, `/call`, `/signed`, `/assigned`, `/update`, `/eta`, `/booked` and `/delivered`.',
+          'A backslash works the same way: `\\thanks` gives the same line as `/thanks`.',
+          'Press Esc to close the list and keep what you typed.',
+        ] },
+      ],
+    },
+    {
       title: 'Write to one person in private',
       body: [
         { ol: [
@@ -884,6 +911,23 @@ const CHAT = {
         ] },
         { img: img('how-to-use-team-chat', '04-delete-a-message.jpg', 1280, 800, 'The team channel with the mouse over one of your own messages and the delete button at the end of the row marked') },
         { note: 'The owner and managers also see the bin on other people’s messages in the team, **Sales** and **Dispatch** channels. Nobody can delete another person’s private message.' },
+      ],
+    },
+    {
+      title: 'See the team numbers in chat',
+      body: [
+        { p: 'The owner, managers and team leads see a line of numbers above the conversation. Other members do not see it. A sales or dispatch team lead gets the numbers of their own side only.' },
+        { ol: [
+          'The line covers the last 7 days: carriers **signed**, **transfers to dispatch** and carriers **waiting to assign**. The name next to the cup is the person at the top.',
+          'Click **Leaderboard** to open three short lists: **Carriers signed**, **Handed to dispatch** and **Received from sales**. Each list shows up to five people. Click **Hide leaderboard** to close them.',
+          'To post the numbers in the conversation, type `/leaderboard`, `/sales` or `/transfers` and press Enter. The numbers land in the message box. Press Enter again to send them.',
+        ] },
+        { img: img('how-to-use-team-chat', '07-team-numbers.jpg', 1280, 800, 'The team channel as a manager sees it, with the line of numbers, the open leaderboard lists and the message box marked') },
+        { ul: [
+          'A transfer is a signed carrier that was handed to a dispatcher in the period. See [How to hand signed carriers to dispatchers](/help/how-to-hand-signed-carriers-to-dispatchers).',
+          'When nobody signed a carrier in the period, the first list is titled **Dials** and ranks people by the calls they logged.',
+          'The numbers refresh every five minutes. The same numbers, with more detail, are on the **Overview** tab of the Team page.',
+        ] },
       ],
     },
   ],

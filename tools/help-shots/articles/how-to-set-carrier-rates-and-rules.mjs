@@ -3,7 +3,9 @@ import { dialog, field, openCustomer } from './_salesb.mjs';
 const s = await open({ port: Number(process.argv[2]), out: process.argv[3] });
 const { page } = s;
 await openCustomer(s);
-await page.setViewportSize({ width: 1120, height: 2300 }); await page.waitForTimeout(400);
+// 1200 px wide, not 1120: with a factoring company picked the left column is wider than a 1120 px window leaves
+// room for, and the right column would be cut off.
+await page.setViewportSize({ width: 1200, height: 2300 }); await page.waitForTimeout(400);
 const card = s.card(page.getByText('Rates, terms and rules', { exact: true }));
 const fill = async (label, v) => { const el = card.getByLabel(label, { exact: true }); await el.fill(v); await page.keyboard.press('Escape'); await el.blur(); await page.waitForTimeout(120); };
 await fill('Dispatch fee (%)', '8');
@@ -57,7 +59,7 @@ await s.snap('05-preferred-lanes', { clip: lanes, marks: [
   [2, lanes.locator('li').first()],
   [3, [lanes.getByRole('button', { name: 'Edit lane' }).first(), lanes.getByRole('button', { name: 'Remove lane' }).first()]],
 ] });
-await page.setViewportSize({ width: 1120, height: 860 });
+await page.setViewportSize({ width: 1200, height: 860 });
 await lanes.getByRole('button', { name: 'Add lane' }).click();
 const ld = dialog(page, 'Add lane');
 await ld.getByLabel('Origin').fill('Shreveport, LA');

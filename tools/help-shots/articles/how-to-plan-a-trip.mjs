@@ -71,7 +71,7 @@ const numbers = d.getByText('Trip numbers').locator('xpath=ancestor::div[2]');
 await s.snap('04-trip-numbers', { clip: await part(numbers, numbers, 14, 14), pad: 14, marks: [
   [1, d.getByText(/^Road route/)],
   [2, [d.getByText('Loaded mi'), d.getByText('Total mi').locator('..')]],
-  [3, [d.getByText('RPM loaded'), d.getByText('ETA', { exact: true }).locator('..')]],
+  [3, [d.getByText('RPM loaded'), numbers.getByText('Drive ETA', { exact: true }).locator('..')]],
   [4, [d.getByText(/ gal · fuel/), d.getByText(/^After fuel/)]],
   [5, [d.getByText('Oklahoma City, OK', { exact: true }).last(), d.getByText('Dallas, TX', { exact: true }).last().locator('..')]],
 ] });

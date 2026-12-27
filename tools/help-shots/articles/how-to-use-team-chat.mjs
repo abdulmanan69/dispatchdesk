@@ -78,4 +78,39 @@ await hideFab(page);
 await s.snap('04-delete-a-message', { marks: [
   [1, mine.getByRole('button', { name: 'Delete this message' })],
 ] });
+
+// Emoji list.
+await page.mouse.move(640, 300);
+const box = page.getByLabel(/^Message /);
+await box.fill('Nice work on the Riverbend load ');
+await page.getByRole('button', { name: 'Emoji' }).click(); await page.waitForTimeout(300);
+await page.getByRole('button', { name: 'Add 🎉' }).click(); await page.waitForTimeout(200);
+await hideFab(page);
+await s.snap('05-emoji', { marks: [
+  [1, page.getByRole('button', { name: 'Emoji' })],
+  [2, page.getByRole('dialog', { name: 'Emoji' })],
+] });
+await page.keyboard.press('Escape');
+
+// Shortcuts list.
+await box.fill('/'); await page.waitForTimeout(300);
+await page.keyboard.press('ArrowDown');
+await hideFab(page);
+await s.snap('06-shortcuts', { marks: [
+  [1, box],
+  [2, page.getByRole('listbox', { name: 'Shortcuts' })],
+  [3, page.getByRole('option').nth(1)],
+] });
+await box.fill('');
+
+// Team numbers, as the owner sees them.
+await page.getByRole('button', { name: 'Leaderboard', exact: true }).click(); await page.waitForTimeout(300);
+await box.fill('/transfers'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+await hideFab(page);
+await s.snap('07-team-numbers', { marks: [
+  [1, page.getByText('transfers to dispatch').locator('xpath=..').locator('xpath=..')],
+  [2, page.getByText('Received from sales').locator('xpath=..').locator('xpath=..')],
+  [3, box],
+] });
+await box.fill('');
 await s.close();

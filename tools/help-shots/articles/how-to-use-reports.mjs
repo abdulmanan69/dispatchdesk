@@ -37,7 +37,7 @@ await s.snap('02-date-range', { clip: { x: hb.x - 16, y: hb.y - 16, w: 1120 - hb
 await page.getByRole('option', { name: 'Custom range' }).click();
 await page.getByLabel('Start date').waitFor();
 await page.getByLabel('Start date').fill('2026-10-01');
-await page.getByLabel('End date').fill('2026-12-23');
+await page.getByLabel('End date').fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date())); // today
 await page.waitForLoadState('networkidle');
 await bars();
 const h3 = await s.box(page.getByRole('heading', { name: 'Reports', exact: true })); const c3 = await s.box(page.getByText('Include loads in transit'));

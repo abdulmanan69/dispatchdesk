@@ -208,7 +208,8 @@ export async function openFleet({ port, out, viewport = { width: 1360, height: 9
   s.mapBox = s.page.locator('.maplibregl-map').first();
   s.layer = (name) => s.toolbar.getByRole('button', { name, exact: true });
   s.pin = (name) => s.page.locator(`.fleet-pin[aria-label^="${name}"]`).first();
-  s.row = (name) => s.page.locator('aside li').filter({ hasText: name }).first();
+  s.aside = s.page.locator('aside').filter({ has: s.page.getByLabel('Search trucks') });
+  s.row = (name) => s.aside.locator('li').filter({ hasText: name }).first(); // the left menu is an aside too (its Dial order list names the same carriers)
   /** Screen box around a map point, worked out from two truck pins whose coordinates are known. */
   s.at = async (lat, lng, size = 34) => {
     const refs = [];

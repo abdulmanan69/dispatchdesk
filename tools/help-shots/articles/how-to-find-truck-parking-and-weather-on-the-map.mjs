@@ -25,6 +25,9 @@ await s.layer('Weather').click(); await page.waitForTimeout(400);
 
 // 2. The parking layer over the whole fleet.
 await s.layer('Parking').click(); await s.settle(3500);
+// The legend is longer with this layer on and a truck pin near Macon would sit on its new rows: move the map a little.
+{ const m = await mapClip(); const cx = m.x + m.w * 0.45, cy = m.y + m.h * 0.75;
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 70, cy + 20, { steps: 6 }); await page.mouse.move(cx - 150, cy + 40, { steps: 6 }); await page.mouse.up(); await s.settle(2500); }
 const note = page.getByText(/^Truck parking ©/).first();
 const legendRow = page.getByText('Truck stop', { exact: true }).first();
 const legend3 = page.getByText('Truck parking', { exact: true }).last();

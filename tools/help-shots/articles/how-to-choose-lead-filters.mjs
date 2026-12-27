@@ -11,7 +11,7 @@ const dlg = page.getByRole('dialog');
 await dlg.waitFor();
 await page.waitForTimeout(400);
 const fs = (t) => dlg.locator('fieldset').filter({ has: page.locator('legend', { hasText: t }) }).first();
-const playbooks = fs('Start from a playbook');
+const playbooks = fs('Start from playbooks');
 await playbooks.getByRole('button', { name: /Owner-operators by equipment/ }).click();
 await page.waitForTimeout(200);
 const eqBox = playbooks.getByRole('group', { name: 'Equipment' }).locator('xpath=..');

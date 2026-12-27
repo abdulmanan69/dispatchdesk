@@ -7,7 +7,7 @@ const tab = (n) => main.getByRole('tab', { name: n }).or(main.getByRole('button'
 const row = (name) => main.locator('li').filter({ hasText: name }).first();
 const layout = main.getByRole('radiogroup', { name: 'Layout' });
 
-await size(1400, 1000);
+await size(1280, 840);
 await s.go('/app/follow-ups');
 await wait(900);
 await step('01', () => s.snap('01-page', { clip: main, marks: [
@@ -33,7 +33,7 @@ await step('02', async () => {
 });
 
 await step('03', async () => {
-  await size(1400, 1200);
+  await size(1280, 1100);
   await page.keyboard.press('n'); await wait(600);
   const card = s.cardOf('New follow-up');
   const pick = card.getByLabel('Carrier');
@@ -58,7 +58,7 @@ await step('03', async () => {
   ] });
   await card.getByRole('button', { name: 'Schedule follow-up' }).click(); await wait(5500);
   if (await main.getByRole('button', { name: 'Hide' }).count()) { await main.getByRole('button', { name: 'Hide' }).click(); await wait(300); }
-  await size(1400, 1000);
+  await size(1280, 840);
 });
 
 await step('04', async () => {

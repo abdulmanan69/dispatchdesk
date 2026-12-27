@@ -27,7 +27,7 @@ await s.snap('01-consolidate-button', { clip: { x: pb.x, y: tabs.y - 12, w: pb.w
 // 2 and 3. The window: loads, then the stop order.
 await btn('Consolidate', p).click();
 const dlg = page.getByRole('dialog'); await dlg.waitFor(); await page.waitForTimeout(1200);
-await dlg.getByLabel('Trip name').fill('Wednesday Georgia run'); await page.waitForTimeout(300);
+await dlg.getByLabel('Trip name').fill('Georgia two-load run'); await page.waitForTimeout(300);
 console.log('MODAL', (await dlg.innerText()).replace(/\n+/g, ' / ').slice(0, 1800));
 const db = await dlg.boundingBox();
 const stopH = dlg.getByRole('heading', { name: 'Stop order' });

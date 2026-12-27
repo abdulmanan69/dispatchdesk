@@ -23,7 +23,8 @@ await dlg.getByRole('button', { name: 'Save' }).click();
 await wait(5500);
 
 // 2. Carrier list: select carriers and add them to the list
-await size(1120, 1500);
+// The carrier list has many columns: a wider window keeps the Contact column readable.
+await size(1440, 1500);
 await s.go('/app/carriers');
 await wait(800);
 const boxes = [];
@@ -52,7 +53,7 @@ await wait(300);
 await s.pick(bulk.getByRole('combobox', { name: 'Bulk action' }), 'Call in the power dialer');
 await wait(400);
 await page.evaluate(() => window.scrollTo(0, 0));
-await size(1120, 860);
+await size(1440, 860);
 await s.snap('05-call-list', { clip: main, marks: [
   [1, bulk.getByRole('combobox', { name: 'Bulk action' })],
   [2, bulk.getByText(/Makes a call list of up to 200/)],
@@ -60,6 +61,7 @@ await s.snap('05-call-list', { clip: main, marks: [
 ] });
 
 // 3. The list with its carriers
+await size(1120, 860);
 await s.go('/app/prospecting');
 await tab('Prospect lists').click();
 await wait(600);

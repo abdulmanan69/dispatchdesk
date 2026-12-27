@@ -9,13 +9,13 @@ const { prisma } = await import('file:///D:/dispatch/server/src/db.js');
 const u = await prisma.user.findUniqueOrThrow({ where: { email: 'maya@northline-dispatch.test' } });
 const H = 3600e3, D = 24 * H, now = Date.now();
 const main = await prisma.leadGenerator.findFirstOrThrow({ where: { ownerId: u.id, name: 'Southeast new MCs' } });
-await prisma.leadGenerator.update({ where: { id: main.id }, data: { nextRunAt: new Date(now + 20 * H), lastRunAt: new Date(now - 4 * H) } });
+await prisma.leadGenerator.update({ where: { id: main.id }, data: { batchSize: 100, nextRunAt: new Date(now + 20 * H), lastRunAt: new Date(now - 4 * H) } });
 const criteria = {
   states: ['TX'], cargo: [], minPowerUnits: 1, maxPowerUnits: 3, authorityAgeMinMonths: null, authorityAgeMaxMonths: null,
   requirePhone: true, requireEmail: false, requireMc: true, activeOnly: true, interstateOnly: true, forHireOnly: true, equipment: ['reefer'], playbook: 'owner_operators',
 };
 await prisma.leadGenerator.deleteMany({ where: { ownerId: u.id, name: 'Texas reefer owner-operators' } });
-const second = await prisma.leadGenerator.create({ data: { ownerId: u.id, name: 'Texas reefer owner-operators', criteria: JSON.stringify(criteria), batchSize: 25, stageKey: 'prospecting', minScore: 55, autoRun: false, frequency: 'weekly', lastRunAt: new Date(now - 2 * D), createdAt: new Date(now - 9 * D) } });
+const second = await prisma.leadGenerator.create({ data: { ownerId: u.id, name: 'Texas reefer owner-operators', criteria: JSON.stringify(criteria), batchSize: 100, stageKey: 'prospecting', minScore: 55, autoRun: false, frequency: 'weekly', lastRunAt: new Date(now - 2 * D), createdAt: new Date(now - 9 * D) } });
 await prisma.leadGenRun.deleteMany({ where: { ownerId: u.id } });
 const ex = (o) => JSON.stringify({ teamClaimed: 0, suppressed: 0, unsafe: 0, filtered: 0, sharedContact: 0, inactiveAuthority: 0, addressMill: 0, linkedInactive: 0, outOfService: 0, ...o });
 const runs = [

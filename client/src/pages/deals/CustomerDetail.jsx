@@ -198,7 +198,7 @@ export default function CustomerDetail() {
             ]} />
 
             {tab === 'overview' && (
-              <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="space-y-4">
                   <Card title="Rates, terms and rules">
                     {rules.length > 0 && <div className="mb-4 flex flex-wrap gap-1">{rules.map((r) => <Badge key={r} color="gray">{r}</Badge>)}</div>}

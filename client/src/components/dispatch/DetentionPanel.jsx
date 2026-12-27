@@ -82,7 +82,7 @@ function StopCard({ kind, load, stop, events, rateCents, onRecord, recording }) 
         ))}
       </div>
       {custom && (
-        <form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); onRecord({ type: custom.type, at: new Date(custom.at).toISOString() }); setCustom(null); }}>
+        <form className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end" onSubmit={(e) => { e.preventDefault(); onRecord({ type: custom.type, at: new Date(custom.at).toISOString() }); setCustom(null); }}>
           <div className="space-y-1">
             <p className="text-[13px] font-medium" id={`ev-${kind}`}>Event</p>
             <div className="flex gap-1" role="group" aria-labelledby={`ev-${kind}`}>

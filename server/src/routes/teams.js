@@ -405,23 +405,28 @@ r.get('/overview', ah(async (req, res) => {
   const members = await prisma.teamMember.findMany({ where: { teamId: m.teamId, ...(only ? { userId: { in: only } } : {}) }, include: memberInclude, orderBy: { joinedAt: 'asc' } });
   const ids = members.map((x) => x.userId);
   const g = (rows, key) => Object.fromEntries(rows.map((x) => [x[key], x._count?._all ?? x._sum?.rateCents ?? 0]));
-  const [metrics, signed, handling, loads, revenue, toAssign] = await Promise.all([
+  const handedWhere = { handoffStatus: 'assigned', handoffAt: { gte: since } };
+  const [metrics, signed, handling, loads, revenue, toAssign, handed, received, transferred] = await Promise.all([
     memberMetrics(ids, since),
     prisma.carrier.groupBy({ by: ['soldById'], where: { soldById: { in: ids }, customer: { signedAt: { gte: since } } }, _count: { _all: true } }),
     prisma.carrier.groupBy({ by: ['assignedToId'], where: { assignedToId: { in: ids }, customer: { status: 'active' } }, _count: { _all: true } }),
     prisma.load.groupBy({ by: ['ownerId'], where: { ownerId: { in: ids }, createdAt: { gte: since }, status: { not: 'canceled' } }, _count: { _all: true } }),
     prisma.load.groupBy({ by: ['ownerId'], where: { ownerId: { in: ids }, createdAt: { gte: since }, status: { in: ['delivered', 'invoiced', 'paid'] } }, _sum: { rateCents: true } }),
     prisma.carrier.count({ where: { handoffStatus: 'pending', ownerId: { in: ids } } }),
+    // Transfers: signed carriers handed from sales to a dispatcher in the period, by who signed and who received.
+    prisma.carrier.groupBy({ by: ['soldById'], where: { ...handedWhere, soldById: { in: ids } }, _count: { _all: true } }),
+    prisma.carrier.groupBy({ by: ['assignedToId'], where: { ...handedWhere, assignedToId: { in: ids } }, _count: { _all: true } }),
+    prisma.carrier.count({ where: { ...handedWhere, OR: [{ soldById: { in: ids } }, { assignedToId: { in: ids } }] } }),
   ]);
-  const maps = { signed: g(signed, 'soldById'), handling: g(handling, 'assignedToId'), loads: g(loads, 'ownerId'), revenue: g(revenue, 'ownerId') };
+  const maps = { handed: g(handed, 'soldById'), received: g(received, 'assignedToId'), signed: g(signed, 'soldById'), handling: g(handling, 'assignedToId'), loads: g(loads, 'ownerId'), revenue: g(revenue, 'ownerId') };
   const rows = members.map((x) => ({
     ...serializeMember(x),
-    sales: { dials: metrics[x.userId].dials, added: metrics[x.userId].downloaded, inTouch: metrics[x.userId].inTouch, followUps: metrics[x.userId].followUps, signed: maps.signed[x.userId] || 0 },
-    dispatch: { carriers: maps.handling[x.userId] || 0, loads: maps.loads[x.userId] || 0, revenueCents: maps.revenue[x.userId] || 0 },
+    sales: { dials: metrics[x.userId].dials, added: metrics[x.userId].downloaded, inTouch: metrics[x.userId].inTouch, followUps: metrics[x.userId].followUps, signed: maps.signed[x.userId] || 0, handed: maps.handed[x.userId] || 0 },
+    dispatch: { received: maps.received[x.userId] || 0, carriers: maps.handling[x.userId] || 0, loads: maps.loads[x.userId] || 0, revenueCents: maps.revenue[x.userId] || 0 },
   }));
   const sum = (path) => rows.reduce((n, r) => n + path(r), 0);
   res.json({
-    range: q.range, since, toAssign, rows, side,
+    range: q.range, since, toAssign, transferred, rows, side,
     totals: {
       dials: sum((r) => r.sales.dials), added: sum((r) => r.sales.added), inTouch: sum((r) => r.sales.inTouch), signed: sum((r) => r.sales.signed),
       loads: sum((r) => r.dispatch.loads), revenueCents: sum((r) => r.dispatch.revenueCents),

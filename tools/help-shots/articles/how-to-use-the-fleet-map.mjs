@@ -37,7 +37,7 @@ await s.snap('02-truck-list', { clip: aside, marks: [
   [3, aside.getByText(/of \d+ trucks/)],
   [4, aside.getByText('All carriers').locator('xpath=ancestor::label[1]')],
   [5, s.row('RED RIVER TRANSPORT LLC')],
-  [6, s.row('IRON MESA LOGISTICS LLC').getByText(/^in /)],
+  [6, s.row('SAWGRASS EXPRESS LLC').getByText(/^in /)],
 ] });
 
 // 3. The map: pins, routes, layers.

@@ -78,6 +78,12 @@ describe('teams: sales and dispatch team leads', () => {
     expect((await dlead.agent.post(`/api/teams/handoffs/${sc.id}/assign`).send({ userId: disp.user.id })).status).toBe(200);
     expect((await dlead.agent.get(`/api/carriers/${sc.id}`)).status).toBe(200);
     expect((await disp.agent.get(`/api/carriers/${sc.id}`)).status).toBe(200);
+    // The overview counts the transfer: one for the team, on the salesperson's side and on the dispatcher's.
+    const ov = (await owner.agent.get('/api/teams/overview')).body;
+    expect(ov.transferred).toBe(1);
+    expect(ov.rows.find((x) => x.name === 'Sales Sam').sales.handed).toBe(1);
+    expect(ov.rows.find((x) => x.name === 'Dispatcher Dee').dispatch.received).toBe(1);
+    expect((await dlead.agent.get('/api/teams/overview')).body.transferred).toBe(1);
     const dlist = await dlead.agent.get('/api/carriers').query({ scope: 'team' });
     expect(dlist.body.items.map((c) => c.companyName).sort()).toEqual(['Dispatch Side Carrier', 'Sales Side Carrier']);
   });

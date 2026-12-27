@@ -114,21 +114,37 @@ await o.snap('07-log-in', { clip: o.page.locator('h1').locator('xpath=ancestor::
 await o.close();
 
 // ---- 6. Finding your way around (the busy Northline Dispatch workspace) ----
-const m = await open({ port, out, fixtures: noLimit, viewport: { width: 1120, height: 1790 } });
+const m = await open({ port, out, fixtures: noLimit, viewport: { width: 1120, height: 1830 } });
 const p = m.page;
 await m.go('/app');
 await p.waitForTimeout(1200);
-const group = (name, items) => [p.locator(`[data-tour="nav-group-${name}"]`), ...items.map((i) => p.locator(`aside [data-tour="nav-${i}"]`))];
-await m.snap('08-menu', { clip: { x: 0, y: 0, w: 640, h: 1790 }, pad: 0, maxw: 960, marks: [
-  [1, p.locator('aside [data-tour="nav-app"]')],
-  [2, group('leads', ['lead-generator', 'import'])],
-  [3, group('sales', ['pipeline', 'customers'])],
-  [4, group('dispatch', ['today', 'tools'])],
-  [5, group('outreach', ['email', 'ai'])],
-  [6, group('grow', ['training', 'team'])],
-  [7, group('account', ['billing', 'extension'])],
-  [8, p.locator('[data-tour="clocks"]')],
-  [9, p.getByRole('button', { name: 'Collapse sidebar' })],
+// Every group is closed at first: open each one for the picture of the whole menu.
+const GROUPS = { leads: ['discover', 'carrier-check', 'market', 'new-authority', 'import'], sales: ['prospecting', 'dialer', 'call-scripts', 'opportunities'], dispatch: ['brokers', 'fleet', 'loads', 'invoices', 'reports', 'truck-posts', 'calculator', 'tools'], outreach: ['email', 'templates', 'automations', 'ai'], grow: ['training', 'community', 'team'], account: ['billing', 'settings', 'extension'] };
+for (const name of Object.keys(GROUPS)) {
+  const b = p.locator(`[data-tour="nav-group-${name}"]`);
+  if ((await b.getAttribute('aria-expanded')) !== 'true') { await b.click(); await p.waitForTimeout(150); }
+}
+// The open Dial order list takes a third of the menu: fold it to its title row so every group fits without scrolling.
+const hideDial = p.getByRole('button', { name: 'Hide the dial order' });
+if (await hideDial.count()) { await hideDial.click(); await p.waitForTimeout(200); }
+await p.locator('aside nav[aria-label="App"]').evaluate((el) => { el.scrollTop = 0; });
+await p.mouse.move(900, 400);
+await p.waitForTimeout(400);
+const navFits = await p.locator('aside nav[aria-label="App"]').evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
+if (!navFits) throw new Error('the menu still scrolls: make the window taller');
+const group = (name) => [p.locator(`[data-tour="nav-group-${name}"]`), ...GROUPS[name].map((i) => p.locator(`aside [data-tour="nav-${i}"]`))];
+const top = ['app', 'carriers', 'sequences', 'follow-ups', 'pipeline', 'customers', 'today', 'lead-generator'].map((i) => p.locator(`aside [data-tour="nav-${i}"]`));
+await m.snap('08-menu', { clip: { x: 0, y: 0, w: 640, h: 1830 }, pad: 0, maxw: 960, marks: [
+  [1, top],
+  [2, group('leads')],
+  [3, group('sales')],
+  [4, group('dispatch')],
+  [5, group('outreach')],
+  [6, group('grow')],
+  [7, group('account')],
+  [8, p.locator('[data-tour="dial-order"]')],
+  [9, p.locator('[data-tour="clocks"]')],
+  [10, p.getByRole('button', { name: 'Collapse sidebar' })],
 ] });
 await p.setViewportSize({ width: 1120, height: 860 });
 await p.waitForTimeout(400);
@@ -152,7 +168,8 @@ await m.snap('10-user-menu', { clip: { x: 560, y: 0, w: 560, h: 380 }, pad: 0, m
 ] });
 await p.keyboard.press('Escape');
 await m.snap('11-ai-and-map', { clip: { x: 560, y: 560, w: 560, h: 300 }, pad: 0, marks: [
-  [1, p.locator('[data-tour="dock"] button').first()],
-  [2, p.locator('[data-tour="dock"] button').last()],
+  [1, p.locator('[data-tour="dock"] button[title="AI dispatcher"]')],
+  [2, p.locator('[data-tour="dock"] button[title^="Market map"]')],
+  [3, p.locator('[data-tour="dock"] button[aria-expanded]')],
 ] });
 await m.close();

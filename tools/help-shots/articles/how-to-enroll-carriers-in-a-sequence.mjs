@@ -6,7 +6,7 @@ const step = async (name, fn) => { try { await fn(); } catch (e) { console.log('
 const NAMES = ['SAWGRASS EXPRESS LLC', 'LONE OAK FREIGHT LLC', 'DELTA PINE HAULERS LLC'];
 const tab = (n) => main.getByRole('tab', { name: n }).or(main.getByRole('button', { name: n }));
 
-await size(1120, 900);
+await size(1280, 780);
 await s.go('/app/carriers');
 await wait(800);
 await s.pick(main.getByRole('combobox', { name: 'Stage' }).first(), 'All Leads');
@@ -40,7 +40,7 @@ await step('02', async () => {
   await wait(5500);
 });
 await step('04', async () => {
-  await size(1120, 900);
+  await size(1120, 1180);
   await s.go('/app/carriers'); await wait(600);
   await page.locator('tbody tr').filter({ hasText: 'HIGH PLAINS ROUTE CO' }).getByText('HIGH PLAINS ROUTE CO').click(); await wait(1500);
   console.log('url', page.url().replace(/^https?:\/\/[^/]+/, ''));
@@ -58,7 +58,9 @@ await step('05', async () => {
   ] });
 });
 await step('06', async () => {
-  await s.go('/app/sequences'); await wait(600);
+  await size(1120, 860);
+  // The Running tab has real Skip buttons: open the All sequences tab and do not let go() click Skip.
+await s.go('/app/sequences?tab=all', { quiet: false }); await wait(600);
   await main.getByText('Reefer carriers: AI follow-up').first().click(); await wait(1200);
   await tab(/^Enrollments/).first().click(); await wait(800);
   const open = main.getByRole('button', { name: 'Enroll carriers' });
@@ -87,6 +89,6 @@ await step('07', async () => {
   await f.scrollIntoViewIfNeeded();
   await s.pick(f, /New authority outreach/); await wait(300);
   const holder = (await dlg.count()) ? dlg : main;
-  await s.snap('07-lead-generator', { clip: await s.leftOf([holder.getByLabel('Leads per run'), holder.getByLabel('Add to prospect list'), f], 0), pad: 44, marks: [[1, f]] });
+  await s.snap('07-lead-generator', { clip: await s.leftOf([holder.getByLabel('Leads per run'), holder.getByLabel('Add to prospect list'), f], 0), pad: 18, marks: [[1, f]] });
 });
 await s.close();

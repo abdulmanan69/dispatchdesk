@@ -11,7 +11,8 @@ await page.route('**/api/sequences/*/steps/*/ai-preview', (r) => r.fulfill({ con
 }) }));
 
 await size(1120, 1100);
-await s.go('/app/sequences');
+// The Running tab has real Skip buttons: open the All sequences tab and do not let go() click Skip.
+await s.go('/app/sequences?tab=all', { quiet: false });
 await wait(600);
 await main.getByText('Reefer carriers: AI follow-up').first().click();
 await wait(1200);
@@ -63,7 +64,7 @@ await step('05', async () => {
   await s.snap('05-save', { clip: main, marks: [[1, save]] });
 });
 await step('06', async () => {
-  await size(1120, 900);
+  await size(1440, 900);
   await s.go('/app/email?tab=review'); await wait(900);
   await s.snap('06-needs-approval', { clip: await s.leftOf([main.getByRole('tab', { name: /Needs approval/ }).or(main.getByRole('button', { name: /Needs approval/ })), s.card(main.getByText('Nothing here is sent until you approve it.'))], 0), pad: 28, marks: [
     [1, main.getByRole('tab', { name: /Needs approval/ }).or(main.getByRole('button', { name: /Needs approval/ }))],

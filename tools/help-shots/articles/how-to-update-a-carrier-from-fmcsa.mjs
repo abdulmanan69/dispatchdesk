@@ -1,7 +1,7 @@
 // Help article: How to update a carrier's details from FMCSA. Demo data: _leadsB-seed.mjs (fictional hero carrier).
 // FMCSA is never asked: the lookup and the save are answered here with fictional data, and the demo database is not changed.
 import { openB, HERO } from './_leadsB.mjs';
-const s = await openB({ port: Number(process.argv[2]), out: process.argv[3], viewport: { width: 1120, height: 1500 } });
+const s = await openB({ port: Number(process.argv[2]), out: process.argv[3], viewport: { width: 1120, height: 2400 } });
 const { page, ctx } = s;
 const main = page.locator('main');
 const id = await s.carrierId(HERO.name);
@@ -35,13 +35,13 @@ const item = (k) => company.getByText(k, { exact: true }).locator('xpath=..');
 
 // 01 where the button is
 await s.snap('01-enrich-button', { clip: company, marks: [
-  [1, company.getByRole('button', { name: 'Enrich from FMCSA' })],
+  [1, company.getByRole('button', { name: 'Update from FMCSA' })],
   [2, [item('Classification'), item('Carrier operation')]],
 ] });
 
 // 02 the comparison
-await company.getByRole('button', { name: 'Enrich from FMCSA' }).click();
-const dlg = page.getByRole('dialog', { name: 'Enrich from FMCSA' });
+await company.getByRole('button', { name: 'Update from FMCSA' }).click();
+const dlg = page.getByRole('dialog', { name: 'Update from FMCSA' });
 await dlg.getByRole('table').waitFor();
 await dlg.getByRole('checkbox', { name: 'Apply Email' }).uncheck();
 await page.waitForTimeout(300);

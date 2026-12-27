@@ -20,7 +20,8 @@ const openCarrier = async (s, name) => {
   const { page } = s; const card = cardOf(page);
   await openCarrier(s, CARRIER);
   const bar = page.getByRole('navigation', { name: 'Pipeline stage' });
-  await s.snap('01-move-to-customer', { clip: { x: 240, y: 0, w: 1040, h: 430 }, pad: 0, marks: [
+  const bb = await s.box(bar); // the stage bar sits under the header card
+  await s.snap('01-move-to-customer', { clip: { x: 240, y: 0, w: 1040, h: Math.round(bb.y + bb.h + 24) }, pad: 0, marks: [
     [1, bar.getByRole('button', { name: 'Customer' })],
   ] });
   await bar.getByRole('button', { name: 'Customer' }).click();

@@ -87,7 +87,7 @@ await when.fill(`${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T0
 await card.getByRole('button', { name: 'AI draft' }).click();
 await card.getByLabel('Notes for the AI').fill('Reefer, runs Dallas to Atlanta. Ask which days he wants next week.');
 await blur(); await page.waitForTimeout(400);
-await fit();
+await fit(); await page.waitForTimeout(800);
 const aiPanel = card.getByText('Notes for the AI').locator('xpath=ancestor::div[contains(@class,"rounded-md")][1]');
 await s.snap('06-send-schedule-ai-draft', { clip: card, marks: [
   [1, card.getByRole('button', { name: 'Send now' })],

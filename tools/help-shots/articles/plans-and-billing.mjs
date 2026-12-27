@@ -52,11 +52,6 @@ await page.waitForTimeout(400);
     [3, [page.getByText('Team seats'), seats]],
   ] });
 }
-await s.snap('05-plan-features-and-buttons', { clip: await rect(s, ...planBottom(page, 'Pro'), ...planBottom(page, 'Annual')), pad: 24, marks: [
-  [1, planCard(page, 'Pro').locator('ul')],
-  [2, planCard(page, 'Pro').getByRole('button', { name: 'Current plan' })],
-  [3, planCard(page, 'Annual').getByRole('button', { name: 'Pay for Annual' })],
-] });
 await s.snap('11-teams-plan', { clip: await rect(s, ...planBottom(page, 'Teams'), manualNote), pad: 24, marks: [
   [1, planCard(page, 'Teams').locator('ul li').last()],
   [2, planCard(page, 'Teams').getByRole('button', { name: 'Pay for Teams' })],
@@ -117,5 +112,14 @@ const row = hist.locator('tbody tr').first();
 await s.snap('10-payment-history', { clip: await rect(s, hist.getByRole('heading', { name: 'Payment history' }), th('Date'), th('Period'), row.locator('td').nth(0), row.locator('td').nth(2)), pad: 20, marks: [
   [1, row.locator('td').nth(1)],
   [2, row.locator('td').nth(2)],
+] });
+// On a paid Pro plan (a free trial marks no card): the Pro card says "Current plan" and Annual can still be paid for.
+// A paid account also lists the Free card, so the window is wide enough for all four cards in one row.
+await page.setViewportSize({ width: 1500, height: 2400 });
+await page.waitForTimeout(400);
+await s.snap('05-plan-features-and-buttons', { clip: await rect(s, ...planBottom(page, 'Pro'), ...planBottom(page, 'Annual')), pad: 24, marks: [
+  [1, planCard(page, 'Pro').locator('ul')],
+  [2, planCard(page, 'Pro').getByRole('button', { name: 'Current plan' })],
+  [3, planCard(page, 'Annual').getByRole('button', { name: 'Pay for Annual' })],
 ] });
 await s.close();

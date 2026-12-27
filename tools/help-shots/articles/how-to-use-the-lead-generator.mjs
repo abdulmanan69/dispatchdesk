@@ -64,7 +64,7 @@ await page.getByRole('button', { name: 'New generator' }).click();
 const dlg = page.getByRole('dialog');
 await dlg.waitFor();
 await page.waitForTimeout(400);
-const playbooks = dlg.locator('fieldset').filter({ hasText: 'Start from a playbook' }).first();
+const playbooks = dlg.locator('fieldset').filter({ hasText: 'Start from playbooks' }).first();
 await playbooks.getByRole('button', { name: /New MC launch/ }).click();
 const name = dlg.getByRole('textbox', { name: /Name/ });
 await name.fill('Georgia and Tennessee new MCs');

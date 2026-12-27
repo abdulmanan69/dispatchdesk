@@ -380,7 +380,7 @@ const driverLink = {
           '**Your trip** shows the trip you attached: status, reference and commodity.',
           'Each stop has its place, appointment window and buttons that open **Google Maps** or **Apple Maps** for directions.',
         ] },
-        { img: img('how-to-share-a-driver-live-location-link', '05-driver-start-sharing.jpg', 640, 1671, 'The driver page with the consent text, the Start sharing my location button and the trip with its pickup') },
+        { img: img('how-to-share-a-driver-live-location-link', '05-driver-start-sharing.jpg', 640, 1581, 'The driver page with the consent text, the Start sharing my location button and the trip with its pickup') },
       ],
     },
     {
@@ -392,7 +392,7 @@ const driverLink = {
           'The page must stay open. The phone stops sending when the page is closed or the screen turns off.',
           'The driver can tap **Stop sharing** at any time. You get a notification, and the driver can start again later.',
         ] },
-        { img: img('how-to-share-a-driver-live-location-link', '06-driver-sharing.jpg', 640, 687, 'The driver page while sharing, with the last sent time, the keep this page open note and Stop sharing') },
+        { img: img('how-to-share-a-driver-live-location-link', '06-driver-sharing.jpg', 640, 638, 'The driver page while sharing, with the last sent time, the keep this page open note and Stop sharing') },
       ],
     },
     {
@@ -713,7 +713,7 @@ const consolidate = {
         { ol: [
           'Each stop is a numbered circle in the driving order. The legend calls it **Consolidated trip stop**.',
         ] },
-        { img: img('how-to-consolidate-loads-on-one-truck', '05-stops-on-the-map.jpg', 1280, 1252, 'The Fleet map with one route through the numbered stops of a consolidated trip and the map legend') },
+        { img: img('how-to-consolidate-loads-on-one-truck', '05-stops-on-the-map.jpg', 1280, 1208, 'The Fleet map with one route through the numbered stops of a consolidated trip and the map legend') },
       ],
     },
     {
@@ -790,7 +790,7 @@ const weatherParking = {
           'Space availability is not shown. Call the place if the driver needs to be sure.',
         ] },
         { note: 'For a truck that has not started its trip yet, the list covers the empty miles to the pickup and then the trip. If the truck has no position, the miles count from the pickup.' },
-        { img: img('how-to-find-truck-parking-and-weather-on-the-map', '03-parking-along-the-route.jpg', 1280, 1252, 'The Parking along this route card with five numbered places ahead of a truck, with miles ahead and miles off the route') },
+        { img: img('how-to-find-truck-parking-and-weather-on-the-map', '03-parking-along-the-route.jpg', 1280, 1208, 'The Parking along this route card with five numbered places ahead of a truck, with miles ahead and miles off the route') },
       ],
     },
     {
@@ -801,7 +801,7 @@ const weatherParking = {
           'The small card shows the name, the kind of place, what is mapped there (for example **Open 24/7**, **Showers**, **Restrooms**, **Paid parking** or the number of truck spaces), and the miles ahead and off the route.',
           '**Open in Google Maps** opens the place in a new tab, so you can send it to the driver.',
         ] },
-        { img: img('how-to-find-truck-parking-and-weather-on-the-map', '04-parking-place.jpg', 1280, 1252, 'A truck stop opened on the map with its details and the Open in Google Maps link, next to the parking list') },
+        { img: img('how-to-find-truck-parking-and-weather-on-the-map', '04-parking-place.jpg', 1280, 1208, 'A truck stop opened on the map with its details and the Open in Google Maps link, next to the parking list') },
       ],
     },
   ],

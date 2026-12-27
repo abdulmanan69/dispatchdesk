@@ -47,12 +47,12 @@ if (!(await card('Pending invitations').getByText(INVITEE).count())) {
 }
 await hideFab(page);
 await s.snap('02-team-page', { marks: [
-  [1, page.getByText(/members · .* you are owner/)],
+  [1, page.getByText(/members · .* you are the owner/)],
   [2, page.getByRole('button', { name: /waiting for a dispatcher/ })],
   [3, page.getByRole('tablist').first()],
   [4, card('Invite someone')],
 ] });
-await page.setViewportSize({ width: 1280, height: 1500 });
+await page.setViewportSize({ width: 1400, height: 1500 });
 await page.waitForTimeout(300);
 await s.snap('03-members', { clip: card('Members'), marks: [
   [1, row('Marcus Hill').getByRole('combobox')],
@@ -102,8 +102,8 @@ await s.snap('07-overview', { clip: body, marks: [
 await tab('Team board').click(); await page.waitForTimeout(900);
 await s.snap('08-team-board', { clip: body, marks: [
   [1, tab('Team board')],
-  [2, card('This week').locator('thead')],
-  [3, card('This week').locator('tfoot')],
+  [2, card('Last 7 days').locator('thead')],
+  [3, card('Last 7 days').locator('tfoot')],
 ] });
 
 await tab('Leaderboard').click(); await page.waitForTimeout(900);

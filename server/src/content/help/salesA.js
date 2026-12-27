@@ -104,7 +104,7 @@ export const ARTICLES = [
             'Click **Table**.',
             'Change the stage of a carrier with the select in the **Stage** column.',
           ] },
-          { img: img('how-to-use-the-pipeline', '07-table.jpg', 1280, 1192, 'The Pipeline in table view with the Table button and the Stage select of the first carrier marked') },
+          { img: img('how-to-use-the-pipeline', '07-table.jpg', 1280, 874, 'The Pipeline in table view with the Table button and the Stage select of the first carrier marked') },
           { p: 'The table also shows the phone number, state, equipment, estimated value and how long the carrier has been in its stage. Like the board, it lists up to 40 carriers per stage. For the complete set, use the carrier list.' },
         ],
       },
@@ -186,7 +186,7 @@ export const ARTICLES = [
             'Optional: the time of the next follow-up. This field shows for outcomes that schedule one.',
             'Click **Save call**.',
           ] },
-          { img: img('how-to-use-prospecting', '04-log-call.jpg', 1272, 1424, 'The Log call form with the ten outcome buttons, Notes, Duration, Follow up at and Save call marked') },
+          { img: img('how-to-use-prospecting', '04-log-call.jpg', 1272, 1456, 'The Log call form with the ten outcome buttons, Notes, Duration, Follow up at and Save call marked') },
           { p: 'Saving a call completes that carrier’s call follow-ups that are due, and moves a sequence past its call step. [How to log call outcomes and what each one does](/help/how-to-log-call-outcomes) explains every outcome.' },
         ],
       },
@@ -269,7 +269,7 @@ export const ARTICLES = [
     title: 'How to build and call a prospect list',
     description: 'Make a prospect list in DispatchDesk, add carriers to it from the carrier list, and call the whole list in the Power dialer. With screenshots.',
     published: D,
-    updated: D,
+    updated: '2026-12-27',
     appPath: '/app/prospecting',
     appLabel: 'Open Prospecting',
     intro: 'A prospect list is a named group of carriers you want to call, for example reefer carriers in one region. You build it from the carrier list and then work it one carrier at a time in the Power dialer.',
@@ -278,7 +278,7 @@ export const ARTICLES = [
       {
         title: 'Make a new list',
         body: [
-          { p: 'Open **Prospecting** and click the **Prospect lists** tab.' },
+          { p: 'In the left menu, click **Sales** to open that group, then click **Prospecting**. Click the **Prospect lists** tab.' },
           { ol: [
             'Click **New list**.',
             'Type a **Name**, up to 80 characters.',
@@ -291,14 +291,14 @@ export const ARTICLES = [
       {
         title: 'Add carriers from the carrier list',
         body: [
-          { p: 'Open **Carrier list**. Use the search and the filters to find the carriers you want.' },
+          { p: 'In the left menu, click **Carrier list**. Use the search and the filters to find the carriers you want.' },
           { ol: [
             'Tick the carriers. The box in the table header selects the whole page, and a link then offers to select every carrier that matches your filters.',
             'In the bulk action select, pick **Add to prospect list**.',
             'Pick the list.',
             'Click **Apply**.',
           ] },
-          { img: img('how-to-build-prospect-lists', '02-add-from-carrier-list.jpg', 1280, 2123, 'The carrier list with ticked carriers, the Add to prospect list bulk action, the list select and the Apply button marked') },
+          { img: img('how-to-build-prospect-lists', '02-add-from-carrier-list.jpg', 1280, 1557, 'The carrier list with ticked carriers, the Add to prospect list bulk action, the list select and the Apply button marked') },
           { p: 'Carriers that were in **All Leads** move to the **Prospecting** stage when you add them to a list. Carriers in later stages keep their stage.' },
         ],
       },
@@ -318,7 +318,7 @@ export const ARTICLES = [
       {
         title: 'Call the list in the Power dialer',
         body: [
-          { p: 'Open **Power dialer**.' },
+          { p: 'In the left menu, click **Sales** to open that group, then click **Power dialer**.' },
           { ol: [
             'Under **Who to work**, pick the list. It appears as **List:** and the list name.',
             'The carriers on the list, each with its local time and a note about calling now.',
@@ -337,7 +337,7 @@ export const ARTICLES = [
             'The note explains what happens: DispatchDesk makes a call list from your selection.',
             'Click **Open dialer**. The Power dialer opens with that new list.',
           ] },
-          { img: img('how-to-build-prospect-lists', '05-call-list.jpg', 1280, 1192, 'The carrier list with the Call in the power dialer bulk action, its explanation and the Open dialer button marked') },
+          { img: img('how-to-build-prospect-lists', '05-call-list.jpg', 1280, 874, 'The carrier list with the Call in the power dialer bulk action, its explanation and the Open dialer button marked') },
           { p: 'The new list is named **Call list** with today’s date. It holds up to 200 of the selected carriers. Carriers without a phone number and carriers on do not call are left out.' },
         ],
       },
@@ -456,7 +456,7 @@ export const ARTICLES = [
             '**Skip** (or S) moves on without logging a call.',
             '**Save and next** (or Ctrl+Enter) saves the call and shows the next carrier.',
           ] },
-          { img: img('how-to-use-the-power-dialer', '07-outcome.jpg', 1280, 1115, 'The Outcome card with the ten outcome buttons and their keys, Notes, the Next follow-up choices, Skip and Save and next marked') },
+          { img: img('how-to-use-the-power-dialer', '07-outcome.jpg', 1280, 1143, 'The Outcome card with the ten outcome buttons and their keys, Notes, the Next follow-up choices, Skip and Save and next marked') },
           { p: '**Automatic** sets the follow-up about a day from now, moved into 9 AM to 5 PM on a weekday in the carrier’s time. The follow-up choices are hidden for **Not interested**, **Converted**, **Wrong number** and **Do not call**, which schedule nothing. See [How to log call outcomes and what each one does](/help/how-to-log-call-outcomes).' },
         ],
       },
@@ -771,7 +771,7 @@ export const ARTICLES = [
     title: 'How to write sequence emails with AI',
     description: 'Let AI write each sequence email in DispatchDesk from a short brief and the carrier record. Preview it, set a fallback, and approve emails before they go.',
     published: D,
-    updated: D,
+    updated: '2026-12-27',
     feature: 'sequences',
     appPath: '/app/sequences',
     appLabel: 'Open Sequences',
@@ -781,7 +781,7 @@ export const ARTICLES = [
       {
         title: 'Open an email step',
         body: [
-          { p: 'Open **Sequences** and open a sequence. Its steps are on the **Steps & settings** tab. [How to use Sequences](/help/how-to-use-sequences) explains the rest of this page.' },
+          { p: 'In the left menu, click **Sequences**. Click the **All sequences** tab, then click the name of a sequence to open it. Its steps are on the **Steps & settings** tab. [How to use Sequences](/help/how-to-use-sequences) explains the rest of this page.' },
           { ol: [
             'Set the step **Type** to **Email**.',
             'Under **Written by**, choose who writes the email.',
@@ -843,12 +843,12 @@ export const ARTICLES = [
         body: [
           { p: 'Emails from **AI writes, I approve** steps wait on the **Email** page. You get a notification when emails are waiting.' },
           { ol: [
-            'Open **Email** and click the **Needs approval** tab. The number shows how many emails wait.',
+            'In the left menu, click **Outreach** to open that group, then click **Email**. Click the **Needs approval** tab. The number shows how many emails wait.',
             'Each row is one email for one carrier.',
             '**Review** opens the email.',
             'Tick several rows and click **Approve selected** to approve them together.',
           ] },
-          { img: img('how-to-write-sequence-emails-with-ai', '06-needs-approval.jpg', 1280, 496, 'The Needs approval tab of the Email page with one waiting AI email, its Review button and Approve selected marked') },
+          { img: img('how-to-write-sequence-emails-with-ai', '06-needs-approval.jpg', 1280, 352, 'The Needs approval tab of the Email page with one waiting AI email, its Review button and Approve selected marked') },
         ],
       },
       {
@@ -880,7 +880,7 @@ export const ARTICLES = [
     title: 'How to enroll carriers in a sequence',
     description: 'Every way to add carriers to a sequence in DispatchDesk: from the carrier list, a carrier page, the sequence itself, or new leads as they arrive.',
     published: D,
-    updated: D,
+    updated: '2026-12-27',
     feature: 'sequences',
     appPath: '/app/carriers',
     appLabel: 'Open the carrier list',
@@ -890,14 +890,14 @@ export const ARTICLES = [
       {
         title: 'Select carriers in the carrier list',
         body: [
-          { p: 'This is the way to enroll many carriers at once. Open **Carrier list**.' },
+          { p: 'This is the way to enroll many carriers at once. In the left menu, click **Carrier list**.' },
           { ol: [
             'Narrow the list with the search and the filters. Here the stage filter shows only **All Leads**.',
             'Tick the carriers. The box in the header ticks the whole page, and a link then offers to select every carrier that matches.',
             'In the bulk action select, pick **Enroll in sequence**.',
             'Click **Apply**.',
           ] },
-          { img: img('how-to-enroll-carriers-in-a-sequence', '01-carrier-list.jpg', 1280, 1250, 'The carrier list filtered to All Leads with three carriers ticked, Enroll in sequence chosen and the Apply button marked') },
+          { img: img('how-to-enroll-carriers-in-a-sequence', '01-carrier-list.jpg', 1280, 910, 'The carrier list filtered to All Leads with three carriers ticked, Enroll in sequence chosen and the Apply button marked') },
         ],
       },
       {
@@ -929,7 +929,7 @@ export const ARTICLES = [
             'Click **More**.',
             'Click **Enroll in sequence**, then choose the sequence as before.',
           ] },
-          { img: img('how-to-enroll-carriers-in-a-sequence', '04-carrier-page.jpg', 1280, 1250, 'A carrier page with the More menu open and the Enroll in sequence item marked') },
+          { img: img('how-to-enroll-carriers-in-a-sequence', '04-carrier-page.jpg', 1280, 1658, 'A carrier page with the More menu open and the Enroll in sequence item marked') },
         ],
       },
       {
@@ -939,13 +939,13 @@ export const ARTICLES = [
             'On the carrier page, click the **Sequences** tab. It lists the sequences this carrier is or was in.',
             'Click **Enroll**.',
           ] },
-          { img: img('how-to-enroll-carriers-in-a-sequence', '05-sequences-tab.jpg', 1280, 1250, 'The Sequences tab of a carrier page, empty for this carrier, with the tab and the Enroll button marked') },
+          { img: img('how-to-enroll-carriers-in-a-sequence', '05-sequences-tab.jpg', 1280, 1658, 'The Sequences tab of a carrier page, empty for this carrier, with the tab and the Enroll button marked') },
         ],
       },
       {
         title: 'Enroll from the sequence',
         body: [
-          { p: 'Open **Sequences** and open the sequence.' },
+          { p: 'In the left menu, click **Sequences**. Click the **All sequences** tab, then click the name of the sequence to open it.' },
           { ol: [
             'Click the **Enrollments** tab.',
             'Click **Enroll carriers**. The button shows only while the sequence is active.',
@@ -953,17 +953,17 @@ export const ARTICLES = [
             'The carriers you picked. The x removes one.',
             'Click **Enroll**.',
           ] },
-          { img: img('how-to-enroll-carriers-in-a-sequence', '06-from-the-sequence.jpg', 1280, 1028, 'The Enroll carriers window on a sequence’s Enrollments tab with the search, two picked carriers and the Enroll button marked') },
+          { img: img('how-to-enroll-carriers-in-a-sequence', '06-from-the-sequence.jpg', 1280, 982, 'The Enroll carriers window on a sequence’s Enrollments tab with the search, two picked carriers and the Enroll button marked') },
         ],
       },
       {
         title: 'Enroll new leads as they arrive',
         body: [
-          { p: 'A lead generator can start a sequence for every lead it saves. Open **Lead generator** and make or edit a generator.' },
+          { p: 'A lead generator can start a sequence for every lead it saves. In the left menu, click **Lead generator** and make or edit a generator.' },
           { ol: [
             'Under **Enroll in sequence**, pick the sequence. New leads from this generator then start the sequence right away.',
           ] },
-          { img: img('how-to-enroll-carriers-in-a-sequence', '07-lead-generator.jpg', 1280, 281, 'The lead generator form with the Enroll in sequence select set to a sequence and marked') },
+          { img: img('how-to-enroll-carriers-in-a-sequence', '07-lead-generator.jpg', 1280, 230, 'The lead generator form with the Enroll in sequence select set to a sequence and marked') },
           { p: 'There are three more places that enroll carriers. In **Find carriers** and in **New authority**, tick carriers and choose a sequence in the select next to the save button before you save them. On the **Lead generator** page, a button also offers to enroll the leads a run just saved. In **Automations**, the action **Enroll in sequence** enrolls a carrier when the trigger you chose happens.' },
         ],
       },
@@ -1002,7 +1002,7 @@ export const ARTICLES = [
             'Each row is one follow-up.',
             '**New follow-up** opens the form. The N key does the same.',
           ] },
-          { img: img('how-to-use-follow-ups', '01-page.jpg', 1280, 1059, 'The Follow-ups page with the four tabs, the Layout switch, the search and filters, a follow-up row and New follow-up marked') },
+          { img: img('how-to-use-follow-ups', '01-page.jpg', 1280, 984, 'The Follow-ups page with the four tabs, the Layout switch, the search and filters, a follow-up row and New follow-up marked') },
         ],
       },
       {
@@ -1018,7 +1018,7 @@ export const ARTICLES = [
             'The clock snoozes it.',
             'The three dots hold **Edit**, **Reschedule** and **Delete**.',
           ] },
-          { img: img('how-to-use-follow-ups', '02-row.jpg', 1280, 151, 'One follow-up row with its checkbox, carrier, title, the Call button, the email and text icons, Done, snooze and more marked') },
+          { img: img('how-to-use-follow-ups', '02-row.jpg', 1280, 170, 'One follow-up row with its checkbox, carrier, title, the Call button, the email and text icons, Done, snooze and more marked') },
           { p: 'On the right of the title you see the due time and the carrier’s local time now. A late follow-up shows its time in red.' },
         ],
       },
@@ -1035,7 +1035,7 @@ export const ARTICLES = [
             'Add a **Title** and a **Note** so you know later what it was about.',
             'Click **Schedule follow-up**.',
           ] },
-          { img: img('how-to-use-follow-ups', '03-new-follow-up.jpg', 1280, 470, 'The New follow-up form with Carrier, Type, When, Repeat and Remind me, Priority, Title and Note, and Schedule follow-up marked') },
+          { img: img('how-to-use-follow-ups', '03-new-follow-up.jpg', 1280, 526, 'The New follow-up form with Carrier, Type, When, Repeat and Remind me, Priority, Title and Note, and Schedule follow-up marked') },
           { p: 'When the carrier is in another time zone than you, a switch next to the time lets you type the time in the carrier’s time or in your own.' },
         ],
       },
@@ -1059,7 +1059,7 @@ export const ARTICLES = [
             'Click the clock on the row.',
             'Pick how long: **15 minutes**, **1 hour**, **3 hours**, **Tomorrow 9:00**, **Next Monday 9:00**, or **Pick a date...** for any other time.',
           ] },
-          { img: img('how-to-use-follow-ups', '05-snooze.jpg', 1280, 378, 'The snooze menu of a follow-up row, listing 15 minutes, 1 hour, 3 hours, Tomorrow 9:00, Next Monday 9:00 and Pick a date') },
+          { img: img('how-to-use-follow-ups', '05-snooze.jpg', 1280, 425, 'The snooze menu of a follow-up row, listing 15 minutes, 1 hour, 3 hours, Tomorrow 9:00, Next Monday 9:00 and Pick a date') },
           { p: 'The row then shows how many times the follow-up was snoozed. If it was already late, the snooze counts from now.' },
         ],
       },
@@ -1070,7 +1070,7 @@ export const ARTICLES = [
             'Click the three dots on the row.',
             '**Edit** opens the full form. **Reschedule** changes only the time. **Delete** removes the follow-up.',
           ] },
-          { img: img('how-to-use-follow-ups', '06-more.jpg', 1280, 256, 'The more menu of a follow-up row with its three items: Edit, Reschedule and Delete') },
+          { img: img('how-to-use-follow-ups', '06-more.jpg', 1280, 287, 'The more menu of a follow-up row with its three items: Edit, Reschedule and Delete') },
           { p: 'Deleting a repeating follow-up also stops its future rounds.' },
         ],
       },
@@ -1093,7 +1093,7 @@ export const ARTICLES = [
             'A bar appears with **Mark done**, **Snooze**, **Reschedule**, **Priority** and **Delete**. **Clear selection** unticks everything.',
             'The box above the list selects every follow-up on the page.',
           ] },
-          { img: img('how-to-use-follow-ups', '08-bulk.jpg', 1280, 1059, 'Two follow-ups ticked on the Follow-ups page, with the bulk action bar and the select all box marked') },
+          { img: img('how-to-use-follow-ups', '08-bulk.jpg', 1280, 984, 'Two follow-ups ticked on the Follow-ups page, with the bulk action bar and the select all box marked') },
         ],
       },
       {
@@ -1103,7 +1103,7 @@ export const ARTICLES = [
             'Click **Overdue**. It holds every open follow-up whose time has passed.',
             'Late follow-ups show their type icon and due time in red. Do them, snooze them or reschedule them.',
           ] },
-          { img: img('how-to-use-follow-ups', '09-overdue.jpg', 1280, 1059, 'The Overdue tab of the Follow-ups page with two late follow-ups, their due times shown in red') },
+          { img: img('how-to-use-follow-ups', '09-overdue.jpg', 1280, 984, 'The Overdue tab of the Follow-ups page with two late follow-ups, their due times shown in red') },
         ],
       },
       {
@@ -1113,7 +1113,7 @@ export const ARTICLES = [
             'Under **Layout**, click **Week**.',
             'The arrows move a week back or forward. **This week** jumps back to today.',
           ] },
-          { img: img('how-to-use-follow-ups', '10-week.jpg', 1280, 1059, 'The Week layout of the Follow-ups page, with follow-ups placed on their days and the week controls marked') },
+          { img: img('how-to-use-follow-ups', '10-week.jpg', 1280, 984, 'The Week layout of the Follow-ups page, with follow-ups placed on their days and the week controls marked') },
           { p: 'Click one of your open follow-ups in the week to edit it.' },
         ],
       },
@@ -1124,7 +1124,7 @@ export const ARTICLES = [
             'Click **Done**.',
             'Each completed follow-up shows the outcome you picked. The bin deletes it.',
           ] },
-          { img: img('how-to-use-follow-ups', '11-done.jpg', 1280, 1059, 'The Done tab of the Follow-ups page with three completed follow-ups and their outcome labels') },
+          { img: img('how-to-use-follow-ups', '11-done.jpg', 1280, 984, 'The Done tab of the Follow-ups page with three completed follow-ups and their outcome labels') },
         ],
       },
     ],

@@ -65,7 +65,7 @@ await s.snap('04-more-filters', { clip: listCard(), marks: [
 await btn('Clear').click(); await page.waitForTimeout(700);
 
 // 05 every column (a wide window, so the whole table shows)
-await page.setViewportSize({ width: 1720, height: 900 });
+await page.setViewportSize({ width: 2240, height: 900 });
 await s.go('/app/carriers');
 const th = (name) => page.locator('table thead th').filter({ hasText: new RegExp(`^${name}$`) });
 const r1 = s.row('GULF BREEZE REEFER INC');
@@ -73,9 +73,10 @@ await s.snap('05-columns', { clip: page.locator('table'), pad: 14, marks: [
   [1, [th('Carrier'), th('Lead score')]],
   [2, r1.locator('td').nth(1)],
   [3, r1.locator('td').nth(3)],
-  [4, [th('Authority'), th('Stage')]],
-  [5, [th('Last call'), th('Last activity')]],
-  [6, r1.locator('td').last()],
+  [4, r1.locator('td').nth(4)],
+  [5, [th('Authority'), th('Stage')]],
+  [6, [th('Last call'), th('Last activity')]],
+  [7, r1.locator('td').last()],
 ].map((m) => m), dim: 0.25 });
 await page.setViewportSize({ width: 1120, height: 860 });
 
@@ -94,10 +95,13 @@ const top = await page.locator('table thead').boundingBox();
 const bottom = await pager.boundingBox();
 const head = { x: top.x, y: top.y, w: top.width, h: top.height };
 // two crops would be nicer, but one picture keeps it simple: header row and first rows, then cut to the pager
-await s.snap('06-sort', { clip: { x: top.x, y: top.y, w: top.width, h: 330 }, pad: 12, marks: [
+const lc = await listCard().boundingBox();
+await s.snap('06-sort', { clip: { x: lc.x, y: top.y, w: lc.width, h: 330 }, pad: 12, marks: [
   [1, page.locator('table thead').getByRole('button', { name: 'Trucks' })],
 ] });
-await s.snap('07-pages', { clip: { x: bottom.x, y: (await lastRows.nth(n - 2).boundingBox()).y, w: bottom.width, h: bottom.y + bottom.height - (await lastRows.nth(n - 2).boundingBox()).y }, pad: 12, marks: [
+await page.locator('table').evaluate((el) => { for (let e = el.parentElement; e; e = e.parentElement) if (e.scrollLeft) e.scrollLeft = 0; });
+await page.waitForTimeout(300);
+await s.snap('07-pages', { clip: { x: lc.x, y: (await lastRows.nth(n - 2).boundingBox()).y, w: lc.width, h: bottom.y + bottom.height - (await lastRows.nth(n - 2).boundingBox()).y }, pad: 12, marks: [
   [1, page.getByText(/total · page/)],
   [2, [page.getByRole('button', { name: 'Previous page' }), page.getByRole('button', { name: 'Next page' })]],
 ] });

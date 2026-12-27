@@ -9,7 +9,7 @@ const TODAY = {
   title: 'How to use the Today board',
   description: 'See every late truck, check call, detention clock, missing POD, overdue invoice and follow-up on one page, and act on each one in a click.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   appPath: '/app/today',
   appLabel: 'Open Today',
   intro: 'The Today board is one list of what needs you now, built from your loads, trucks, invoices, follow-ups and paperwork. Each row has the buttons you need to deal with it, so you can work from the top down without opening five pages.',
@@ -19,7 +19,7 @@ const TODAY = {
       title: 'Open the Today board',
       body: [
         { ol: [
-          'Click **Today** in the left menu. The red number beside it counts the rows that need action now.',
+          'In the left menu, click **Today**. The red number beside it counts the rows that need action now.',
           'The **Check-call reminders** card sets how often the board asks you for a check call on a rolling load.',
           'The tabs split the board by kind of work. Each tab shows its count, and a tab is shown only when it has something in it.',
           'Rows are sorted into three groups: **Needs action now**, **Today** and **Coming up and paperwork**.',
@@ -139,7 +139,7 @@ const TODAY = {
           'Click the **Overdue invoices** tab. It lists invoices you sent that are past their due date and not fully paid, with the open amount.',
           'Click **Open invoice** to see the invoice, send a reminder or record a payment. **Call** rings the broker or customer on the invoice.',
         ] },
-        { img: img('how-to-use-today', '11-overdue-invoices.jpg', 1280, 370, 'The Overdue invoices tab with an overdue invoice row and its Open invoice button marked') },
+        { img: img('how-to-use-today', '11-overdue-invoices.jpg', 1280, 470, 'The Overdue invoices tab with an overdue invoice row and its Open invoice button marked') },
         { p: 'When there is nothing left, the board says **Nothing needs you right now**.' },
       ],
     },
@@ -277,7 +277,7 @@ const BROKERS = {
           '**Past due** is the part of the open balance that is past its due date.',
           'Below are the latest invoices. An invoice paid after its due date shows **Late**, and an open one past its due date shows **Past due**.',
         ] },
-        { img: img('how-to-use-brokers', '08-payment-history.jpg', 912, 1768, 'The Payment history card with Average days to pay, Paid late, Open balance, Past due and a Late badge on an invoice marked') },
+        { img: img('how-to-use-brokers', '08-payment-history.jpg', 912, 1832, 'The Payment history card with Average days to pay, Paid late, Open balance, Past due and a Late badge on an invoice marked') },
       ],
     },
     {
@@ -644,7 +644,7 @@ const LOADS = {
           'The list under the calendar shows every stop of the selected day. Click a stop to open the load.',
           'The colors match the load status. The key is at the bottom.',
         ] },
-        { img: img('how-to-use-loads', '06-calendar.jpg', 1280, 1156, 'The load calendar with the arrows and Today button, the Month and Week switch, the selected day, the list of stops for that day and the status color key marked') },
+        { img: img('how-to-use-loads', '06-calendar.jpg', 1280, 1181, 'The load calendar with the arrows and Today button, the Month and Week switch, the selected day, the list of stops for that day and the status color key marked') },
       ],
     },
     {
@@ -760,7 +760,7 @@ const RATE_CON = {
   title: 'How to import a rate confirmation',
   description: 'Fill a new load from a rate confirmation PDF, photo or pasted text. DispatchDesk reads the lane, stops, rate and broker, and you check it before saving.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   feature: 'loads-and-brokers',
   appPath: '/app/loads',
   appLabel: 'Open Loads',
@@ -835,7 +835,7 @@ const RATE_CON = {
     {
       title: 'Import on the Rate calculator',
       body: [
-        { p: 'To check the numbers before you commit, open **Rate calculator** from the Loads page or the left menu. Its first card, **Rate con or load details**, has the same import box with the paste box already open.' },
+        { p: 'To check the numbers before you commit, open **Rate calculator** from the Loads page, or from the **Dispatch** group in the left menu. Its first card, **Rate con or load details**, has the same import box with the paste box already open.' },
         { ol: [
           'Click **Choose file**, drop the file, or paste the text.',
           'The result line shows how many key fields were found.',
@@ -1120,7 +1120,7 @@ const LOAD_DOCS = {
           'Click **Choose files** and pick one or more files.',
           'Or drop the files on this box. PDF, images, Word, Excel and CSV files work, up to 15 MB each and up to 10 files at a time.',
         ] },
-        { img: img('how-to-manage-load-documents', '02-documents-tab.jpg', 1280, 660, 'The Documents tab of a load with the tab, the Choose files button and the drop hint marked') },
+        { img: img('how-to-manage-load-documents', '02-documents-tab.jpg', 1280, 701, 'The Documents tab of a load with the tab, the Choose files button and the drop hint marked') },
       ],
     },
     {
@@ -1135,7 +1135,7 @@ const LOAD_DOCS = {
           'Click **Upload … files**.',
           '**Clear** empties the list without uploading.',
         ] },
-        { img: img('how-to-manage-load-documents', '03-confirm-types.jpg', 1280, 1100, 'Four chosen files with their Type lists, the Expires field, the remove button, the Upload 4 files button and the Clear button marked') },
+        { img: img('how-to-manage-load-documents', '03-confirm-types.jpg', 1280, 1141, 'Four chosen files with their Type lists, the Expires field, the remove button, the Upload 4 files button and the Clear button marked') },
         { note: 'The type matters. Only a file typed Rate confirmation, BOL or POD turns its chip green and clears the missing paperwork reminders.' },
       ],
     },

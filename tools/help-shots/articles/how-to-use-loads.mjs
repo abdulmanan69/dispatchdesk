@@ -86,15 +86,17 @@ await page.keyboard.press('Escape'); await page.mouse.click(700, 150); await pag
 
 // calendar
 await btn('Calendar').click(); await page.waitForTimeout(1800);
-await page.setViewportSize({ width: 1440, height: 1250 }); await page.waitForTimeout(500);
+await page.setViewportSize({ width: 1440, height: 1500 }); await page.waitForTimeout(500);
 const cal = s.card(btn('Month')).or(btn('Month').locator('xpath=ancestor::div[3]')).first();
-const day22 = main.locator('[aria-label^="Tuesday, December 22"]').first();
+// today is selected when the calendar opens; its label is built from the date so the script works on any day
+const todayLabel = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+const day22 = main.locator(`[aria-label^="${todayLabel}"]`).first();
 const legend = main.getByLabel('Status colors');
 await s.snap('06-calendar', { clip: await union(btn('List'), legend), pad: 14, marks: [
   [1, [main.getByRole('button', { name: 'Previous month' }), btn('Today')]],
   [2, [btn('Month'), btn('Week')]],
   [3, day22],
-  [4, main.locator('section[aria-label^="Tuesday, December 22"]').last()],
+  [4, main.locator(`section[aria-label^="${todayLabel}"]`).last()],
   [5, legend],
 ] });
 await page.setViewportSize({ width: 1280, height: 1250 });

@@ -9,6 +9,14 @@ const NAMES = ['WIREGRASS CARRIERS LLC', 'TALL PINES HOTSHOT LLC', 'DELTA QUEEN 
 const tick = async () => { await page.addStyleTag({ content: '[data-tour="dock"]{display:none!important}' }); for (const n of NAMES) await s.row(n).getByRole('checkbox').check(); await page.waitForTimeout(300); };
 const area = async (h) => { const c = await s.card(bulk).boundingBox(); const b = await bulk.boundingBox(); return { x: c.x, y: b.y - 8, w: c.width, h }; };
 
+// start clean: an earlier run leaves the tag "Call back" on the three carriers, so take it off first (through the app)
+await s.go('/app/carriers?stage=lead');
+await tick();
+await s.pick(combo('Bulk action'), 'Remove tag');
+await s.pick(combo('Tag'), 'Call back');
+await bulk.getByRole('button', { name: 'Apply' }).click();
+await page.getByText(/Updated \d+ carriers?/).first().waitFor();
+
 await s.go('/app/carriers?stage=lead');
 await tick();
 await s.top(bulk, 90);
@@ -68,7 +76,7 @@ const dlg = page.getByRole('dialog');
 await dlg.waitFor(); await page.waitForTimeout(300);
 await s.snap('06-delete-confirm', { clip: dlg, pad: 40, marks: [
   [1, dlg.getByText('Delete 3 carriers?')],
-  [2, dlg.getByRole('button', { name: 'Cancel' })],
+  [2, [dlg.getByRole('button', { name: 'Cancel' }), dlg.getByRole('button', { name: 'Delete', exact: true })]],
 ] });
 await dlg.getByRole('button', { name: 'Cancel' }).click();
 await s.close();

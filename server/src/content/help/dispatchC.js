@@ -46,7 +46,7 @@ const INVOICES = {
           'The due date turns red.',
           'The status shows how many days the invoice is overdue.',
         ] },
-        { img: img('how-to-use-invoices', '03-past-due.jpg', 1280, 652, 'The Past due tab with a red due date and a days overdue badge marked') },
+        { img: img('how-to-use-invoices', '03-past-due.jpg', 1280, 475, 'The Past due tab with a red due date and a days overdue badge marked') },
         { note: 'If you are on a team, a **Mine** or **Team** list also shows next to the kind filter. **Team** shows your teammates’ invoices when you are allowed to see team data.' },
       ],
     },
@@ -257,7 +257,7 @@ const LOGO = {
   title: 'How to add your logo to invoices',
   description: 'Upload your company logo in DispatchDesk Settings so it prints at the top of your dispatch-fee invoices and the weekly statements you send to carriers.',
   published: '2026-12-23',
-  updated: '2026-12-23',
+  updated: '2026-12-27',
   feature: 'invoices',
   appPath: '/app/settings?tab=profile',
   appLabel: 'Open Settings',
@@ -267,13 +267,13 @@ const LOGO = {
     {
       title: 'Open Invoice branding',
       body: [
-        { p: 'Open **Settings** and stay on the **Profile** tab. Scroll down to the **Invoice branding** card.' },
+        { p: 'In the left menu, click **Account** to open that group, then click **Settings**. Stay on the **Profile** tab and scroll down to the **Invoice branding** card.' },
         { ol: [
           'Drop your logo file on the box, or click it to choose a file.',
           'Or click **Upload logo**.',
           'Use a PNG or JPEG file, up to 500 KB and 2000 x 2000 pixels. SVG files are not supported. A wide logo on a white or transparent background prints best.',
         ] },
-        { img: img('how-to-add-your-logo-to-invoices', '01-invoice-branding.jpg', 1280, 486, 'The Invoice branding card with the drop box, the Upload logo button and the file rules marked') },
+        { img: img('how-to-add-your-logo-to-invoices', '01-invoice-branding.jpg', 1280, 547, 'The Invoice branding card with the drop box, the Upload logo button and the file rules marked') },
       ],
     },
     {
@@ -286,7 +286,7 @@ const LOGO = {
           '**Replace logo** uploads a new file in place of this one.',
           '**Remove** takes the logo off after you confirm. Dispatch fee invoices and weekly statements then print without a logo.',
         ] },
-        { img: img('how-to-add-your-logo-to-invoices', '02-logo-uploaded.jpg', 1280, 486, 'The Invoice branding card with the logo preview, the company name, the Replace logo button and the Remove button marked') },
+        { img: img('how-to-add-your-logo-to-invoices', '02-logo-uploaded.jpg', 1280, 547, 'The Invoice branding card with the logo preview, the company name, the Replace logo button and the Remove button marked') },
       ],
     },
     {

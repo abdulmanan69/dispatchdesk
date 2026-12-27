@@ -16,6 +16,15 @@ vi.mock('../../lib/api.js', () => ({
     get: vi.fn(async (url, params) => {
       calls.get.push([url, params]);
       if (url === '/api/team-chat/channels') return { me: 'u-me', channels, unread: 2 };
+      if (url === '/api/teams/overview') {
+        return {
+          range: 'week', toAssign: 1, transferred: 3, totals: { signed: 4 },
+          rows: [
+            { name: 'Sales Sam', sales: { dials: 40, signed: 3, handed: 2 }, dispatch: { received: 0 } },
+            { name: 'Dispatcher Dee', sales: { dials: 0, signed: 1, handed: 1 }, dispatch: { received: 3 } },
+          ],
+        };
+      }
       if (params?.channel === 'team') return { channel: 'team', hasMore: false, items: [{ id: 'm1', channel: 'team', userId: 'u-owner', name: 'Owner Olivia', body: 'Morning all', createdAt: new Date().toISOString() }] };
       return { channel: params?.channel, hasMore: false, items: [] };
     }),
@@ -52,6 +61,50 @@ describe('TeamChat', () => {
     expect(calls.post.filter(([u]) => u === '/api/team-chat/messages')).toHaveLength(0);
     fireEvent.keyDown(box, { key: 'Enter' });
     await waitFor(() => expect(calls.post).toContainEqual(['/api/team-chat/messages', { channel: 'team', body: 'On it' }]));
+  });
+
+  it('adds an emoji from the list to the message', async () => {
+    show();
+    const box = await screen.findByLabelText('Message Fleet Co');
+    fireEvent.change(box, { target: { value: 'Nice' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Emoji' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add 🎉' }));
+    expect(box.value).toContain('🎉');
+    expect(box.value).toContain('Nice');
+  });
+
+  it('fills in a ready line from a shortcut typed with / or \\, without sending it', async () => {
+    show();
+    const box = await screen.findByLabelText('Message Fleet Co');
+    fireEvent.change(box, { target: { value: '/on' } });
+    expect(screen.getByRole('listbox', { name: 'Shortcuts' })).toBeTruthy();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box.value).toBe('On it 👍');
+    expect(calls.post.filter(([u]) => u === '/api/team-chat/messages')).toHaveLength(0);
+    fireEvent.change(box, { target: { value: '\\tha' } });
+    fireEvent.keyDown(box, { key: 'Tab' });
+    expect(box.value).toBe('Thank you 🙏');
+    // The team numbers are not offered to a member who does not see them.
+    fireEvent.change(box, { target: { value: '/lead' } });
+    expect(screen.queryByRole('listbox', { name: 'Shortcuts' })).toBeNull();
+    expect(calls.get.some(([u]) => u === '/api/teams/overview')).toBe(false);
+  });
+
+  it('shows a manager the signed and transfer counts and the leaderboard, and writes them with a shortcut', async () => {
+    auth.user.team = { role: 'manager', areas: ['sales', 'dispatch'] };
+    show();
+    const box = await screen.findByLabelText('Message Fleet Co');
+    expect(await screen.findByText('transfers to dispatch')).toBeTruthy();
+    expect(screen.getByText('waiting to assign')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Leaderboard' }));
+    expect(screen.getByText('Carriers signed')).toBeTruthy();
+    expect(screen.getByText('Received from sales')).toBeTruthy();
+    fireEvent.change(box, { target: { value: '/transfers' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box.value).toContain('Transfers to dispatch, last 7 days: 3. Waiting to assign: 1.');
+    fireEvent.change(box, { target: { value: '/leaderboard' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box.value).toContain('1. Sales Sam: 3');
   });
 
   it('opens a private conversation', async () => {

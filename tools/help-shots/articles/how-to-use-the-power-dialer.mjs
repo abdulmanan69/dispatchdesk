@@ -22,7 +22,7 @@ await step('01', () => s.snap('01-start', { clip: main, marks: [
   [1, combo],
   [2, main.locator('li').first()],
   [3, [main.getByText('Carriers', { exact: true }), main.getByText('Calls go through').locator('xpath=..')]],
-  [4, [main.getByRole('button', { name: 'Google Voice' }), main.getByRole('button', { name: /More/ })]],
+  [4, [main.getByRole('button', { name: 'Google Voice' }), main.getByRole('button', { name: '8x8 Work' }), main.getByRole('button', { name: 'Dialpad app' }), main.getByRole('button', { name: /More/ })]],
   [5, main.getByRole('button', { name: 'Start', exact: true })],
   [6, main.getByText(/^Shortcuts:/)],
   [7, page.getByRole('button', { name: 'Calling setup' })],

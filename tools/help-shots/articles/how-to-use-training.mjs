@@ -9,7 +9,7 @@ const { page } = s; const card = cardOf(page);
 
 // Start state: two of the four lessons of the first course done (undo a third one left by an interrupted run).
 await s.go('/app/training/dispatch-fundamentals');
-if (await page.getByLabel('Completed').count() > 2) {
+if (await page.getByLabel('Completed', { exact: true }).count() > 2) {
   await page.locator('main ol li a').nth(2).click(); await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Mark incomplete' }).click(); await page.waitForTimeout(900);
 }

@@ -50,6 +50,7 @@ await s.snap('03-state-panel', { clip: mapCard, marks: [
 
 // 04 rankings
 const best = sec('Best states to hunt carriers'), cov = sec('Your coverage'), spot = sec('Spot rates');
+await page.setViewportSize({ width: 1500, height: 5200 }); await page.waitForTimeout(600); // wider cards: the rate fields fit
 await s.snap('04-best-states-coverage', { clip: await union(best, cov), marks: [[1, best], [2, cov]] });
 
 // 05 / 06 spot rates
@@ -73,6 +74,7 @@ await s.snap('06-spot-rates-saved', { clip: spot, marks: [
   [3, spot.getByRole('button', { name: 'Update' })],
 ] });
 
+await page.setViewportSize({ width: 1120, height: 5200 }); await page.waitForTimeout(600);
 // 07 weather alerts
 const wx = sec('Weather alerts');
 await wx.getByText(/Advisory|Watch|Warning/).first().waitFor();

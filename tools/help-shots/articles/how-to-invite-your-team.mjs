@@ -26,12 +26,13 @@ await s.go('/app/team'); await hideFab(page);
 const inv = card('Invite someone');
 await inv.getByPlaceholder('name@example.com').fill(LEO);
 await inv.getByRole('combobox').click(); await page.waitForTimeout(300);
-await s.snap('01-invite-form', { clip: { x: 240, y: 0, w: 1040, h: 580 }, pad: 0, marks: [
+const lbx = await s.box(page.getByRole('listbox'));
+await s.snap('01-invite-form', { clip: { x: 240, y: 0, w: 1040, h: Math.max(580, Math.round(lbx.y + lbx.h + 24)) }, pad: 0, marks: [
   [1, page.getByRole('tab', { name: 'Members' })],
   [2, inv.getByPlaceholder('name@example.com')],
   [3, page.getByRole('listbox')],
 ] });
-await page.getByRole('option', { name: 'Sales' }).click(); await page.waitForTimeout(300);
+await page.getByRole('option', { name: 'Sales', exact: true }).click(); await page.waitForTimeout(300);
 await page.getByRole('button', { name: 'Send invite' }).click();
 await page.getByLabel('Invitation link').waitFor();
 await page.waitForTimeout(600);
@@ -80,9 +81,9 @@ if (!token) throw new Error('no invitation token');
   ] });
   await p.getByRole('button', { name: 'Accept invitation' }).click();
   await p.waitForURL(/\/app\/team/); await p.waitForTimeout(1200);
-  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(400); await hideFab(p);
+  await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(5000); await hideFab(p); // the "You joined" toast is gone by now
   await m.snap('07-joined', { marks: [
-    [1, p.getByText(/members · .* you are sales/)],
+    [1, p.getByText(/members · .* you are a salesperson/)],
     [2, p.locator('tbody tr').filter({ hasText: 'Leo Barnes' })],
   ] });
   await m.close();

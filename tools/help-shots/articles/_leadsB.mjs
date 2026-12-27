@@ -45,7 +45,6 @@ const ALERTS = [
 ];
 const HOLIDAYS = {
   items: [
-    { date: '2026-12-25', name: 'Christmas Day', note: 'Most docks closed; capacity tight the week before.' },
     { date: '2027-01-01', name: "New Year's Day", note: 'Shippers and receivers mostly closed; tight capacity the week before.' },
     { date: '2027-01-18', name: 'Martin Luther King, Jr. Day', note: null },
     { date: '2027-05-31', name: 'Memorial Day', note: 'Start of produce season; capacity tightens the week before.' },
@@ -74,6 +73,8 @@ const SOURCES = { items: [
 export async function openB(opts) {
   const s = await open(opts);
   const { ctx, page } = s;
+  // The floating dock (call pill, AI, Map; bottom right) sits on top of cropped cards: hidden unless openB({ dock: true }).
+  if (!opts.dock) await ctx.addInitScript(() => { const add = () => { const st = document.createElement('style'); st.textContent = 'div.fixed.z-40.flex-col.items-end{display:none!important}'; document.documentElement.appendChild(st); }; if (document.documentElement) add(); else document.addEventListener('DOMContentLoaded', add); });
   const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   const local = async (path) => (await ctx.request.get(`${s.BASE}${path}`)).json();
   const manualRates = async () => (await local('/api/market/spot-rates')).manual;

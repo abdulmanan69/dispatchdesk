@@ -1,7 +1,7 @@
 // Help article: How to use a carrier's page. Demo data: _leadsB-seed.mjs (hero carrier, fictional).
 // Read-only: nothing is saved. FMCSA data comes from the fictional fixture in _leadsB-fmcsa.json.
 import { openB, HERO } from './_leadsB.mjs';
-const s = await openB({ port: Number(process.argv[2]), out: process.argv[3], viewport: { width: 1120, height: 2600 } });
+const s = await openB({ port: Number(process.argv[2]), out: process.argv[3], viewport: { width: 1120, height: 3400 } });
 const { page } = s;
 const main = page.locator('main');
 const id = await s.carrierId(HERO.name);
@@ -17,28 +17,33 @@ const tab = async (t) => { await s.go(`/app/carriers/${id}?tab=${t}`); await hid
 const btn = (name) => main.getByRole('button', { name, exact: true });
 
 // 01 header, stage bar, next step
+await page.setViewportSize({ width: 1440, height: 3400 }); // wide enough for the header card to sit on one row
 await tab('overview');
 const stageBar = main.getByRole('navigation', { name: 'Pipeline stage' });
 const next = main.getByRole('region', { name: 'Next step' });
 const h1 = main.getByRole('heading', { level: 1 });
 await s.snap('01-header', { clip: await union(main.getByRole('link', { name: 'Carrier list' }), next, btn('More')), pad: 14, marks: [
   [1, [main.getByText('MC-2132085').first(), main.getByText('5826431').first()]],
-  [2, [main.getByText(/local/).first(), main.getByText('No red flags').first()]],
+  [2, main.getByText(/local/).first().locator('xpath=ancestor-or-self::span[contains(@class,"border")][1]')],
+  [null, main.getByText('No red flags').first().locator('xpath=ancestor-or-self::*[self::button or self::span][1]')],
   [3, main.getByLabel('Lead score')],
   [4, [main.getByRole('button', { name: /^Call \(/ }), btn('More')]],
-  [5, stageBar],
-  [6, next],
+  [5, main.locator('dl').filter({ hasText: 'Calls logged' }).first()],
+  [6, stageBar],
+  [7, next],
 ] });
 
 // 02 More menu
 await btn('More').click();
 const menu = page.getByRole('menu');
 await menu.waitFor(); await page.waitForTimeout(300);
-await s.snap('02-more-menu', { clip: await union(h1, menu, btn('More')), pad: 14, marks: [
+await s.snap('02-more-menu', { clip: await union(h1.locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]'), menu), pad: 14, marks: [
   [1, btn('More')],
   [2, menu],
 ] });
 await page.keyboard.press('Escape');
+await page.setViewportSize({ width: 1120, height: 3400 });
+await page.waitForTimeout(400);
 
 // 03 Contact card
 const contact = cardOf('Contact');
@@ -46,14 +51,14 @@ await s.snap('03-contact-card', { clip: contact, marks: [
   [1, contact.getByText('Phone', { exact: true }).locator('xpath=ancestor::div[contains(@class,"border")][1]')],
   [2, contact.getByText('Email', { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"border")][1]')],
   [3, contact.getByText('Add second phone')],
-  [4, contact.getByText('USDOT', { exact: true }).locator('xpath=ancestor::div[contains(@class,"border")][1]').getByRole('button').last()],
+  [4, contact.getByText('USDOT', { exact: true }).locator('xpath=ancestor::div[contains(@class,"border")][1]')],
   [5, contact.getByText('Time zone', { exact: true }).locator('xpath=ancestor::div[contains(@class,"border")][1]')],
 ] });
 
 // 04 Company, Opportunity, Tags
 const company = cardOf('Company'), opp = cardOf('Opportunity'), tags = cardOf('Tags');
 await s.snap('04-company-opportunity-tags', { clip: await union(company, tags), marks: [
-  [1, company.getByRole('button', { name: 'Enrich from FMCSA' })],
+  [1, company.getByRole('button', { name: 'Update from FMCSA' })],
   [2, company.locator('xpath=./div')],
   [3, opp],
   [4, tags],
@@ -72,6 +77,7 @@ await s.snap('05-activity-history', { clip: await union(diesel, act), marks: [
 // 06 side cards
 const resources = cardOf('Resources'), win = cardOf('Call window'), pipe = cardOf('Pipeline'), consent = cardOf('Calls and texts consent');
 const agr = main.getByText('Dispatch agreement', { exact: true });
+await page.waitForTimeout(1200);
 await s.snap('06-side-cards', { clip: await union(resources, consent), marks: [
   [1, resources],
   [2, win],
