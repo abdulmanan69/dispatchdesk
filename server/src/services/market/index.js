@@ -98,8 +98,14 @@ export async function dieselRegions({ fetchImpl } = {}) {
         return null;
       } catch (err) {
         markError('eia', err.message);
-        cache.dieselFail = { key: apiKey, at: Date.now(), message: err.message };
-        return err.message;
+        // People see a plain sentence; the technical reason stays in the integration status for administrators.
+        const refused = /\((401|403|429)\)/.test(err.message);
+        const message = refused && !ownKey
+          ? 'Diesel prices are not available right now. The shared EIA key was refused. An administrator can add a free EIA API key in Admin, Settings, Integrations.'
+          : refused ? 'Diesel prices are not available right now. EIA refused the API key. An administrator can check it in Admin, Settings, Integrations.'
+            : 'Diesel prices are not available right now. EIA did not answer. They are tried again in a few minutes.';
+        cache.dieselFail = { key: apiKey, at: Date.now(), message };
+        return message;
       } finally {
         pending.diesel = null;
       }

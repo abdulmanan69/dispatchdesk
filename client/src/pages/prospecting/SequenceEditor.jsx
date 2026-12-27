@@ -21,6 +21,7 @@ const DEFAULT_STEPS = [
 ];
 const BLANK_STEPS = [{ dayOffset: 0, type: 'call', instructions: '', subject: '', body: '', templateId: '', aiMode: 'off', aiBrief: '' }];
 const ICON = { call: Phone, email: Mail, text: MessageSquare, task: ClipboardCheck };
+const STEP_TONE = { call: 'bg-c-green-soft text-c-green', email: 'bg-c-blue-soft text-c-blue', text: 'bg-c-purple-soft text-c-purple', task: 'bg-c-amber-soft text-c-amber' };
 // Settings that re-time the upcoming steps of carriers already in the sequence (PUT /api/sequences/:id).
 const TIMING = ['respectBusinessHours', 'windowStartHour', 'windowEndHour', 'skipWeekends'];
 
@@ -143,7 +144,7 @@ export default function SequenceEditor() {
   };
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <PageHeader breadcrumb={<Link to="/app/sequences" className="hover:underline">Sequences</Link>} title={isNew ? 'New sequence' : form.name || 'Sequence'}
         actions={!isNew && <>
           {canEdit && <Button variant="secondary" icon={Trash2} onClick={async () => { if (await confirm({ title: 'Delete sequence?', message: 'All enrollments in this sequence are removed. Logged calls and sent emails stay.', danger: true })) del.mutate(); }}>Delete</Button>}
@@ -156,20 +157,21 @@ export default function SequenceEditor() {
         ]} />
       )}
       {tab === 'enrollments' && !isNew ? <Enrollments id={id} stats={q.data} /> : (
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-5">
           {isNew && canEdit && <StarterPicker value={starter} onPick={fillFrom} />}
-          <Card title="Settings">
-            <fieldset disabled={!canEdit} className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <Card title="Settings" className="xl:sticky xl:top-4">
+            <fieldset disabled={!canEdit} className="grid gap-4 sm:grid-cols-2">
               <Field label="Name" required><Input value={form.name} onChange={(e) => set('name', e.target.value)} required maxLength={120} /></Field>
               <Field label="Max emails per day"><Input type="number" min="1" max="2000" value={form.maxEmailsPerDay} onChange={(e) => set('maxEmailsPerDay', e.target.value)} /></Field>
               <Field label="Description" className="sm:col-span-2"><Textarea rows={2} value={form.description} onChange={(e) => set('description', e.target.value)} /></Field>
-              <div className="space-y-2 sm:col-span-2">
+              <div className="flex flex-col divide-y divide-line rounded-lg border border-line sm:col-span-2 [&>label]:px-3 [&>label]:py-2.5">
                 <Checkbox label="Active (new enrollments allowed, steps run)" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
                 <Checkbox label="Respect business hours in the carrier's time zone" checked={form.respectBusinessHours} onChange={(e) => set('respectBusinessHours', e.target.checked)} />
                 <Checkbox label="Skip weekends" checked={form.skipWeekends} onChange={(e) => set('skipWeekends', e.target.checked)} />
               </div>
               {form.respectBusinessHours && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3 sm:col-span-2">
                   <Field label="Window start (local hour)"><Input type="number" min="0" max="23" value={form.windowStartHour} onChange={(e) => set('windowStartHour', e.target.value)} /></Field>
                   <Field label="Window end (local hour)"><Input type="number" min="1" max="24" value={form.windowEndHour} onChange={(e) => set('windowEndHour', e.target.value)} /></Field>
                 </div>
@@ -182,17 +184,16 @@ export default function SequenceEditor() {
               {form.steps.map((s, i) => {
                 const Icon = ICON[s.type];
                 return (
-                  <li key={i} className="rounded-md border border-line p-3">
+                  <li key={i} className="rounded-xl border border-line bg-surface-2/40 p-3.5">
                     <fieldset disabled={!canEdit} className="space-y-3">
                       <div className="flex flex-wrap items-end gap-2">
-                        <span className="mb-2 inline-flex size-7 items-center justify-center rounded-full bg-surface-2 text-xs font-medium tabular">{i + 1}</span>
+                        <span className={cx('mb-1 inline-flex h-8 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-xs font-medium tabular', STEP_TONE[s.type])}><Icon className="size-3.5" aria-hidden />{i + 1}</span>
                         <Field label="Day"><Input type="number" min="1" max="366" value={Number(s.dayOffset) + 1} onChange={(e) => setStep(i, { dayOffset: Math.max(0, Number(e.target.value) - 1) })} className="w-20" /></Field>
                         <Field label="Type">
                           <Select value={s.type} onChange={(e) => setStep(i, { type: e.target.value })} className="w-32">
                             <option value="call">Call</option><option value="email">Email</option><option value="text">Text</option><option value="task">Task</option>
                           </Select>
                         </Field>
-                        <Icon className="mb-2.5 size-4 text-muted" aria-hidden />
                         <div className="ml-auto flex">
                           <IconButton icon={ArrowUp} label="Move step up" onClick={() => moveStep(i, -1)} disabled={i === 0} />
                           <IconButton icon={ArrowDown} label="Move step down" onClick={() => moveStep(i, 1)} disabled={i === form.steps.length - 1} />
@@ -216,7 +217,13 @@ export default function SequenceEditor() {
             </ol>
             <p className="mt-3 text-xs text-muted">Call, text and task steps appear in Prospecting and the power dialer on their day. Calls and texts are always started by you. Email steps send only when a mailbox is connected, the carrier has an email, and isn't marked do-not-email or unsubscribed.{form.steps.some(isAi) ? ' AI-written steps use your AI allowance. When AI is unavailable the fallback template is sent, or the email waits for you in Email, Needs approval.' : ''}</p>
           </Card>
-          {canEdit && <div className="flex justify-end"><Button type="submit" icon={Save} loading={save.isPending}>{isNew ? 'Create sequence' : 'Save changes'}</Button></div>}
+          </div>
+          {canEdit && (
+            <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-strong bg-surface px-4 py-3 shadow-float">
+              <p className="text-[13px] text-fg-2">{form.steps.length} {form.steps.length === 1 ? 'step' : 'steps'} over {Math.max(...form.steps.map((x) => Number(x.dayOffset) || 0)) + 1} {Math.max(...form.steps.map((x) => Number(x.dayOffset) || 0)) === 0 ? 'day' : 'days'}. Nothing is sent until you enroll carriers.</p>
+              <Button type="submit" icon={Save} loading={save.isPending}>{isNew ? 'Create sequence' : 'Save changes'}</Button>
+            </div>
+          )}
         </form>
       )}
     </div>
@@ -225,28 +232,37 @@ export default function SequenceEditor() {
 
 /** Starter cards for a new sequence: one click fills in the name, description and steps. */
 function StarterPicker({ value, onPick }) {
-  const card = (on) => cx('relative rounded-lg border p-3 text-left transition-ui', on ? 'border-brand-600 bg-brand-50/60 ring-1 ring-brand-600 dark:bg-brand-900/20' : 'border-line bg-surface hover:bg-surface-2');
-  const tick = <Check className="absolute right-2.5 top-2.5 size-4 text-brand-700 dark:text-brand-300" aria-hidden />;
+  const card = (on) => cx('relative flex flex-col rounded-xl border p-4 text-left transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+    on ? 'border-brand-500 bg-brand-50/70 ring-2 ring-brand-500/35 dark:bg-brand-900/20' : 'border-line bg-surface hover:border-line-strong hover:bg-surface-2');
+  const tick = (on) => (
+    <span className={cx('absolute right-3 top-3 grid size-4 place-content-center rounded-full border', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line-strong')}>
+      {on && <Check className="size-3" strokeWidth={3} aria-hidden />}
+    </span>
+  );
   return (
     <Card title="Start from a starter">
       <p className="-mt-1 mb-3 text-[13px] text-fg-2">Pick one to fill in the steps, the days and the wording. Change anything after. Nothing is sent until you enroll carriers.</p>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {SEQUENCE_STARTERS.map((st) => {
           const on = value === st.key;
           return (
             <button key={st.key} type="button" aria-pressed={on} onClick={() => onPick(st.key)} className={card(on)}>
-              {on && tick}
-              <span className="block pr-5 text-sm font-medium">{st.title}</span>
-              <span className="mt-0.5 block text-xs text-fg-2">{st.why}</span>
-              <span className="mt-1.5 block text-[11.5px] text-muted">{starterSummary(st)}</span>
+              {tick(on)}
+              <span className="block pr-6 text-sm font-semibold">{st.title}</span>
+              <span className="mt-1 block text-xs text-fg-2">{st.why}</span>
+              <span className="mt-3 flex flex-wrap gap-1" aria-hidden>
+                {st.steps.map((x, i) => { const I = ICON[x.type]; return <span key={i} className={cx('grid size-6 place-content-center rounded-md', STEP_TONE[x.type])}><I className="size-3" /></span>; })}
+              </span>
+              <span className="mt-2 block text-[11.5px] text-muted">{starterSummary(st)}</span>
               <span className="block text-[11.5px] text-muted">{st.pairsWith}</span>
             </button>
           );
         })}
-        <button type="button" aria-pressed={value === 'blank'} onClick={() => onPick('blank')} className={card(value === 'blank')}>
-          {value === 'blank' && tick}
-          <span className="block pr-5 text-sm font-medium">Start blank</span>
-          <span className="mt-0.5 block text-xs text-fg-2">One empty call step. Add your own steps and wording.</span>
+        <button type="button" aria-pressed={value === 'blank'} onClick={() => onPick('blank')} className={cx(card(value === 'blank'), value !== 'blank' && 'border-dashed')}>
+          {tick(value === 'blank')}
+          <span className="grid size-8 place-content-center rounded-lg bg-surface-2 text-muted"><Plus className="size-4" aria-hidden /></span>
+          <span className="mt-2 block pr-6 text-sm font-semibold">Start blank</span>
+          <span className="mt-1 block text-xs text-fg-2">One empty call step. Add your own steps and wording.</span>
         </button>
       </div>
     </Card>

@@ -351,6 +351,25 @@ function useDismiss(ref, onDismiss, active) {
   }, [ref, active]);
 }
 
+// Icon and hue for a notification, by its type (the hues are the categorical palette in index.css).
+const NOTICE_LOOK = {
+  follow_up_due: [CalendarClock, 'amber'], email: [Mail, 'blue'], email_reply: [Mail, 'blue'], mailbox_required: [Mail, 'red'],
+  fleet: [Truck, 'teal'], fleet_issue: [Truck, 'red'], billing: [CreditCard, 'purple'], plan_gift: [CreditCard, 'purple'],
+  team: [Users, 'green'], assignment: [Users, 'green'], call: [PhoneCall, 'green'], automation: [Workflow, 'orange'],
+  ai_sequence_failed: [Bot, 'red'], ai_review_waiting: [Bot, 'purple'], fmcsa_change: [ShieldCheck, 'amber'], moderation: [ShieldCheck, 'gray'],
+  onboarding: [BadgeCheck, 'teal'], training: [GraduationCap, 'blue'], training_request: [GraduationCap, 'blue'], trainer_message: [GraduationCap, 'blue'],
+  marketplace_message: [Store, 'pink'], lead_generator: [Radar, 'blue'], import: [Upload, 'blue'], document_expiry: [FileStack, 'amber'],
+};
+const NOTICE_TONE = {
+  amber: 'bg-c-amber-soft text-c-amber', blue: 'bg-c-blue-soft text-c-blue', red: 'bg-c-red-soft text-c-red', teal: 'bg-c-teal-soft text-c-teal',
+  purple: 'bg-c-purple-soft text-c-purple', green: 'bg-c-green-soft text-c-green', orange: 'bg-c-orange-soft text-c-orange',
+  pink: 'bg-c-pink-soft text-c-pink', gray: 'bg-c-gray-soft text-c-gray',
+};
+function noticeLook(type) {
+  const [icon, hue] = NOTICE_LOOK[type] || (/^doc/.test(type || '') ? NOTICE_LOOK.document_expiry : [Bell, 'gray']);
+  return { icon, tone: NOTICE_TONE[hue] };
+}
+
 function Notifications() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -385,28 +404,29 @@ function Notifications() {
         {unread > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-signal-500 px-1 text-center text-[10px] font-medium leading-4 text-stone-950">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-1 w-[min(360px,calc(100vw-1.5rem))] rounded-xl border border-line bg-surface shadow-xl">
-          <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
-            <span className="text-sm font-medium">Notifications</span>
+        <div className="dd-pop absolute right-0 z-40 mt-2 w-[min(400px,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-float">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <span className="flex items-center gap-2 text-sm font-semibold">Notifications{unread > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-[11px] font-medium leading-[18px] text-white tabular">{unread > 99 ? '99+' : unread} new</span>}</span>
             {unread > 0 && <button type="button" className="text-xs text-brand-700 hover:underline disabled:opacity-60 dark:text-brand-300" disabled={readAll.isPending} onClick={() => readAll.mutate()}>Mark all read</button>}
           </div>
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[min(28rem,70vh)] overflow-y-auto p-1.5">
             {q.isLoading ? <Loading /> : q.isError && !q.data ? <p className="px-4 py-8 text-center text-sm text-muted">Couldn't load notifications. <button type="button" className="font-medium text-fg hover:underline" onClick={() => q.refetch()}>Try again</button></p>
-              : !q.data?.items?.length ? <p className="px-4 py-8 text-center text-sm text-muted">You're all caught up.</p> : q.data.items.map((n) => (
+              : !q.data?.items?.length ? <div className="px-4 py-10 text-center"><span className="mx-auto grid size-10 place-content-center rounded-full bg-surface-2 text-muted"><Bell className="size-5" aria-hidden /></span><p className="mt-3 text-sm text-muted">You're all caught up.</p></div> : q.data.items.map((n) => { const look = noticeLook(n.type); return (
                 <button key={n.id} type="button" onClick={() => { if (!n.readAt) readOne.mutate(n.id); setOpen(false); if (n.link) navigate(n.link); }}
-                  className={cx('block w-full border-b border-line/60 px-3.5 py-2.5 text-left last:border-0 hover:bg-surface-2', !n.readAt && 'bg-brand-50/40 dark:bg-brand-900/10')}>
-                  <div className="flex items-start gap-2">
-                    {!n.readAt && <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-600" />}
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{n.title}</p>
+                  className={cx('block w-full rounded-xl px-2.5 py-2.5 text-left transition-ui hover:bg-surface-2', !n.readAt && 'bg-brand-50/60 dark:bg-brand-900/15')}>
+                  <div className="flex items-start gap-3">
+                    <span className={cx('grid size-8 shrink-0 place-content-center rounded-lg', look.tone)}><look.icon className="size-4" aria-hidden /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className={cx('line-clamp-2 text-sm', n.readAt ? 'text-fg-2' : 'font-medium')}>{n.title}</p>
                       {n.body && <p className="truncate text-xs text-muted">{n.body}</p>}
                       <p className="mt-0.5 text-[11px] text-muted">{relative(n.createdAt)}</p>
                     </div>
+                    {!n.readAt && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-600" aria-label="Unread" />}
                   </div>
                 </button>
-              ))}
+              ); })}
           </div>
-          <Link to="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-3.5 py-2 text-center text-xs text-muted hover:text-fg">View all</Link>
+          <Link to="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-3.5 py-2.5 text-center text-xs font-medium text-fg-2 transition-ui hover:bg-surface-2 hover:text-fg">View all</Link>
         </div>
       )}
     </div>

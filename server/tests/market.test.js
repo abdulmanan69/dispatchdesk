@@ -113,7 +113,7 @@ describe('market data', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({ error: 'down' }) })));
     const res = await A.agent.get('/api/market/summary');
     expect(res.body.diesel.national).toBeNull();
-    expect(res.body.diesel.error).toMatch(/EIA error/);
+    expect(res.body.diesel.error).toMatch(/Diesel prices are not available right now/);
     expect(res.body.carriersByState.items).toEqual([]);
     expect(res.body.carriersByState.error).toBeTruthy();
   });

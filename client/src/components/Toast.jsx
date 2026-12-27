@@ -42,7 +42,8 @@ export function ToastProvider({ children }) {
     dismiss,
   }), [push, dismiss]);
   const icons = { success: CheckCircle2, error: AlertCircle, info: Info };
-  const tone = { success: 'text-green-600', error: 'text-red-600', info: 'text-brand-600' };
+  const tone = { success: 'bg-c-green-soft text-c-green', error: 'bg-c-red-soft text-c-red', info: 'bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300' };
+  const edge = { success: 'before:bg-c-green', error: 'before:bg-c-red', info: 'before:bg-brand-500' };
   return (
     <ToastCtx.Provider value={api}>
       {children}
@@ -51,9 +52,9 @@ export function ToastProvider({ children }) {
         {items.map((t) => {
           const Icon = icons[t.type];
           return (
-            <div key={t.id} role={t.type === 'error' ? 'alert' : 'status'} className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-3 text-sm shadow-lg">
-              <Icon className={cx('mt-0.5 size-4 shrink-0', tone[t.type])} aria-hidden />
-              <div className="min-w-0 flex-1">
+            <div key={t.id} role={t.type === 'error' ? 'alert' : 'status'} className={cx('glass dd-pop pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-xl py-3 pl-4 pr-3 text-sm before:absolute before:inset-y-0 before:left-0 before:w-1', edge[t.type])}>
+              <span className={cx('grid size-6 shrink-0 place-content-center rounded-full', tone[t.type])}><Icon className="size-3.5" aria-hidden /></span>
+              <div className="min-w-0 flex-1 pt-0.5">
                 <span className="break-words">{t.message}</span>
                 {t.action && (
                   <button type="button" className="mt-1.5 block text-[13px] font-medium text-brand-700 hover:underline dark:text-brand-300"
@@ -62,7 +63,7 @@ export function ToastProvider({ children }) {
                   </button>
                 )}
               </div>
-              <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="text-muted hover:text-fg"><X className="size-4" /></button>
+              <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="rounded-md p-1 text-muted transition-ui hover:bg-surface-2 hover:text-fg"><X className="size-4" /></button>
             </div>
           );
         })}
