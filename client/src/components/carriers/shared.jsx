@@ -95,11 +95,11 @@ export function ResourceLinks({ carrier, compact, className }) {
   const links = carrierResources(carrier);
   if (!links.length) return <span className="text-muted">—</span>;
   return (
-    <span className={cx('flex flex-wrap items-center', compact ? 'gap-x-2 gap-y-0.5' : 'gap-1.5', className)}>
+    <span className={cx('flex flex-wrap items-center', compact ? 'min-w-64 gap-1' : 'gap-1.5', className)}>
       {links.map((l) => (
         <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" title={l.title} onClick={(e) => e.stopPropagation()}
           className={compact
-            ? 'whitespace-nowrap text-[12px] text-fg-2 underline-offset-2 hover:text-brand-700 hover:underline dark:hover:text-brand-300'
+            ? 'whitespace-nowrap rounded bg-surface-2 px-1.5 py-0.5 text-[11.5px] text-fg-2 transition-ui hover:bg-brand-600/15 hover:text-brand-700 dark:hover:text-brand-300'
             : 'inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs text-fg-2 transition-ui hover:border-line-strong hover:bg-surface-2 hover:text-fg'}>
           {l.label}{!compact && <ExternalLink className="size-3 text-muted" aria-hidden />}
         </a>

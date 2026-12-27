@@ -108,19 +108,33 @@ export const listSelect = {
 /** At most this many carriers get last-touch lookups in one call (a list page is 200 at most). */
 export const LAST_TOUCH_MAX = 200;
 
-/** Last call and last activity time for a page of carriers (two grouped queries, no N+1). */
+/** Last call, last activity time and newest note for a page of carriers (grouped queries, no N+1). */
 export async function lastTouches(ids) {
   const list = [...new Set(ids)].slice(0, LAST_TOUCH_MAX);
   if (!list.length) return new Map();
-  const [calls, acts] = await Promise.all([
+  const [calls, acts, noteAt] = await Promise.all([
     prisma.call.groupBy({ by: ['carrierId'], where: { carrierId: { in: list } }, _max: { calledAt: true } }),
     prisma.activity.groupBy({ by: ['carrierId'], where: { carrierId: { in: list }, type: { in: ['call', 'email', 'text', 'note', 'stage_change', 'sequence'] } }, _max: { createdAt: true } }),
+    prisma.carrierNote.groupBy({ by: ['carrierId'], where: { carrierId: { in: list } }, _max: { createdAt: true }, _count: { _all: true } }),
   ]);
-  const out = new Map(list.map((id) => [id, { lastCallAt: null, lastActivityAt: null }]));
+  const out = new Map(list.map((id) => [id, { lastCallAt: null, lastActivityAt: null, lastNote: null, noteCount: 0 }]));
   for (const c of calls) out.get(c.carrierId).lastCallAt = c._max.calledAt;
   for (const a of acts) if (a.carrierId) out.get(a.carrierId).lastActivityAt = a._max.createdAt;
+  // The newest note of each carrier, shortened for the list (one indexed lookup for the page, not one per carrier).
+  if (noteAt.length) {
+    const notes = await prisma.carrierNote.findMany({
+      where: { OR: noteAt.map((n) => ({ carrierId: n.carrierId, createdAt: n._max.createdAt })) },
+      select: { id: true, carrierId: true, body: true, createdAt: true },
+    });
+    for (const n of noteAt) out.get(n.carrierId).noteCount = n._count._all;
+    for (const n of notes) {
+      const body = n.body.length > NOTE_PREVIEW ? `${n.body.slice(0, NOTE_PREVIEW)}…` : n.body;
+      out.get(n.carrierId).lastNote = { id: n.id, body, createdAt: n.createdAt };
+    }
+  }
   return out;
 }
+const NOTE_PREVIEW = 240;
 
 /** Stored lead signals (Carrier.leadSignals JSON) as an array; [] when missing or unreadable. */
 export function parseLeadSignals(v) {

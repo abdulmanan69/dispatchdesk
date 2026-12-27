@@ -15,6 +15,7 @@ import BulkEmailModal from '../../components/carriers/BulkEmailModal.jsx';
 import { SELECT_ALL_CAP, bulkFilter, bulkTarget, selectAllState } from '../../components/carriers/bulkSelection.js';
 import { AUTHORITY_FILTERS, AuthorityBadge, PhoneLink, ResourceLinks, STAGES, StageBadge, TagList, authorityProblem, equipmentLabel, rememberCarrierNav, useAssignees, useProspectLists, useTags } from '../../components/carriers/shared.jsx';
 import { TierBadge } from '../../components/carriers/LeadScore.jsx';
+import NoteCell from '../../components/carriers/NoteCell.jsx';
 
 const FILTER_KEYS = ['q', 'state', 'equipment', 'fleetMin', 'fleetMax', 'authorityStatus', 'authorityAgeMinMonths', 'authorityAgeMaxMonths', 'stage', 'tagId', 'assignedTo', 'source', 'scope', 'noActivity', 'activityDays', 'leadTier'];
 const TIERS = [['A', 'Tier A (75+)'], ['B', 'Tier B (55–74)'], ['C', 'Tier C (under 55)'], ['unscored', 'Not scored']];
@@ -113,7 +114,15 @@ export default function CarrierList() {
     ) },
     // Lead score v2 (lead generator and Find carriers); carriers without one sort last.
     { key: 'leadScore', header: 'Lead score', sortable: true, render: (c) => <TierBadge tier={c.leadTier} score={c.leadScore} /> },
-    { key: 'phone', header: 'Phone', render: (c) => (c.doNotCall ? <span className="whitespace-nowrap text-xs text-red-600">Do not call</span> : <PhoneLink phone={c.phone} carrierId={c.id} className="whitespace-nowrap" />) },
+    { key: 'notes', header: 'Notes', render: (c) => <NoteCell carrier={c} /> },
+    { key: 'phone', header: 'Contact', render: (c) => (
+      <div>
+        {c.doNotCall ? <span className="whitespace-nowrap text-xs text-red-600">Do not call</span> : <PhoneLink phone={c.phone} carrierId={c.id} className="whitespace-nowrap" />}
+        {c.email && (c.doNotEmail
+          ? <div className="mt-0.5 text-xs text-muted">Do not email</div>
+          : <a href={`mailto:${c.email}`} onClick={(e) => e.stopPropagation()} className="mt-0.5 block max-w-48 truncate text-xs text-muted hover:text-fg" title={c.email}>{c.email}</a>)}
+      </div>
+    ) },
     { key: 'state', header: 'Location', sortable: true, render: (c) => <span className="whitespace-nowrap">{[c.city, c.state].filter(Boolean).join(', ') || '—'}</span> },
     { key: 'equipment', header: 'Equipment', render: (c) => <span className="text-[13px]">{equipmentLabel(c.equipment)}</span> },
     { key: 'fleetSize', header: 'Trucks', sortable: true, className: 'text-right tabular', render: (c) => c.fleetSize ?? '—' },

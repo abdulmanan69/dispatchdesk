@@ -25,6 +25,8 @@ import TrialBanner from '../components/billing/TrialBanner.jsx';
 import GiftCelebration from '../components/billing/GiftCelebration.jsx';
 import CommandPalette, { CommandHint } from '../components/CommandPalette.jsx';
 import FloatingDock from '../components/market/FloatingDock.jsx';
+import DialOrder from '../components/work/DialOrder.jsx';
+import { useWorkQueue } from '../components/work/workQueue.js';
 
 // Guided tours load after the shell (driver.js itself loads only when a tour starts).
 import { areaOfPath, hasArea } from '../lib/teamAreas.js';
@@ -165,51 +167,88 @@ function useNavCounts(uid, user) {
   };
 }
 
+// The pages worked every day sit at the top of the sidebar, in this order. Everything else is one click away in the
+// groups below, which start closed so the list stays short.
+const PRIMARY = ['/app', '/app/carriers', '/app/sequences', '/app/follow-ups', '/app/pipeline', '/app/customers', '/app/today', '/app/lead-generator'];
+const GROUPS_KEY = 'dd:nav-groups';
+const readOpenGroups = () => { try { const v = JSON.parse(window.localStorage.getItem(GROUPS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const pathActive = (pathname, it) => (it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(`${it.to}/`));
+
+function NavRow({ it, counts, collapsed, onNavigate }) {
+  const countKey = it.count || NAV_COUNT[it.to];
+  const n = countKey ? counts[countKey] : null;
+  const urgent = (countKey === 'followUps' && counts.followUpsUrgent) || (countKey === 'today' && counts.todayUrgent);
+  return (
+    <NavLink to={it.to} end={it.end} onClick={onNavigate} title={collapsed ? it.label : undefined} data-tour={`nav-${it.to.split('/').pop()}`}
+      className={({ isActive }) => cx('relative flex h-9 items-center gap-2.5 rounded-lg text-sm transition-ui', collapsed ? 'justify-center px-0' : 'px-2.5',
+        isActive ? 'bg-surface font-medium text-fg shadow-sm ring-1 ring-line dark:bg-surface-2 dark:shadow-none' : 'text-fg-2 hover:bg-surface-2/70 hover:text-fg')}>
+      {({ isActive }) => (
+        <>
+          <it.icon className={cx('size-[17px] shrink-0', isActive ? 'text-brand-600 dark:text-brand-300' : 'text-muted')} strokeWidth={1.75} aria-hidden />
+          <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{it.label}</span>
+          {!collapsed && n > 0 && (
+            <span className={cx('ml-auto min-w-6 rounded-full px-1.5 text-center text-[11px] font-medium leading-5 tabular',
+              urgent ? 'bg-c-red-soft text-c-red' : isActive ? 'bg-surface-2 text-fg-2 dark:bg-surface' : 'bg-surface-2 text-fg-2')}>{n > 99 ? '99+' : n}</span>
+          )}
+          {collapsed && n > 0 && <span className={cx('absolute right-1.5 top-1.5 size-1.5 rounded-full', urgent ? 'bg-c-red' : 'bg-brand-500')} aria-hidden />}
+        </>
+      )}
+    </NavLink>
+  );
+}
+
 const Sidebar = memo(function Sidebar({ onNavigate, collapsed }) {
   const { can, user } = useAuth();
   const { features } = useSite();
-  const counts = useNavCounts(user.id, user);
+  const { pathname } = useLocation();
+  const work = useWorkQueue();
+  const counts = { ...useNavCounts(user.id, user), sequences: work.items.length || null };
+  const [openGroups, setOpenGroups] = useState(readOpenGroups);
+  // A guided tour points at rows inside the groups, so it opens them all for this visit.
+  const [tourOpen, setTourOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setTourOpen(true);
+    window.addEventListener('dd:tour', on);
+    return () => window.removeEventListener('dd:tour', on);
+  }, []);
+  const toggleGroup = (name) => setOpenGroups((g) => {
+    const next = g.includes(name) ? g.filter((x) => x !== name) : [...g, name];
+    try { window.localStorage.setItem(GROUPS_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    return next;
+  });
+
+  const allowed = (it) => (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to)));
+  const all = NAV.flatMap((s) => s.items).filter(allowed);
+  const primary = PRIMARY.map((to) => all.find((it) => it.to === to)).filter(Boolean);
+  const groups = NAV.filter((s) => s.group).map((s) => ({ ...s, items: s.items.filter((it) => allowed(it) && !PRIMARY.includes(it.to)) })).filter((s) => s.items.length);
+
   return (
-    <nav className={cx('flex-1 overflow-y-auto pb-6', collapsed ? 'px-2' : 'px-3')} aria-label="App">
-      {NAV.map((section, i) => {
-        const items = section.items.filter((it) => (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to))));
-        if (!items.length) return null;
+    <nav className={cx('min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2' : 'px-3')} aria-label="App">
+      <div className="mt-1 space-y-0.5">
+        {primary.map((it) => <NavRow key={it.to} it={it.to === '/app/sequences' ? { ...it, count: 'sequences' } : it} counts={counts} collapsed={collapsed} onNavigate={onNavigate} />)}
+      </div>
+      {groups.map((section, gi) => {
         const hue = GROUP_HUE[section.hue] || GROUP_HUE.gray;
+        const holdsActive = section.items.some((it) => pathActive(pathname, it));
+        const open = collapsed || tourOpen || holdsActive || openGroups.includes(section.group);
+        const total = section.items.reduce((sum, it) => sum + (Number(counts[it.count || NAV_COUNT[it.to]]) || 0), 0);
+        const id = `nav-group-${section.group.toLowerCase()}`;
         return (
-          <div key={i} className={i === 0 ? 'mt-1' : collapsed ? 'mt-2 border-t border-line pt-2' : 'mt-5'}>
-            {section.group && !collapsed && (
-              <div data-tour={`nav-group-${section.group.toLowerCase()}`} className="mb-1 flex h-6 items-center gap-2 px-2.5 text-[11.5px] font-medium uppercase tracking-[0.06em] text-muted">
-                <span className="flex w-6 justify-center" aria-hidden><span className={cx('size-1.5 rounded-full', hue.dot)} /></span>
-                {section.group}
+          <div key={section.group} className={collapsed ? 'mt-2 border-t border-line pt-2' : gi === 0 ? 'mt-3 border-t border-line pt-2' : 'mt-0.5'}>
+            {!collapsed && (
+              <button type="button" data-tour={id} aria-expanded={open} aria-controls={`${id}-items`} onClick={() => toggleGroup(section.group)}
+                className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[12.5px] font-medium text-muted transition-ui hover:bg-surface-2/70 hover:text-fg">
+                <span className="flex w-[17px] justify-center" aria-hidden><span className={cx('size-1.5 rounded-full', hue.dot)} /></span>
+                <span className="flex-1 text-left">{section.group}</span>
+                {!open && total > 0 && <span className="min-w-6 rounded-full bg-surface-2 px-1.5 text-center text-[11px] font-medium leading-5 text-fg-2 tabular">{total > 99 ? '99+' : total}</span>}
+                <ChevronDown className={cx('size-3.5 transition-ui', open ? '' : '-rotate-90')} aria-hidden />
+              </button>
+            )}
+            {open && (
+              <div id={`${id}-items`} className="space-y-0.5 pb-1">
+                {section.items.map((it) => <NavRow key={it.to} it={it} counts={counts} collapsed={collapsed} onNavigate={onNavigate} />)}
               </div>
             )}
-            <div className="space-y-0.5">
-              {items.map((it) => {
-                const countKey = it.count || NAV_COUNT[it.to];
-                const n = countKey ? counts[countKey] : null;
-                const urgent = (countKey === 'followUps' && counts.followUpsUrgent) || (countKey === 'today' && counts.todayUrgent);
-                return (
-                  <NavLink key={it.to} to={it.to} end={it.end} onClick={onNavigate} title={collapsed ? it.label : undefined} data-tour={`nav-${it.to.split('/').pop()}`}
-                    className={({ isActive }) => cx('relative flex h-9 items-center gap-2 rounded-lg text-sm transition-ui', collapsed ? 'justify-center px-0' : 'px-2.5',
-                      isActive ? cx(hue.active, 'font-medium text-fg') : 'text-fg-2 hover:bg-surface-2 hover:text-fg')}>
-                    {({ isActive }) => (
-                      <>
-                        {isActive && !collapsed && <span className={cx('absolute inset-y-2 left-0 w-[3px] rounded-r', hue.dot)} aria-hidden />}
-                        <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-md', hue.chip)}>
-                          <it.icon className="size-[15px]" strokeWidth={2} aria-hidden />
-                        </span>
-                        <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{it.label}</span>
-                        {!collapsed && n > 0 && (
-                          <span className={cx('ml-auto min-w-6 rounded-full px-1.5 text-center text-[11px] font-medium leading-5 tabular',
-                            urgent ? 'bg-c-red-soft text-c-red' : 'bg-surface-2 text-fg-2')}>{n > 99 ? '99+' : n}</span>
-                        )}
-                        {collapsed && n > 0 && <span className={cx('absolute right-1.5 top-1.5 size-1.5 rounded-full', urgent ? 'bg-c-red' : hue.dot)} aria-hidden />}
-                      </>
-                    )}
-                  </NavLink>
-                );
-              })}
-            </div>
           </div>
         );
       })}
@@ -533,6 +572,7 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('dd:sidebar') === 'collapsed'; } catch { return false; } });
   const toggleCollapsed = () => setCollapsed((c) => { try { localStorage.setItem('dd:sidebar', c ? 'open' : 'collapsed'); } catch { /* storage unavailable */ } return !c; });
+  const [dialExpanded, setDialExpanded] = useState(false);
   const location = useLocation();
   useEffect(() => setMobileOpen(false), [location.pathname]);
   useShellEffects(user?.id);
@@ -553,7 +593,8 @@ export default function AppLayout() {
             {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
         </div>
-        <Sidebar collapsed={collapsed} />
+        {!(dialExpanded && !collapsed) && <Sidebar collapsed={collapsed} />}
+        {!collapsed && <DialOrder expanded={dialExpanded} onExpanded={setDialExpanded} />}
         <SidebarFooter collapsed={collapsed} />
       </aside>
       {mobileOpen && (

@@ -50,6 +50,7 @@ function renderShell() {
 const navRow = (name) => document.querySelector(`a[data-tour="nav-${name}"]`);
 
 beforeEach(() => {
+  window.localStorage.clear(); // open nav groups are remembered per browser
   clearShared(); // shared poll results are module state (context/tabSync.js)
   h.user = { id: 'u1', name: 'Dee Dispatcher', email: 'dee@example.com', emailVerified: true, roleName: 'Dispatcher', team: null };
   h.refresh = vi.fn(async () => null);
@@ -61,6 +62,10 @@ describe('AppLayout shell', () => {
   it('shows live nav counts: prospecting queue, follow-ups and urgent Today items', async () => {
     renderShell();
     expect(await screen.findByText('Home page')).toBeInTheDocument();
+    // Prospecting sits in the Sales group, which starts closed and carries the count until it is opened.
+    expect(navRow('prospecting')).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Sales/ })).toHaveTextContent('7'));
+    fireEvent.click(screen.getByRole('button', { name: /Sales/ }));
     await waitFor(() => expect(navRow('prospecting')).toHaveTextContent('7'));
     await waitFor(() => expect(navRow('follow-ups')).toHaveTextContent('3'));
     await waitFor(() => expect(navRow('today')).toHaveTextContent('3'));
@@ -74,7 +79,7 @@ describe('AppLayout shell', () => {
     });
     renderShell();
     await waitFor(() => expect(h.get).toHaveBeenCalledWith('/api/today/count', undefined, expect.anything()));
-    await waitFor(() => expect(navRow('prospecting')).toHaveTextContent('7'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Sales/ })).toHaveTextContent('7'));
     await new Promise((r) => setTimeout(r, 20)); // let the refused count settle
     expect(navRow('today').textContent).toBe('Today');
   });
