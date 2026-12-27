@@ -55,7 +55,7 @@ export const ARTICLES = [
         body: [
           { p: 'Each line in **Usage** shows what you have used and your plan’s limit. The bar changes color as you get close to the limit, and turns red when you have almost reached it.' },
           { ol: [
-            'Totals such as **Carrier records**, **Lead generator profiles**, **Sequences** and **Automations** count everything you have right now.',
+            'Totals such as **Carrier records**, **Saved generators**, **Sequences** and **Automations** count everything you have right now.',
             'Lines that say “today” or “this month”, such as **Emails sent today**, **FMCSA leads saved today**, **AI messages this month** and **Generated leads this month**, start again from zero.',
             '**File storage** counts the files you have uploaded. On a team it reads **File storage (shared by your team)**.',
             'Daily and monthly limits reset at midnight in your own time zone. You set the time zone in **Settings**, on the **Profile** tab.',

@@ -17,7 +17,7 @@ const IMG = { default: '/og/og-default.png', track: '/og/og-track.png', load: '/
 
 const PAGES = [
   { match: /^\/$/, title: `${SITE} · CRM and dispatch desk for truck dispatchers`, description: DEFAULT_DESC, sitemap: { path: '/', priority: '1.0' }, home: true },
-  { match: /^\/features\/?$/, title: `Features · ${SITE}`, description: 'Lead generator from FMCSA data, power dialer with Google Voice and 8x8, sequences with call, email and text steps, follow-ups, fleet map with live driver links, market data and a Chrome extension.', sitemap: { path: '/features', priority: '0.9' } },
+  { match: /^\/features\/?$/, title: `Features · ${SITE}`, description: 'Find leads from FMCSA data, power dialer with Google Voice and 8x8, sequences with call, email and text steps, follow-ups, fleet map with live driver links, market data and a Chrome extension.', sitemap: { path: '/features', priority: '0.9' } },
   ...FEATURE_PAGES.map((f) => ({ match: new RegExp(`^/features/${f.slug}/?$`), title: `${f.seoTitle} · ${SITE}`, description: f.description, sitemap: { path: `/features/${f.slug}`, priority: '0.8' } })),
   ...SOLUTION_PAGES.map((p) => ({ match: new RegExp(`^/${p.slug}/?$`), title: `${p.seoTitle} · ${SITE}`, description: p.description, sitemap: { path: `/${p.slug}`, priority: p.parent ? '0.8' : '0.9' }, solution: p.slug })),
   // Help Center: the hub and one page per article (server/src/content/helpArticles.js). The first screenshot is the share image.

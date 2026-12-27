@@ -244,6 +244,6 @@ describe('lead generator', () => {
     const plans = (await A.agent.get('/api/billing/plans')).body.plans;
     const pro = plans.find((p) => p.key === 'pro');
     expect(pro.limits.monthlyLeadGenLimit).toBe(2000);
-    expect(pro.features.some((f) => f.startsWith('Lead generator: 2,000 leads / month'))).toBe(true);
+    expect(pro.features.some((f) => f.startsWith('Find leads: 2,000 leads / month'))).toBe(true);
   });
 });

@@ -273,7 +273,7 @@ export default function Billing() {
             <Meter label="AI messages this month" used={d.usage.aiMonth} limit={d.plan.limits.monthlyAiMessages} />
             <Meter label="FMCSA leads saved today" used={d.usage.discoveryToday} limit={d.plan.limits.maxDiscoveryPerDay} />
             <Meter label="Generated leads this month" used={d.usage.leadGenMonth} limit={d.plan.limits.monthlyLeadGenLimit} />
-            <Meter label="Lead generator profiles" used={d.usage.leadGenerators} limit={d.plan.limits.maxLeadGenerators} />
+            <Meter label="Saved generators" used={d.usage.leadGenerators} limit={d.plan.limits.maxLeadGenerators} />
             <Meter label="Sequences" used={d.usage.sequences} limit={d.plan.limits.maxSequences} />
             <Meter label="Automations" used={d.usage.automations} limit={d.plan.limits.maxAutomations} />
             {d.storage && (

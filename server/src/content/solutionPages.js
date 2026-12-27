@@ -34,7 +34,7 @@ export const SOLUTION_PAGES = [
           'Each step hands the carrier to the next one, so nobody falls between a call and a contract.',
         ],
         bullets: [
-          'Lead generator: carriers from the FMCSA Company Census, filtered by state, fleet size, cargo and authority age',
+          'Find leads: carriers from the FMCSA Company Census, filtered by state, fleet size, cargo and authority age',
           'Carrier check: authority, insurance, safety rating, inspections and identity, summed up in one verdict',
           'Power dialer: calls through the phone service you already pay for, with the outcome logged by one key',
           'Sequences and follow-ups: the next call, email or text, in the carrier’s time zone',
@@ -59,7 +59,7 @@ export const SOLUTION_PAGES = [
           '[Truck dispatch software for small fleets](/truck-dispatch-software-for-small-fleets): the fleet map, the week board and carrier statements',
           '[Dispatch software for owner operators](/dispatch-software-for-owner-operators): rate checks, broker checks and invoices for one-truck carriers',
           '[Truck dispatching software for beginners](/truck-dispatching-software-for-beginners): the getting-started checklist, playbooks and training',
-          '[FMCSA carrier leads](/fmcsa-carrier-leads): where the data comes from and what the lead generator leaves out',
+          '[FMCSA carrier leads](/fmcsa-carrier-leads): where the data comes from and what Find leads leaves out',
           '[Carrier outreach software](/carrier-outreach-software): sequences, the power dialer and email from your own mailbox',
           '[Rate confirmation software](/rate-confirmation-software): from a PDF or a photo to a saved load',
           '[Trucking dispatch invoicing software](/trucking-dispatch-invoicing-software): invoices, detention and profit reports',
@@ -104,7 +104,7 @@ export const SOLUTION_PAGES = [
       {
         heading: 'Moving a carrier through the pipeline',
         paragraphs: [
-          'New leads come from the lead generator, the New authority list, a carrier check, the Chrome extension or an import. In the power dialer, pressing 4 for Interested moves the carrier to Opportunities. When the carrier agrees, Send agreement creates one link to e-sign your dispatch agreement and upload documents from a phone, and the signed record stays on the carrier’s page.',
+          'New leads come from Find leads, the New authority list, a carrier check, the Chrome extension or an import. In the power dialer, pressing 4 for Interested moves the carrier to Opportunities. When the carrier agrees, Send agreement creates one link to e-sign your dispatch agreement and upload documents from a phone, and the signed record stays on the carrier’s page.',
         ],
         bullets: [
           'Calls with their outcomes and notes',
@@ -283,14 +283,14 @@ export const SOLUTION_PAGES = [
       {
         heading: 'Built for dispatchers, and honest about it',
         paragraphs: [
-          'DispatchDesk is made for the dispatch service. The lead generator, the power dialer and the dispatch agreement exist to find and sign owner-operators as customers. If you are an owner-operator booking your own freight, those parts will sit unused.',
+          'DispatchDesk is made for the dispatch service. Find leads, the power dialer and the dispatch agreement exist to find and sign owner-operators as customers. If you are an owner-operator booking your own freight, those parts will sit unused.',
           'The load side still works for a single truck: the rate calculator, broker checks, the load board, invoices and reports.',
         ],
       },
       {
         heading: 'For dispatchers who work with owner-operators',
         paragraphs: [
-          'An owner-operator is a one-truck business, so the carrier record often comes down to one truck, one driver and one phone. The lead generator can filter for small fleets, such as up to three trucks, and the score gives extra weight to a real cell phone.',
+          'An owner-operator is a one-truck business, so the carrier record often comes down to one truck, one driver and one phone. Find leads can filter for small fleets, such as up to three trucks, and the score gives extra weight to a real cell phone.',
           'After signing, a live-location link shows where the truck is without calling the driver mid-drive. Each week, the carrier portal shows the owner-operator the net, the gross, the rate per mile and your fee.',
         ],
       },
@@ -329,13 +329,13 @@ export const SOLUTION_PAGES = [
     label: 'Dispatching software for beginners',
     keyword: 'truck dispatching software for beginners',
     seoTitle: 'Truck dispatching software for beginners',
-    description: 'Truck dispatching software for beginners: a getting-started checklist, lead generator playbooks, starter email templates, call scripts, training and community.',
+    description: 'Truck dispatching software for beginners: a getting-started checklist, Find leads playbooks, starter email templates, call scripts, training and community.',
     eyebrow: 'New truck dispatchers',
     h1: 'Truck dispatching software for beginners, step by step',
     intro: 'Know what to set up on day one, which carriers to call first and what to say to them. DispatchDesk is a CRM and dispatch desk for independent truck dispatchers, with a getting-started checklist, ready-made playbooks and templates, and training for people new to the work.',
     outcomes: [
       { title: 'A clear first week', text: 'A seven-step checklist puts the setup in the order you need it.' },
-      { title: 'Carriers to call', text: 'A lead generator playbook sets the filters and the scoring for you.' },
+      { title: 'Carriers to call', text: 'A Find leads playbook sets the filters and the scoring for you.' },
       { title: 'Words to start with', text: 'Starter email templates you can edit, and a library of call scripts.' },
       { title: 'Answers when you are stuck', text: 'Training lessons, a community to ask in, and an AI dispatcher that cites your own documents.' },
     ],
@@ -387,7 +387,7 @@ export const SOLUTION_PAGES = [
     description: 'FMCSA carrier leads from the public Company Census, checked for active authority and insurance, scored 0 to 100 with reasons. No purchased lists, no guessing.',
     eyebrow: 'Dispatchers looking for carriers',
     h1: 'FMCSA carrier leads, checked and scored before you call',
-    intro: 'Get carrier leads that have already passed authority and insurance checks, each with a score and the reasons for it. DispatchDesk’s lead generator reads public FMCSA data and turns it into a call list inside your own CRM; it does not sell lists.',
+    intro: 'Get carrier leads that have already passed authority and insurance checks, each with a score and the reasons for it. Find leads in DispatchDesk reads public FMCSA data and turns it into a call list inside your own CRM; it does not sell lists.',
     outcomes: [
       { title: 'Public data, plainly sourced', text: 'Each lead is saved with a note naming where its data came from.' },
       { title: 'Active authority only', text: 'Carriers without active authority and insurance on file are not saved.' },
@@ -398,12 +398,12 @@ export const SOLUTION_PAGES = [
       {
         heading: 'Where the data comes from',
         paragraphs: [
-          'The starting point is the FMCSA Company Census, the public register of motor carriers published on data.transportation.gov. The lead generator asks it for the states you choose, newest registrations first.',
+          'The starting point is the FMCSA Company Census, the public register of motor carriers published on data.transportation.gov. Find leads asks it for the states you choose, newest registrations first.',
           'Authority and insurance come from FMCSA’s licensing and insurance records, including its newer Motus system. Authority history gives the real age of an MC number, and roadside inspections show who is actually on the road. When FMCSA’s QCMobile check is set up, the leads about to be saved are checked for permission to operate, and any carrier out of service is dropped.',
         ],
       },
       {
-        heading: 'What the lead generator leaves out',
+        heading: 'What Find leads leaves out',
         paragraphs: [
           'The run summary says how many carriers were left out and why. Links to inactive or revoked carriers lower a score instead of removing the lead.',
         ],
@@ -427,7 +427,7 @@ export const SOLUTION_PAGES = [
       {
         heading: 'Carrier leads for truck dispatchers, not a list for sale',
         paragraphs: [
-          'DispatchDesk does not sell lead lists. The lead generator reads free public data on your behalf, inside your account, with your filters. On paid plans, scheduled runs add new leads daily or weekly, and leads can be exported as a CSV.',
+          'DispatchDesk does not sell lead lists. Find leads reads free public data on your behalf, inside your account, with your filters. On paid plans, scheduled runs add new leads daily or weekly, and leads can be exported as a CSV.',
         ],
       },
       {

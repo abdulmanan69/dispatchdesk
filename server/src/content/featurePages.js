@@ -7,14 +7,14 @@
  */
 export const FEATURE_PAGES = [
   {
-    slug: 'lead-generator', anchor: 'leads', hue: 'blue', label: 'Lead generator',
-    title: 'Lead generator and carrier discovery',
+    slug: 'lead-generator', anchor: 'leads', hue: 'blue', label: 'Find leads',
+    title: 'Find leads and carrier discovery',
     seoTitle: 'Truck dispatch lead generation from FMCSA data',
     description: 'Truck dispatch lead generation from FMCSA data: motor carrier leads by state, fleet size, cargo and authority age, each scored 0 to 100 with the reasons.',
     text: 'Motor carrier leads for truck dispatchers: search the public FMCSA Company Census by state, city, fleet size, cargo and authority age, or save the search as a generator that adds new leads for you.',
     points: ['Skips carriers already in your CRM', 'Scores each lead 0–100 with the reasons', 'Adds leads to a prospect list and a sequence', 'Scheduled daily or weekly runs on paid plans', 'CSV import and export'],
     steps: [
-      'Open Lead generator and click New generator. Start from a playbook, like New MC launch for carriers whose MC is one to four months old.',
+      'Open Find leads and click New generator. Start from a playbook, like New MC launch for carriers whose MC is one to four months old.',
       'Pick the states you dispatch in and adjust the filters: fleet size, equipment, cargo and authority age.',
       'Choose where the leads go: a minimum score, a prospect list and a sequence to enroll them in.',
       'Click Preview matches to see who fits, then Create generator and Run now.',

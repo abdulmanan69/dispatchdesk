@@ -32,7 +32,7 @@ export function planFeatures(p) {
   const f = [
     n(p.maxCarriers, 'carrier records'),
     `${n(p.maxDiscoveryPerDay, 'FMCSA leads saved')} / day`,
-    `Lead generator: ${n(p.monthlyLeadGenLimit, 'leads')} / month, ${n(p.maxLeadGenerators, p.maxLeadGenerators === 1 ? 'profile' : 'profiles')}${p.leadGenAutoRun ? ', scheduled runs' : ''}`,
+    `Find leads: ${n(p.monthlyLeadGenLimit, 'leads')} / month, ${n(p.maxLeadGenerators, p.maxLeadGenerators === 1 ? 'saved generator' : 'saved generators')}${p.leadGenAutoRun ? ', scheduled runs' : ''}`,
     `${n(p.dailyEmailLimit, 'emails')} / day`,
     `${n(p.monthlyAiMessages, 'AI messages')} / month`,
     n(p.maxSequences, p.maxSequences === 1 ? 'sequence' : 'sequences'),

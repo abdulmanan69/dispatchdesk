@@ -11,7 +11,7 @@ import { Card, QueryState, Badge, Button, Field, Input, Select, Switch, Textarea
 const LIMITS = [
   ['maxCarriers', 'Carrier records'], ['maxDiscoveryPerDay', 'FMCSA leads saved / day'], ['dailyEmailLimit', 'Emails / day'],
   ['monthlyAiMessages', 'AI messages / month'], ['maxSequences', 'Sequences'], ['maxAutomations', 'Automations'],
-  ['monthlyLeadGenLimit', 'Generated leads / month'], ['maxLeadGenerators', 'Lead generator profiles'],
+  ['monthlyLeadGenLimit', 'Generated leads / month'], ['maxLeadGenerators', 'Saved generators'],
 ];
 
 function PlanEditor({ plan, onClose }) {

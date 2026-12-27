@@ -144,7 +144,7 @@ const QUEUE_MORE = [
   { name: 'Osprey Ridge Carriers', meta: 'Fresno, CA · 9 trucks', tz: 'America/Los_Angeles', hue: 'purple', stage: 'Opportunity' },
 ];
 const DESK_NAV = [
-  ['Leads', [[Crosshair, 'Lead generator'], [Truck, 'Carrier list']]],
+  ['Leads', [[Crosshair, 'Find leads'], [Truck, 'Carrier list']]],
   ['Sales', [[ListOrdered, 'Pipeline'], [PhoneOutgoing, 'Power dialer', true], [Mail, 'Sequences'], [CalendarClock, 'Follow-ups']]],
   ['Dispatch', [[MapPinned, 'Fleet map'], [MapIcon, 'Market map']]],
 ];
@@ -267,7 +267,7 @@ export function WorkflowStrip() {
 /* ------------------------------------------------------------------ */
 
 export const FEATURES = [
-  { icon: Crosshair, hue: 'blue', title: 'Lead generator', scene: 'leads', text: 'Saved FMCSA Census searches that add fresh, scored carriers to your CRM, by hand or on a schedule.', to: '/features/lead-generator' },
+  { icon: Crosshair, hue: 'blue', title: 'Find leads', scene: 'leads', text: 'Search the public FMCSA Census and add fresh, scored carriers to your CRM, by hand or on a schedule.', to: '/features/lead-generator' },
   { icon: PhoneOutgoing, hue: 'green', title: 'Power dialer', scene: 'dialer', text: 'Work the queue with click-to-call through your own phone provider, scripts and ten outcome keys.', to: '/features/power-dialer' },
   { icon: ListOrdered, hue: 'purple', title: 'Sequences', scene: 'sequence', text: 'Call, email and text steps on a schedule. Emails send from your mailbox; texts wait for you.', to: '/features/sequences' },
   { icon: CalendarClock, hue: 'pink', title: 'Follow-ups', scene: 'followups', text: 'Overdue, today and upcoming in one place, with priorities, repeats, reminders and snooze.', to: '/features/follow-ups' },
@@ -557,7 +557,7 @@ export function CtaBand({ user }) {
       <div className="pub-cta relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-16 text-center sm:px-12">
         <LaneMap tone="dark" fit="cover" animate={false} className="pub-cta-map absolute inset-0 -z-10 h-full w-full" />
         <h2 className="relative text-[28px] font-medium tracking-[-0.02em] text-white sm:text-[36px]">Build your carrier list this afternoon</h2>
-        <p className="relative mx-auto mt-3 max-w-xl text-[17px] leading-7 text-white/85">Create a free account, run your first lead generator, and start calling with the phone service you already use.</p>
+        <p className="relative mx-auto mt-3 max-w-xl text-[17px] leading-7 text-white/85">Create a free account, find your first leads, and start calling with the phone service you already use.</p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Button size="lg" to={user ? '/app' : '/register'} className="!bg-white !text-[#0f0f10] hover:!bg-white/90">{user ? 'Open your desk' : 'Start free trial'}</Button>
           <Button size="lg" variant="secondary" to="/pricing" className="!border-white/20 !bg-white/5 !text-white hover:!bg-white/10">See pricing</Button>
