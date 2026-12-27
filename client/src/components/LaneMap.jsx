@@ -53,7 +53,7 @@ export default function LaneMap({ className, fit = 'contain', align = 'center', 
       const css = getComputedStyle(document.documentElement);
       const dark = tone === 'dark' || (tone !== 'light' && document.documentElement.classList.contains('dark'));
       ink = tone === 'dark' ? '#fafafa' : css.getPropertyValue('--fg').trim() || ink;
-      accent = dark ? '#2bb9a8' : '#0f7d73';
+      accent = css.getPropertyValue(dark ? '--color-brand-400' : '--color-brand-600').trim() || (dark ? '#2bb9a8' : '#0f7d73');
       dotAlpha = dark ? 0.3 : 0.24;
 
       const b = base.getContext('2d');
@@ -134,7 +134,7 @@ export default function LaneMap({ className, fit = 'contain', align = 'center', 
     const resize = new ResizeObserver(build);
     resize.observe(canvas);
     const theme = new MutationObserver(build);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-accent'] });
     let seen;
     if (!still) {
       if (typeof IntersectionObserver !== 'undefined') {

@@ -36,7 +36,7 @@
   --muted: #55555d;
   --line: color-mix(in srgb, #18181b 14%, transparent);
   --line-strong: color-mix(in srgb, #18181b 24%, transparent);
-  --ring: #0f7d73;
+  --ring: var(--color-brand-600);
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.09);
   /* Categorical palette: each hue carries a meaning (nav group, stage, series, type). */
   --c-blue: #2563eb;   --c-blue-soft: #dbeafe;
@@ -62,7 +62,7 @@
   --muted: #a1a1aa;
   --line: color-mix(in srgb, #fafafa 10%, transparent);
   --line-strong: color-mix(in srgb, #fafafa 18%, transparent);
-  --ring: #2bb9a8;
+  --ring: var(--color-brand-400);
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.4);
   --c-blue: #60a5fa;   --c-blue-soft: color-mix(in srgb, #3b82f6 22%, transparent);
   --c-green: #4ade80;  --c-green-soft: color-mix(in srgb, #22c55e 20%, transparent);
@@ -100,6 +100,25 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-float: var(--shadow-float);
 }
+
+/* Appearance (Settings, Appearance; context/theme.js). Each choice is an attribute on <html>, set only inside the
+   signed-in app. Accent: the brand ramp is swapped as a whole, so buttons, links, focus rings, the ambient light and
+   the illustrations follow it. On every ramp white text on the 600 step passes 4.5:1. */
+html[data-accent="blue"] { --color-brand-50: #eff6ff; --color-brand-100: #dbeafe; --color-brand-200: #bfdbfe; --color-brand-300: #93c5fd; --color-brand-400: #60a5fa; --color-brand-500: #3b82f6; --color-brand-600: #2563eb; --color-brand-700: #1d4ed8; --color-brand-800: #1e40af; --color-brand-900: #1e3a8a; }
+html[data-accent="violet"] { --color-brand-50: #f5f3ff; --color-brand-100: #ede9fe; --color-brand-200: #ddd6fe; --color-brand-300: #c4b5fd; --color-brand-400: #a78bfa; --color-brand-500: #8b5cf6; --color-brand-600: #7c3aed; --color-brand-700: #6d28d9; --color-brand-800: #5b21b6; --color-brand-900: #4c1d95; }
+html[data-accent="pink"] { --color-brand-50: #fdf2f8; --color-brand-100: #fce7f3; --color-brand-200: #fbcfe8; --color-brand-300: #f9a8d4; --color-brand-400: #ec4899; --color-brand-500: #db2777; --color-brand-600: #be185d; --color-brand-700: #9d174d; --color-brand-800: #831843; --color-brand-900: #6b1238; }
+html[data-accent="orange"] { --color-brand-50: #fff7ed; --color-brand-100: #ffedd5; --color-brand-200: #fed7aa; --color-brand-300: #fdba74; --color-brand-400: #f97316; --color-brand-500: #ea580c; --color-brand-600: #c2410c; --color-brand-700: #9a3412; --color-brand-800: #7c2d12; --color-brand-900: #6b2710; }
+html[data-accent="green"] { --color-brand-50: #f0fdf4; --color-brand-100: #dcfce7; --color-brand-200: #bbf7d0; --color-brand-300: #86efac; --color-brand-400: #22c55e; --color-brand-500: #16a34a; --color-brand-600: #15803d; --color-brand-700: #166534; --color-brand-800: #14532d; --color-brand-900: #0f3f22; }
+/* Background: a softer ambient light, or none with solid cards. */
+html[data-bg="soft"] { --ambient-a: 14%; --ambient-b: 9%; --ambient-c: 8%; --glass-card: 72%; }
+html[data-bg="soft"].dark { --ambient-a: 15%; --ambient-b: 7%; --ambient-c: 8%; --glass-card: 62%; }
+html[data-bg="plain"], html[data-bg="plain"].dark { --ambient-a: 0%; --ambient-b: 0%; --ambient-c: 0%; --glass-card: 100%; --glass-float: 100%; --glass-sheen: transparent; }
+/* Text size: the app is sized in rem, so the whole interface scales with the root. */
+html[data-size="small"] { font-size: 15px; }
+html[data-size="large"] { font-size: 17px; }
+/* Reduce motion: the same rule as the system setting further down. */
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+html[data-motion="reduce"] :is(.dd-road, .dd-bob, .dd-float) { animation: none; }
 
 html, body, #root { height: 100%; }
 body {

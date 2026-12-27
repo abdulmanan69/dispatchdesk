@@ -23,6 +23,11 @@ r.patch('/', requireAuth, ah(async (req, res) => {
     bio: optStr(1000),
     timezone: z.string().refine(validTz, 'Unknown time zone').optional(),
     theme: z.enum(['light', 'dark', 'system']).optional(),
+    // Appearance (Settings, Appearance). The browser extension reads theme and accent from GET /api/auth/me.
+    accent: z.enum(['teal', 'blue', 'violet', 'pink', 'orange', 'green']).optional(),
+    appBackground: z.enum(['glow', 'soft', 'plain']).optional(),
+    textSize: z.enum(['small', 'default', 'large']).optional(),
+    reduceMotion: z.boolean().optional(),
     emailSignature: optStr(2000),
     // Postal address printed in the footer of every email (CAN-SPAM). Blank clears it.
     mailingAddress: optStr(300),

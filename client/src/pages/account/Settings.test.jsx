@@ -119,3 +119,60 @@ describe('Settings, notifications tab', () => {
     expect(screen.getByText('Turn on push notifications above to choose what is sent.')).toBeInTheDocument();
   });
 });
+
+describe('Settings, appearance tab', () => {
+  const renderAppearance = () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+      <QueryClientProvider client={qc}>
+        <ToastProvider>
+          <ConfirmProvider>
+            <MemoryRouter initialEntries={['/app/settings?tab=appearance']}><Settings /></MemoryRouter>
+          </ConfirmProvider>
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+  };
+  const root = document.documentElement;
+
+  it('shows the saved choices and the defaults for an account without them', () => {
+    h.user = { ...baseUser, accent: 'violet' };
+    renderAppearance();
+    expect(screen.getByRole('radio', { name: /Light/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Violet' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /Glow/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /Default/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('switch', { name: 'Reduce motion' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('applies and saves each choice', async () => {
+    renderAppearance();
+    fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
+    expect(root).toHaveAttribute('data-accent', 'blue');
+    await waitFor(() => expect(h.patch).toHaveBeenCalledWith('/api/profile', { accent: 'blue' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Plain/ }));
+    expect(root).toHaveAttribute('data-bg', 'plain');
+    fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
+    expect(root).toHaveAttribute('data-size', 'large');
+    fireEvent.click(screen.getByRole('switch', { name: 'Reduce motion' }));
+    expect(root).toHaveAttribute('data-motion', 'reduce');
+    fireEvent.click(screen.getByRole('radio', { name: /Dark/ }));
+    expect(root).toHaveClass('dark');
+    await waitFor(() => expect(h.patch).toHaveBeenCalledWith('/api/profile', { theme: 'dark' }));
+    await waitFor(() => expect(h.setUser).toHaveBeenCalled());
+  });
+
+  it('resets to the defaults', async () => {
+    h.user = { ...baseUser, theme: 'dark', accent: 'pink', appBackground: 'soft', textSize: 'small', reduceMotion: true };
+    renderAppearance();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+    await waitFor(() => expect(h.patch).toHaveBeenCalledWith('/api/profile', { theme: 'system', accent: 'teal', appBackground: 'glow', textSize: 'default', reduceMotion: false }));
+    for (const name of ['data-accent', 'data-bg', 'data-size', 'data-motion']) expect(root).not.toHaveAttribute(name);
+  });
+
+  it('keeps Reset to defaults off when nothing was changed', () => {
+    h.user = { ...baseUser, theme: 'system' };
+    renderAppearance();
+    expect(screen.getByRole('button', { name: 'Reset to defaults' })).toBeDisabled();
+  });
+});

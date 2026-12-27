@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSite } from '../lib/site.js';
-import { applyTheme, storedTheme } from '../context/theme.js';
+import { applyTheme, storedTheme, applyLook, clearLook } from '../context/theme.js';
 import { sharedQueryFn } from '../context/tabSync.js';
 import { promptInstall, registerServiceWorker, useInstallPrompt } from '../context/pwa.js';
 import { syncPushSubscription } from '../context/push.js';
@@ -609,6 +609,14 @@ export default function AppLayout() {
   const location = useLocation();
   useEffect(() => setMobileOpen(false), [location.pathname]);
   useShellEffects(user?.id);
+  // The account's accent, background, text size and motion apply inside the signed-in app only.
+  const signedIn = !!user;
+  const { accent, appBackground, textSize, reduceMotion } = user || {};
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    applyLook({ accent, appBackground, textSize, reduceMotion });
+    return clearLook;
+  }, [signedIn, accent, appBackground, textSize, reduceMotion]);
 
   if (loading) {
     return connection ? <ConnectionNotice connection={connection} retryNow={retryNow} block /> : <Loading label="Loading your workspace…" className="h-full" size="lg" />;

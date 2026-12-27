@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api.js';
-import { applyTheme } from './theme.js';
+import { applyTheme, saveLook } from './theme.js';
 import { onTabMessage, postTabMessage, clearShared } from './tabSync.js';
 import { disablePush } from './push.js';
 
@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
       attempt.current = 0;
       setConnection(null);
       setUser(u || null);
-      if (u) applyTheme(u.theme);
+      if (u) { applyTheme(u.theme); saveLook(u); }
       return u || null;
     } catch (err) {
       if (!isTransient(err)) {
@@ -85,7 +85,7 @@ export function AuthProvider({ children }) {
     loading: user === undefined,
     connection,
     retryNow,
-    setUser: (u) => { setUser(u); if (u) applyTheme(u.theme); },
+    setUser: (u) => { setUser(u); if (u) { applyTheme(u.theme); saveLook(u); } },
     refresh,
     can: (perm) => !!user?.permissions?.includes(perm),
     async login(email, password) {
@@ -94,6 +94,7 @@ export function AuthProvider({ children }) {
       clearShared();
       setUser(u);
       applyTheme(u.theme);
+      saveLook(u);
       postTabMessage({ type: 'login', userId: u.id });
       return u;
     },

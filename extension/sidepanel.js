@@ -1,6 +1,7 @@
 // Side panel: the call companion. Shows the current carrier, dials on click, and logs the outcome.
 import { api, dial, getConfig, prettyPhone, CALL_OUTCOMES, outcomeKey, label, dropdown, chips, isOutsideHours, askCallAnyway } from './lib.js';
 import { STATE_TZ, localInfo } from './zones.js';
+import { saveLook, watchLook } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { queue: [], index: 0, focus: null, carrier: null, reason: '', attemptId: null, outcome: '', saving: false, scripts: [], user: null };
@@ -258,6 +259,7 @@ async function init() {
   try {
     const me = await api('GET', '/api/auth/me');
     state.user = me.user;
+    saveLook(me.user);
     $('status').textContent = me.user.name;
     $('status').dataset.tone = 'ok';
   } catch (err) {
@@ -280,4 +282,5 @@ async function init() {
   setInterval(() => { if (state.carrier) { const i = localInfo(tzOf(state.carrier)); $('c-time').textContent = i.time; $('c-window').textContent = i.text; } }, 30000);
 }
 
+watchLook({ poll: true });
 init();

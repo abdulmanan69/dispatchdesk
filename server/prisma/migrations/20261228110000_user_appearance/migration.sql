@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "accent" TEXT NOT NULL DEFAULT 'teal';
+ALTER TABLE "User" ADD COLUMN "appBackground" TEXT NOT NULL DEFAULT 'glow';
+ALTER TABLE "User" ADD COLUMN "textSize" TEXT NOT NULL DEFAULT 'default';
+ALTER TABLE "User" ADD COLUMN "reduceMotion" BOOLEAN NOT NULL DEFAULT false;

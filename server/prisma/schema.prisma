@@ -51,6 +51,10 @@ model User {
   status            String    @default("active") // active | suspended
   emailVerifiedAt   DateTime?
   theme             String    @default("system") // light | dark | system
+  accent            String    @default("teal") // teal | blue | violet | pink | orange | green
+  appBackground     String    @default("glow") // glow | soft | plain
+  textSize          String    @default("default") // small | default | large
+  reduceMotion      Boolean   @default(false)
   timezone          String    @default("America/Chicago")
   emailSignature    String?
   mailingAddress    String? // physical postal address printed in the email footer (CAN-SPAM)

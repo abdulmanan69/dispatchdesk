@@ -413,9 +413,9 @@ export const ARTICLES = [
     slug: 'how-to-use-settings',
     group: 'account',
     title: 'How to set up your account in Settings',
-    description: 'A tour of every Settings tab in DispatchDesk: profile, security, theme, notifications, calendar, calling, email signature, AI key, and your data.',
+    description: 'A tour of every Settings tab in DispatchDesk: profile, security, appearance, notifications, calendar, calling, email signature, AI key, and your data.',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-27',
     appPath: '/app/settings',
     appLabel: 'Open Settings',
     intro: 'Settings is where you set up your own account: your name and company, how you get notified, how calls are placed, your email signature and more. This guide walks through each tab and links to the guides that go deeper.',
@@ -467,10 +467,19 @@ export const ARTICLES = [
         ],
       },
       {
-        title: 'Pick a theme',
+        title: 'Choose how the app looks',
         body: [
-          { p: 'On the **Appearance** tab, click **Light**, **Dark** or **Match system** (marked). The choice is saved the moment you click. **Match system** follows the light or dark setting of your computer or phone.' },
-          { img: img('how-to-use-settings', '05-appearance.jpg', 1280, 238, 'The Appearance tab with the three theme choices Light, Dark and Match system marked') },
+          { p: 'Open the **Appearance** tab. Every choice is saved the moment you click, and it follows your account to every device.' },
+          { img: img('how-to-use-settings', '05-appearance.jpg', 1280, 1143, 'The Appearance tab with Theme, Accent color, Background, Text size, Motion and Reset to defaults marked 1 to 6') },
+          { ul: [
+            '**Theme** (1): click **Light**, **Dark** or **Match system**. **Match system** follows the light or dark setting of your computer or phone.',
+            '**Accent color** (2): click **Teal**, **Blue**, **Violet**, **Pink**, **Orange** or **Green**. It is the color of buttons, links, selected items and the light behind the app.',
+            '**Background** (3): **Glow** shows colored light behind glass cards. **Soft** shows a fainter light. **Plain** shows no light and solid cards.',
+            '**Text size** (4): **Small**, **Default** or **Large** makes text, buttons and spacing in the app smaller or larger.',
+            '**Motion** (5): turn on **Reduce motion** to turn off page and menu animations in the app.',
+            '**Reset to defaults** (6) puts every choice back to how a new account starts.',
+          ] },
+          { p: 'The accent color, background, text size and motion apply inside the app after you sign in. The browser extension uses your theme and your accent color.' },
         ],
       },
       {
@@ -949,6 +958,7 @@ export const ARTICLES = [
     ],
     goodToKnow: [
       'Calls you log in the call panel are saved on the carrier, the same way as calls you log in the app.',
+      'The extension uses the theme and the accent color you chose in **Settings** on the **Appearance** tab. After you change them in the app, the call panel follows within about a minute.',
       'If you call a number that is not in your carrier list, the panel cannot log it. Add the carrier first, then log the call.',
       'The extension works only while its token is active. If it says **Not connected**, open its settings and paste a new token.',
       'Adding a carrier from the extension counts toward your plan like saving a lead in the app.',

@@ -52,6 +52,13 @@ The popup lists six US time zones (Eastern, Central, Mountain, Pacific, Alaska, 
 - Click a state for its name, zone, local time and calling window.
 - The clocks come from the browser. Nothing is sent to a server.
 
+### Look
+
+The popup, the call panel and the settings page use the theme (light, dark or match system) and the accent color of
+your DispatchDesk account (Settings, Appearance). The extension reads them when it connects and each time the call
+panel comes back into view, so a change in the app shows in the panel within about a minute. Not connected: the device
+theme and the teal accent.
+
 ### Page scan and right-click
 
 - **Toolbar button:** lists the phone, USDOT and MC numbers on the current page.

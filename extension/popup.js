@@ -1,5 +1,6 @@
 import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, isOutsideHours, askCallAnyway } from './lib.js';
 import { ZONES, STATES, localInfo, clock } from './zones.js';
+import { saveLook, watchLook } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -267,6 +268,7 @@ async function init() {
   try {
     const me = await api('GET', '/api/auth/me');
     if (!me.user) throw new Error('Token not accepted');
+    saveLook(me.user);
     $('status').textContent = me.user.name;
     $('status').dataset.tone = 'ok';
   } catch (err) {
@@ -278,4 +280,5 @@ async function init() {
   scan();
 }
 
+watchLook();
 init();

@@ -1,4 +1,5 @@
 import { getConfig, chips } from './lib.js';
+import { saveLook, clearLook, refreshLook, watchLook } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,6 +52,7 @@ $('form').addEventListener('submit', async (e) => {
     const data = await res.json().catch(() => null);
     if (!res.ok || !data?.user) throw new Error(data?.error || `The server answered ${res.status}`);
     await chrome.storage.local.set({ appUrl: origin, token });
+    await saveLook(data.user);
     show(`Connected as ${data.user.name} (${data.user.email})`, 'ok');
   } catch (err) {
     show(`Could not connect: ${err.message}`, 'error');
@@ -61,8 +63,11 @@ $('form').addEventListener('submit', async (e) => {
 
 $('disconnect').addEventListener('click', async () => {
   await chrome.storage.local.remove(['token']);
+  await clearLook();
   $('token').value = '';
   show('Disconnected. The token is removed from this browser; revoke it in the app too.', 'info');
 });
 
+watchLook();
+refreshLook();
 init();

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Upload, Trash2, Sun, Moon, Monitor, Mail, Bot, Radar, BellRing, Smartphone, Send, Copy, CalendarDays, RefreshCw, ExternalLink, Share, ShieldAlert, FileImage, ImagePlus } from 'lucide-react';
+import { Download, Upload, Trash2, Sun, Moon, Monitor, Mail, Bot, Radar, BellRing, Smartphone, Send, Copy, CalendarDays, RefreshCw, ExternalLink, Share, ShieldAlert, FileImage, ImagePlus, Check } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation, errorToast } from '../../lib/hooks.js';
 import { dateTime, plural, relative } from '../../lib/format.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { Modal, useConfirm } from '../../components/Modal.jsx';
-import { applyTheme } from '../../context/theme.js';
+import { applyTheme, applyLook, lookOf, ACCENTS, DEFAULT_LOOK } from '../../context/theme.js';
 import { Card, PageHeader, Tabs, Field, Input, Textarea, Select, Button, Switch, Checkbox, Avatar, Badge, QueryState, IconButton, Spinner, cx } from '../../components/ui.jsx';
 import MailingAddressField from '../../components/email/MailingAddressField.jsx';
 import { pushSupport, enablePush, disablePush, currentSubscription, thisDeviceId, deviceLabel } from '../../context/push.js';
@@ -209,26 +209,161 @@ function InvoiceBranding() {
   );
 }
 
+// Small drawing of the app (sidebar, top bar, two cards) for the appearance choices. Colors are fixed per mode so a
+// tile shows its own theme whatever the current one is; the accent follows the current accent color.
+const MINI = {
+  light: { page: '#f4f4f5', side: '#e9e9ec', card: '#ffffff', ink: '#c4c4cb', line: 'rgba(24,24,27,0.14)' },
+  dark: { page: '#141415', side: '#0f0f10', card: '#232325', ink: '#4a4a52', line: 'rgba(250,250,250,0.12)' },
+};
+function MiniApp({ mode, glow = 'glow', className }) {
+  const c = MINI[mode];
+  const light = glow === 'glow' ? (mode === 'dark' ? 46 : 40) : glow === 'soft' ? 18 : 0;
+  const page = light
+    ? `radial-gradient(90% 90% at 100% 0%, color-mix(in srgb, var(--color-brand-500) ${light}%, transparent), transparent 70%), radial-gradient(70% 80% at 0% 100%, color-mix(in srgb, var(--color-signal-500) ${Math.round(light * 0.6)}%, transparent), transparent 70%), ${c.page}`
+    : c.page;
+  const card = glow === 'plain' ? c.card : `color-mix(in srgb, ${c.card} ${glow === 'soft' ? 82 : 62}%, transparent)`;
+  return (
+    <div aria-hidden className={cx('flex h-full w-full overflow-hidden', className)} style={{ background: page }}>
+      <div className="flex w-[22%] flex-col gap-1 p-1.5" style={{ background: glow === 'plain' ? c.side : `color-mix(in srgb, ${c.side} 70%, transparent)`, borderRight: `1px solid ${c.line}` }}>
+        <span className="h-1.5 w-3/4 rounded-full bg-brand-600" />
+        {[0, 1, 2].map((i) => <span key={i} className="h-1 rounded-full" style={{ background: c.ink, width: `${85 - i * 15}%` }} />)}
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 p-1.5">
+        <div className="flex items-center justify-between">
+          <span className="h-1.5 w-1/3 rounded-full" style={{ background: c.ink }} />
+          <span className="h-2.5 w-6 rounded-[3px] bg-brand-600" />
+        </div>
+        <div className="grid flex-1 grid-cols-2 gap-1.5">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex flex-col gap-1 rounded-[5px] p-1.5" style={{ background: card, border: `1px solid ${c.line}` }}>
+              <span className="h-1 w-2/3 rounded-full" style={{ background: c.ink }} />
+              <span className="h-1 w-1/2 rounded-full" style={{ background: c.ink }} />
+              <span className="mt-auto h-1 w-1/3 rounded-full bg-brand-500" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChoiceTile({ selected, onClick, label, hint, children }) {
+  return (
+    <button type="button" role="radio" aria-checked={selected} onClick={onClick}
+      className={cx('group flex flex-col overflow-hidden rounded-xl border text-left transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+        selected ? 'border-brand-500 ring-2 ring-brand-500/35' : 'border-line hover:border-line-strong')}>
+      <div className="relative h-24 w-full shrink-0 border-b border-line">{children}</div>
+      <div className="flex w-full flex-1 items-start justify-between gap-2 bg-surface px-3 py-2.5">
+        <div className="min-w-0">
+          <div className="text-sm font-medium">{label}</div>
+          {hint && <div className="text-xs text-muted">{hint}</div>}
+        </div>
+        <span className={cx('mt-0.5 grid size-4 shrink-0 place-content-center rounded-full border', selected ? 'border-brand-600 bg-brand-600 text-white' : 'border-line-strong')}>
+          {selected && <Check className="size-3" strokeWidth={3} aria-hidden />}
+        </span>
+      </div>
+    </button>
+  );
+}
+
 function Appearance() {
   const { user } = useAuth();
-  const save = useSaveProfile('Theme saved');
-  const options = [
+  const save = useSaveProfile('Appearance saved');
+  const look = lookOf(user);
+  const dark = document.documentElement.classList.contains('dark');
+  const mode = dark ? 'dark' : 'light';
+  // Show the change at once; the saved account then confirms it (AuthContext and AppLayout apply what the server returns).
+  const set = (patch) => {
+    if (patch.theme) applyTheme(patch.theme);
+    applyLook({ ...look, ...patch });
+    save.mutate(patch, { onError: () => { applyTheme(user.theme); applyLook(look); } });
+  };
+  const themes = [
     { value: 'light', label: 'Light', icon: Sun },
     { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'Match system', icon: Monitor },
+    { value: 'system', label: 'Match system', icon: Monitor, hint: 'Follows your device' },
   ];
+  const backgrounds = [
+    { value: 'glow', label: 'Glow', hint: 'Colored light behind glass cards' },
+    { value: 'soft', label: 'Soft', hint: 'A fainter light' },
+    { value: 'plain', label: 'Plain', hint: 'No light, solid cards' },
+  ];
+  const sizes = [
+    { value: 'small', label: 'Small', px: 13 },
+    { value: 'default', label: 'Default', px: 15 },
+    { value: 'large', label: 'Large', px: 17 },
+  ];
+  const changed = user.theme !== 'system' || Object.keys(DEFAULT_LOOK).some((k) => look[k] !== DEFAULT_LOOK[k]);
   return (
-    <Card title="Theme">
-      <div className="grid max-w-xl gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Theme">
-        {options.map((o) => (
-          <button key={o.value} type="button" role="radio" aria-checked={user.theme === o.value}
-            onClick={() => { applyTheme(o.value); save.mutate({ theme: o.value }); }}
-            className={cx('flex flex-col items-center gap-2 rounded-lg border p-4 text-sm', user.theme === o.value ? 'border-brand-500 ring-1 ring-brand-500' : 'border-line hover:bg-surface-2')}>
-            <o.icon className="size-5" aria-hidden />{o.label}
-          </button>
-        ))}
+    <div className="space-y-5">
+      <Card title="Theme">
+        <div className="grid max-w-3xl gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Theme">
+          {themes.map((o) => (
+            <ChoiceTile key={o.value} selected={user.theme === o.value} onClick={() => set({ theme: o.value })} hint={o.hint}
+              label={<span className="inline-flex items-center gap-1.5"><o.icon className="size-4 text-muted" aria-hidden />{o.label}</span>}>
+              {o.value === 'system' ? (
+                <>
+                  <MiniApp mode="light" glow={look.appBackground} className="absolute inset-0" />
+                  <div className="absolute inset-0" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }}><MiniApp mode="dark" glow={look.appBackground} /></div>
+                </>
+              ) : <MiniApp mode={o.value} glow={look.appBackground} />}
+            </ChoiceTile>
+          ))}
+        </div>
+      </Card>
+
+      <Card title="Accent color">
+        <p className="mb-3 max-w-2xl text-sm text-muted">The color of buttons, links, selected items and the light behind the app.</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Accent color">
+          {ACCENTS.map((a) => (
+            <button key={a.value} type="button" role="radio" aria-checked={look.accent === a.value} onClick={() => set({ accent: a.value })}
+              className={cx('flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                look.accent === a.value ? 'border-brand-500 bg-surface-2 font-medium ring-2 ring-brand-500/35' : 'border-line hover:border-line-strong hover:bg-surface-2')}>
+              <span className="grid size-6 place-content-center rounded-full text-white" style={{ background: a.swatch }}>
+                {look.accent === a.value && <Check className="size-3.5" strokeWidth={3} aria-hidden />}
+              </span>
+              {a.label}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card title="Background">
+        <div className="grid max-w-3xl gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Background">
+          {backgrounds.map((o) => (
+            <ChoiceTile key={o.value} selected={look.appBackground === o.value} onClick={() => set({ appBackground: o.value })} label={o.label} hint={o.hint}>
+              <MiniApp mode={mode} glow={o.value} />
+            </ChoiceTile>
+          ))}
+        </div>
+      </Card>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card title="Text size">
+          <div className="grid max-w-md grid-cols-3 gap-2" role="radiogroup" aria-label="Text size">
+            {sizes.map((o) => (
+              <button key={o.value} type="button" role="radio" aria-checked={look.textSize === o.value} onClick={() => set({ textSize: o.value })}
+                className={cx('flex h-20 flex-col items-center justify-center gap-1 rounded-xl border transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                  look.textSize === o.value ? 'border-brand-500 bg-surface-2 ring-2 ring-brand-500/35' : 'border-line hover:border-line-strong hover:bg-surface-2')}>
+                <span className="font-medium leading-none" style={{ fontSize: o.px * 1.5 }} aria-hidden>Aa</span>
+                <span className="text-xs text-fg-2">{o.label}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-muted">Makes text, buttons and spacing in the app smaller or larger.</p>
+        </Card>
+
+        <Card title="Motion">
+          <Switch checked={look.reduceMotion} onChange={(v) => set({ reduceMotion: v })} label="Reduce motion" />
+          <p className="mt-3 text-xs text-muted">Turns off page and menu animations in the app. If your device already asks for reduced motion, they are off either way.</p>
+        </Card>
       </div>
-    </Card>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">Your choices are saved to your account and follow you to every device. The browser extension uses your theme and accent color.</p>
+        <Button variant="secondary" size="sm" icon={RefreshCw} disabled={!changed || save.isPending} onClick={() => set({ theme: 'system', ...DEFAULT_LOOK })}>Reset to defaults</Button>
+      </div>
+    </div>
   );
 }
 

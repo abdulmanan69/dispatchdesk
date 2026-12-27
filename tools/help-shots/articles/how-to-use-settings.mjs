@@ -58,9 +58,14 @@ await s.snap('04-security', { clip: await rect(s, card(page, 'Change password'),
 ] });
 
 await openTab('Appearance');
-const theme = card(page, 'Theme');
-await s.snap('05-appearance', { clip: theme, pad: 18, marks: [
-  [null, theme.getByRole('radiogroup')],
+const reset = page.getByRole('button', { name: 'Reset to defaults' });
+await s.snap('05-appearance', { clip: card(page, 'Theme').locator('xpath=..'), pad: 18, marks: [
+  [1, page.getByRole('radiogroup', { name: 'Theme' })],
+  [2, page.getByRole('radiogroup', { name: 'Accent color' })],
+  [3, page.getByRole('radiogroup', { name: 'Background' })],
+  [4, page.getByRole('radiogroup', { name: 'Text size' })],
+  [5, page.getByRole('switch', { name: 'Reduce motion' })],
+  [6, reset],
 ] });
 
 await openTab('Notifications', 2600);

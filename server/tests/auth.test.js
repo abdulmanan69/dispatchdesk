@@ -99,6 +99,16 @@ describe('authentication', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('saves the appearance settings and rejects unknown values', async () => {
+    const { agent: a } = await registerUser();
+    const me = await a.get('/api/auth/me');
+    expect(me.body.user).toMatchObject({ accent: 'teal', appBackground: 'glow', textSize: 'default', reduceMotion: false });
+    const ok = await a.patch('/api/profile').send({ accent: 'violet', appBackground: 'plain', textSize: 'large', reduceMotion: true });
+    expect(ok.body.user).toMatchObject({ accent: 'violet', appBackground: 'plain', textSize: 'large', reduceMotion: true });
+    expect((await a.patch('/api/profile').send({ accent: 'gold' })).status).toBe(400);
+    expect((await a.patch('/api/profile').send({ textSize: 'huge' })).status).toBe(400);
+  });
+
   it('health endpoint reports database status', async () => {
     const a = await agent();
     const res = await a.get('/api/health');
