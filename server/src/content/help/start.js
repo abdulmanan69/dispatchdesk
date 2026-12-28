@@ -110,7 +110,7 @@ export const ARTICLES = [
             '**Sales**: Prospecting, Power dialer, Call scripts and Opportunities.',
             '**Dispatch**: Brokers, Fleet map, Loads, Invoices, Reports, Post trucks, Rate calculator and Dispatch tools.',
             '**Outreach**: Email, Templates, Automations and AI dispatcher.',
-            '**Grow**: Training, Community and Team.',
+            '**Grow**: Training and Community.',
             '**Account**: Billing, Settings and Browser extension.',
             '**Dial order** shows while a sequence has calls due. Its arrow hides or shows the list of who to call next.',
             'Four clocks show the time in the Pacific, Mountain, Central and Eastern zones. A colored dot means it is business hours there (weekdays, 8 AM to 7 PM), so you know who you can call now.',

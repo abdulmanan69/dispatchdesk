@@ -83,7 +83,7 @@ export const ARTICLES = [
           { img: img('plans-and-billing', '05-plan-features-and-buttons.jpg', 1160, 1226, 'The feature lists of two plan cards with the Current plan button and the Pay for Annual button marked') },
           { p: 'The **Teams** plan is paid per team member:' },
           { ol: [
-            'Teams adds sales and dispatcher roles, handing signed carriers to dispatch, and a manager overview.',
+            'Teams adds sales and dispatcher roles, permissions per role and member, handing signed carriers to dispatch, and a manager overview.',
             'Only the team owner sees **Pay for Teams**. Everyone else sees **Create a team first**, which opens the Team page.',
             'The line under the cards lists the ways you can pay. Plans start when the payment is confirmed, and they do not renew by themselves.',
           ] },

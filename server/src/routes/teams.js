@@ -7,7 +7,8 @@ import { randomToken, sha256 } from '../lib/crypto.js';
 import { audit } from '../lib/audit.js';
 import { logActivity, notify } from '../lib/activity.js';
 import { canViewTeam, loadCarrier, visibleMemberIds } from '../lib/access.js';
-import { AREAS, LEAD_AREA, MEMBER_ROLES, ROLE_AREAS, formatAreas, memberAreas } from '../lib/teamAreas.js';
+import { AREAS, LEAD_AREA, MEMBER_ROLES, ROLE_AREAS, formatAreas, memberAreas, parseAreas } from '../lib/teamAreas.js';
+import { PERM_KEYS, PERM_ROLES, DEFAULTS, rolePerms, formatRolePerms, memberPerms, memberOverrides, formatOverrides } from '../lib/teamPerms.js';
 import { assignHandoff, keepTeamWork, listHandoffs, queueHandoff } from '../services/teamHandoff.js';
 import { requireAuth, requirePermission, invalidateUserSessions, avatarUrl } from '../middleware/auth.js';
 import { invalidatePlans } from '../lib/plans.js';
@@ -77,11 +78,15 @@ async function stopCrossMemberWork(userId, otherIds) {
 const isLead = (m) => m.role === 'owner' || m.role === 'manager';
 /** The side a sales or dispatch team lead runs, or null. */
 const sideOf = (m) => LEAD_AREA[m.role] || null;
-/** Who hands signed carriers to dispatchers: the owner, managers and the dispatch team lead. */
-const canAssign = (m) => isLead(m) || m.role === 'dispatch_lead';
+/** Who hands signed carriers to dispatchers: the owner, managers and members with "Assign signed carriers". */
+const canAssign = (m) => memberPerms(m).assign;
+/** Who opens the Overview tab: the owner, managers and members with "See team numbers". */
+const canOverview = (m) => memberPerms(m).overview;
 /** Roles only the owner gives or takes away: managers and the two team leads. */
 const OWNER_GIVEN = ['manager', 'sales_lead', 'dispatch_lead'];
-const canManage = (m) => isLead(m) || m.canManageMembers;
+/** A request body's permission map: known permissions only, each optional. */
+const permMap = (value) => z.object(Object.fromEntries(PERM_KEYS.map((k) => [k, value.optional()]))).strict();
+const canManage = (m) => isLead(m) || memberPerms(m).manageMembers;
 
 function maskEmail(email) {
   const [local, domain] = String(email).split('@');
@@ -104,10 +109,12 @@ async function assertSeat(teamId, { includePending = false } = {}) {
   }
 }
 
-function serializeMember(m) {
+/** `team` is the member's team row: the role settings live on it. */
+function serializeMember(m, team = m.team) {
+  const perms = memberPerms({ ...m, team });
   return {
-    id: m.id, userId: m.userId, role: m.role, canViewTeamData: m.canViewTeamData, canManageMembers: m.canManageMembers, joinedAt: m.joinedAt,
-    areas: memberAreas(m),
+    id: m.id, userId: m.userId, role: m.role, canViewTeamData: perms.viewAll, canManageMembers: perms.manageMembers, joinedAt: m.joinedAt,
+    areas: memberAreas(m), perms, permOverrides: memberOverrides(m),
     name: m.user.name, email: m.user.email, lastLoginAt: m.user.lastLoginAt, platformRole: m.user.role?.name,
     avatarUrl: avatarUrl(m.user),
   };
@@ -153,15 +160,16 @@ r.get('/mine', ah(async (req, res) => {
     team: {
       id: m.team.id, name: m.team.name, ownerId: m.team.ownerId, leaderboardEnabled: m.team.leaderboardEnabled, managersSeeAll: m.team.managersSeeAll,
       membersSeeAll: m.team.membersSeeAll, handoffMode: m.team.handoffMode, keepWorkOnLeave: m.team.keepWorkOnLeave, createdAt: m.team.createdAt,
+      rolePerms: rolePerms(m.team), rolePermDefaults: DEFAULTS,
     },
     me: {
-      role: m.role, canViewTeamData: m.canViewTeamData, canManageMembers: m.canManageMembers, canManage: canManage(m), canViewTeam: canViewTeam({ teamMembership: m }),
-      isLead: isLead(m), leadArea: sideOf(m), canAssign: canAssign(m), areas: memberAreas(m),
+      role: m.role, canViewTeamData: memberPerms(m).viewAll, canManageMembers: memberPerms(m).manageMembers, canManage: canManage(m), canViewTeam: canViewTeam({ teamMembership: m }),
+      isLead: isLead(m), leadArea: sideOf(m), canAssign: canAssign(m), canOverview: canOverview(m), areas: memberAreas(m), perms: memberPerms(m),
       toAssign: canAssign(m) ? await prisma.carrier.count({ where: { handoffStatus: 'pending', ownerId: { in: members.map((x) => x.userId) } } }) : 0,
     },
     seats,
-    members: members.map(serializeMember),
-    invitations: invitations.map((i) => ({ id: i.id, email: i.email, role: i.role, status: i.expiresAt < new Date() ? 'expired' : i.status, expiresAt: i.expiresAt, invitedBy: i.invitedBy.name, createdAt: i.createdAt })),
+    members: members.map((x) => serializeMember(x, m.team)),
+    invitations: invitations.map((i) => ({ id: i.id, email: i.email, role: i.role, areas: i.areas != null ? parseAreas(i.areas) : (ROLE_AREAS[i.role] || [...AREAS]), status: i.expiresAt < new Date() ? 'expired' : i.status, expiresAt: i.expiresAt, invitedBy: i.invitedBy.name, createdAt: i.createdAt })),
   });
 }));
 
@@ -183,7 +191,13 @@ r.patch('/mine', ah(async (req, res) => {
   const body = parse(z.object({
     name: reqStr(80).optional(), leaderboardEnabled: z.boolean().optional(), managersSeeAll: z.boolean().optional(),
     membersSeeAll: z.boolean().optional(), handoffMode: z.enum(['manager', 'round_robin']).optional(), keepWorkOnLeave: z.boolean().optional(),
+    rolePerms: z.object(Object.fromEntries(PERM_ROLES.map((r) => [r, permMap(z.boolean()).optional()]))).strict().optional(),
   }), req.body);
+  if (body.rolePerms !== undefined) {
+    if (m.role !== 'owner') throw forbidden('Only the owner can change what each role may do');
+    // Roles left out keep their current settings.
+    body.rolePerms = formatRolePerms({ ...rolePerms(m.team), ...Object.fromEntries(Object.entries(body.rolePerms).map(([r, p]) => [r, { ...rolePerms(m.team)[r], ...p }])) });
+  }
   if ((body.managersSeeAll !== undefined || body.membersSeeAll !== undefined || body.keepWorkOnLeave !== undefined) && m.role !== 'owner') {
     throw forbidden('Only the owner can change who sees what and what happens to work when someone leaves');
   }
@@ -231,7 +245,9 @@ r.post('/transfer', ah(async (req, res) => {
 r.post('/invitations', ah(async (req, res) => {
   const m = await requireMembership(req);
   if (!canManage(m)) throw forbidden('You do not have permission to invite members');
-  const body = parse(z.object({ email: reqEmail, role: z.enum(MEMBER_ROLES).default('dispatcher') }), req.body);
+  const body = parse(z.object({ email: reqEmail, role: z.enum(MEMBER_ROLES).default('dispatcher'), areas: z.array(z.enum(AREAS)).max(AREAS.length).optional() }), req.body);
+  // Work areas for the new member: the role's own unless the inviter picked others (a manager uses everything).
+  const inviteAreas = body.areas !== undefined && body.role !== 'manager' && isLead(m) ? formatAreas(body.areas) : null;
   if (OWNER_GIVEN.includes(body.role) && m.role !== 'owner') throw forbidden('Only the owner can invite managers and team leads');
   const existingUser = await prisma.user.findUnique({ where: { email: body.email }, include: { teamMembership: true } });
   if (existingUser?.teamMembership?.teamId === m.teamId) throw conflict('That person is already a member of this team');
@@ -241,7 +257,7 @@ r.post('/invitations', ah(async (req, res) => {
 
   const token = randomToken(32);
   const inv = await prisma.invitation.create({
-    data: { teamId: m.teamId, email: body.email, role: body.role, tokenHash: sha256(token), invitedById: req.user.id, expiresAt: new Date(Date.now() + 7 * DAY) },
+    data: { teamId: m.teamId, email: body.email, role: body.role, areas: inviteAreas, tokenHash: sha256(token), invitedById: req.user.id, expiresAt: new Date(Date.now() + 7 * DAY) },
   });
   const link = `${config.appUrl}/invite/${token}`;
   const appName = await getSetting('app.name');
@@ -273,7 +289,7 @@ async function acceptInvitation(req, inv) {
   if (await myMembership(req.user.id)) throw conflict('You are already in a team. Leave it before joining another.');
   await assertSeat(inv.teamId);
   await prisma.$transaction([
-    prisma.teamMember.create({ data: { teamId: inv.teamId, userId: req.user.id, role: inv.role, canViewTeamData: inv.role === 'manager', areas: ROLE_AREAS[inv.role] ? formatAreas(ROLE_AREAS[inv.role]) : null } }),
+    prisma.teamMember.create({ data: { teamId: inv.teamId, userId: req.user.id, role: inv.role, canViewTeamData: inv.role === 'manager', areas: inv.role !== 'manager' && inv.areas != null ? formatAreas(parseAreas(inv.areas)) : ROLE_AREAS[inv.role] ? formatAreas(ROLE_AREAS[inv.role]) : null } }),
     prisma.invitation.update({ where: { id: inv.id }, data: { status: 'accepted', acceptedAt: new Date() } }),
     prisma.activity.updateMany({ where: { userId: req.user.id, teamId: null }, data: { teamId: inv.teamId } }),
   ]);
@@ -308,6 +324,8 @@ r.patch('/members/:userId', ah(async (req, res) => {
   const body = parse(z.object({
     role: z.enum(MEMBER_ROLES).optional(), canViewTeamData: z.boolean().optional(), canManageMembers: z.boolean().optional(),
     areas: z.array(z.enum(AREAS)).max(AREAS.length).optional(),
+    // Changes to the role's permissions for this member: true, false, or null to follow the role again.
+    perms: permMap(z.boolean().nullable()).optional(),
   }), req.body);
   const target = await prisma.teamMember.findFirst({ where: { teamId: m.teamId, userId: String(req.params.userId) } });
   if (!target) throw notFound('Member not found');
@@ -316,16 +334,32 @@ r.patch('/members/:userId', ah(async (req, res) => {
   // Managers move people between sales and dispatch and set their work areas; making or unmaking a manager or a
   // team lead, and member-management rights, stay with the owner.
   const managerChange = body.role !== undefined && (OWNER_GIVEN.includes(body.role) || OWNER_GIVEN.includes(target.role)) && body.role !== target.role;
-  if ((managerChange || body.canManageMembers !== undefined) && m.role !== 'owner') throw forbidden('Only the owner can make or remove managers and team leads and change member-management rights');
-  if ((body.role !== undefined || body.areas !== undefined) && !isLead(m)) throw forbidden('Only the team owner or a manager can change roles and work areas');
+  if ((managerChange || body.canManageMembers !== undefined || (body.perms && 'manageMembers' in body.perms)) && m.role !== 'owner') throw forbidden('Only the owner can make or remove managers and team leads and change member-management rights');
+  if ((body.role !== undefined || body.areas !== undefined || body.perms !== undefined) && !isLead(m)) throw forbidden('Only the team owner or a manager can change roles, work areas and permissions');
+  if (body.perms !== undefined) {
+    if (target.role === 'manager') throw badRequest('A manager has every permission. Change their role to limit them.');
+    if (OWNER_GIVEN.includes(target.role) && m.role !== 'owner') throw forbidden('Only the owner can change a team lead\'s permissions');
+  }
   const data = { ...body };
   delete data.areas;
+  delete data.perms;
+  const roleChanged = body.role !== undefined && body.role !== target.role;
+  // A new role starts from that role's permissions; the two older switches write through to the same permissions.
+  const own = roleChanged ? {} : memberOverrides(target);
+  if (body.canViewTeamData !== undefined) delete own.viewAll;
+  if (body.canManageMembers !== undefined) delete own.manageMembers;
+  for (const [k, v] of Object.entries(body.perms || {})) {
+    if (v === null) delete own[k]; else own[k] = v;
+    if (k === 'viewAll') data.canViewTeamData = v === true;
+    if (k === 'manageMembers') data.canManageMembers = v === true;
+  }
+  if (roleChanged || body.perms !== undefined || body.canViewTeamData !== undefined || body.canManageMembers !== undefined) data.perms = formatOverrides(own);
   if (body.areas !== undefined) data.areas = formatAreas(body.areas);
   else if (body.role !== undefined && body.role !== target.role) data.areas = ROLE_AREAS[body.role] ? formatAreas(ROLE_AREAS[body.role]) : null;
   if (body.role === 'manager') data.canViewTeamData = true;
   const updated = await prisma.teamMember.update({ where: { id: target.id }, data, include: memberInclude });
   await audit(req, 'team.member_updated', { entityType: 'teamMember', entityId: target.id, details: body });
-  res.json({ member: serializeMember(updated) });
+  res.json({ member: serializeMember(updated, m.team) });
 }));
 
 r.delete('/members/:userId', ah(async (req, res) => {
@@ -368,7 +402,7 @@ r.delete('/members/:userId', ah(async (req, res) => {
 /** Team leads: carriers waiting for a dispatcher, the recently handed ones, and who can dispatch. */
 r.get('/handoffs', ah(async (req, res) => {
   const m = await requireMembership(req);
-  if (!canAssign(m)) throw forbidden('Only the team owner, a manager or the dispatch team lead sees the To assign list');
+  if (!canAssign(m)) throw forbidden('Only the team owner, a manager or a member with "Assign signed carriers" sees the To assign list');
   res.json({ ...(await listHandoffs(m.teamId)), handoffMode: m.team.handoffMode });
 }));
 
@@ -397,11 +431,12 @@ r.post('/handoffs/:carrierId/assign', ah(async (req, res) => {
 r.get('/overview', ah(async (req, res) => {
   const m = await requireMembership(req);
   const side = sideOf(m);
-  if (!isLead(m) && !side) throw forbidden('Only the team owner, a manager or a team lead sees the team overview');
+  if (!canOverview(m)) throw forbidden('Only the team owner, a manager or a member with "See team numbers" sees the team overview');
   const q = parse(z.object({ range: z.enum(['week', 'month']).default('week') }), req.query);
   const since = new Date(Date.now() - (q.range === 'week' ? 7 : 30) * DAY);
   // A sales or dispatch team lead gets the numbers of their own side only.
-  const only = side ? await visibleMemberIds({ id: req.user.id, teamMembership: m }) : null;
+  // Any other member with the permission gets the members whose records they can read.
+  const only = isLead(m) ? null : await visibleMemberIds({ id: req.user.id, teamMembership: m });
   const members = await prisma.teamMember.findMany({ where: { teamId: m.teamId, ...(only ? { userId: { in: only } } : {}) }, include: memberInclude, orderBy: { joinedAt: 'asc' } });
   const ids = members.map((x) => x.userId);
   const g = (rows, key) => Object.fromEntries(rows.map((x) => [x[key], x._count?._all ?? x._sum?.rateCents ?? 0]));
@@ -420,7 +455,7 @@ r.get('/overview', ah(async (req, res) => {
   ]);
   const maps = { handed: g(handed, 'soldById'), received: g(received, 'assignedToId'), signed: g(signed, 'soldById'), handling: g(handling, 'assignedToId'), loads: g(loads, 'ownerId'), revenue: g(revenue, 'ownerId') };
   const rows = members.map((x) => ({
-    ...serializeMember(x),
+    ...serializeMember(x, m.team),
     sales: { dials: metrics[x.userId].dials, added: metrics[x.userId].downloaded, inTouch: metrics[x.userId].inTouch, followUps: metrics[x.userId].followUps, signed: maps.signed[x.userId] || 0, handed: maps.handed[x.userId] || 0 },
     dispatch: { received: maps.received[x.userId] || 0, carriers: maps.handling[x.userId] || 0, loads: maps.loads[x.userId] || 0, revenueCents: maps.revenue[x.userId] || 0 },
   }));

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Users, UserPlus, Copy, Trash2, Crown, LogOut, Inbox, ArrowRight, ArrowLeftRight, PhoneCall, Truck, BadgeCheck, Package, DollarSign, UserRoundPlus } from 'lucide-react';
+import { Users, UserPlus, Copy, Trash2, Crown, LogOut, Inbox, ArrowRight, ArrowLeftRight, PhoneCall, Truck, BadgeCheck, Package, DollarSign, UserRoundPlus, Check, Minus, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation, formData } from '../../lib/hooks.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { useConfirm, Modal } from '../../components/Modal.jsx';
 import { date, relative, label, money, num } from '../../lib/format.js';
-import { AREAS, AREA_HELP, AREA_LABEL, OWNER_GIVEN, ROLE_LABEL, ROLE_PHRASE } from '../../lib/teamAreas.js';
+import { AREAS, AREA_HELP, AREA_LABEL, OWNER_GIVEN, PERMS, PERM_GROUPS, PERM_ROLES, ROLE_LABEL, ROLE_PHRASE } from '../../lib/teamAreas.js';
 import {
   Card, PageHeader, Tabs, Button, Input, Select, Field, Switch, Badge, Avatar, Loading, ErrorState, EmptyState, QueryState, Pagination, IconButton, StatCard, cx,
 } from '../../components/ui.jsx';
@@ -16,10 +16,13 @@ import Leaderboard, { MetricsTable } from '../../components/team/Leaderboard.jsx
 import { equipmentLabel } from '../../components/carriers/shared.jsx';
 
 const ROLE_COLOR = { owner: 'amber', manager: 'brand', sales_lead: 'blue', sales: 'blue', dispatch_lead: 'green', dispatcher: 'green' };
+/** The work areas a new member of each role starts with (server: ROLE_AREAS). */
+const ROLE_START_AREAS = { sales: ['sales'], sales_lead: ['sales'], dispatcher: ['dispatch'], dispatch_lead: ['dispatch'], manager: ['sales', 'dispatch'] };
 const ROLE_HELP = {
+  owner: 'Has every permission, pays for the team and decides what each role may do.',
   sales: 'Finds and signs carriers. Starts with the Leads & sales tools. Carriers they sign are handed to a dispatcher, even if you also give them the Dispatch tools.',
   dispatcher: 'Dispatches signed carriers. Starts with the Dispatch tools.',
-  manager: 'Sees the team, assigns carriers, and sets roles and tools.',
+  manager: 'Has every permission: sees the team, assigns carriers, and sets roles, tools and permissions.',
   sales_lead: 'Leads the salespeople. Sees and works the carriers of members who have the Leads & sales tools, and sees their numbers in Overview.',
   dispatch_lead: 'Leads the dispatchers. Hands signed carriers to dispatchers in To assign, sees and works the carriers of members who have the Dispatch tools, and sees their numbers in Overview.',
 };
@@ -85,7 +88,8 @@ function TeamView({ data }) {
   const tabs = [
     { value: 'members', label: 'Members', count: data.members.length },
     ...(me.canAssign ? [{ value: 'assign', label: 'To assign', count: me.toAssign || undefined }] : []),
-    ...(me.isLead || me.leadArea ? [{ value: 'overview', label: 'Overview' }] : []),
+    ...(me.canOverview ? [{ value: 'overview', label: 'Overview' }] : []),
+    ...(me.isLead ? [{ value: 'roles', label: 'Roles & permissions' }] : []),
     // The team board is for everyone only when the team shows it; the Leaderboard tab stays for a member's own numbers.
     ...(me.isLead || team.leaderboardEnabled ? [{ value: 'board', label: 'Team board' }] : []),
     { value: 'leaderboard', label: 'Leaderboard' },
@@ -109,6 +113,7 @@ function TeamView({ data }) {
       {tab === 'members' && <Members data={data} />}
       {tab === 'assign' && <ToAssign />}
       {tab === 'overview' && <Overview />}
+      {tab === 'roles' && <Roles data={data} />}
       {tab === 'board' && <Board />}
       {tab === 'leaderboard' && <Leaderboard hasTeam={me.isLead || team.leaderboardEnabled} />}
       {tab === 'activity' && <Activity />}
@@ -120,6 +125,7 @@ function TeamView({ data }) {
 /** The two work areas as toggle chips; owners and managers always have both. */
 function AreaChips({ member, editable, onChange }) {
   if (member.role === 'owner' || member.role === 'manager') return <span className="text-xs text-muted">All tools</span>;
+  if (!member.areas.length && !editable) return <span className="text-xs text-muted">No tools</span>;
   return (
     <div className="flex flex-wrap gap-1.5">
       {AREAS.map((a) => {
@@ -145,6 +151,9 @@ function Members({ data }) {
   const [lastInvite, setLastInvite] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [inviteRole, setInviteRole] = useState('sales');
+  const [inviteAreas, setInviteAreas] = useState(ROLE_START_AREAS.sales);
+  const [permsFor, setPermsFor] = useState(null);
+  const pickRole = (role) => { setInviteRole(role); setInviteAreas(ROLE_START_AREAS[role]); };
   const { me, team } = data;
   const inv = [['team']];
   const invite = useApiMutation((body) => api.post('/api/teams/invitations', body), {
@@ -162,16 +171,23 @@ function Members({ data }) {
     <div className="space-y-5">
       {me.canManage && (
         <Card title="Invite someone">
-          <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; invite.mutate({ ...formData(f), role: inviteRole }, { onSuccess: () => f.reset() }); }}>
+          <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; invite.mutate({ ...formData(f), role: inviteRole, ...(me.isLead && inviteRole !== 'manager' ? { areas: inviteAreas } : {}) }, { onSuccess: () => f.reset() }); }}>
             <Field label="Email" required><Input name="email" type="email" required placeholder="name@example.com" /></Field>
             <Field label="Role">
-              <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
+              <Select value={inviteRole} onChange={(e) => pickRole(e.target.value)}>
                 {roleOptions(isOwner)}
               </Select>
             </Field>
             <Button type="submit" icon={UserPlus} loading={invite.isPending}>Send invite</Button>
           </form>
-          <p className="mt-2 text-xs text-muted">{ROLE_HELP[inviteRole]} You can change roles and tools any time.</p>
+          {me.isLead && inviteRole !== 'manager' && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-[13px] font-medium">Works in</span>
+              <AreaChips member={{ role: inviteRole, areas: inviteAreas }} editable onChange={setInviteAreas} />
+              <span className="text-xs text-muted">Turn on both for someone who sells and dispatches.</span>
+            </div>
+          )}
+          <p className="mt-2 text-xs text-muted">{ROLE_HELP[inviteRole]} You can change roles, tools and permissions any time.</p>
           {lastInvite && (
             <div className="mt-3 rounded-md border border-line bg-surface-2 p-3 text-sm">
               <p>{lastInvite.emailSent ? `Email sent to ${lastInvite.invitation.email}. You can also share this link:` : `Email could not be sent (${lastInvite.emailError || 'platform email not configured'}). Share this link with ${lastInvite.invitation.email}:`}</p>
@@ -192,8 +208,7 @@ function Members({ data }) {
                 <th className="px-4 py-2 font-medium">Member</th>
                 <th className="px-3 py-2 font-medium">Role</th>
                 <th className="px-3 py-2 font-medium">Tools</th>
-                <th className="px-3 py-2 font-medium">Sees team data</th>
-                <th className="px-3 py-2 font-medium">Manages members</th>
+                <th className="px-3 py-2 font-medium">Permissions</th>
                 <th className="px-3 py-2 font-medium">Last login</th>
                 <th className="px-3 py-2" />
               </tr>
@@ -225,10 +240,14 @@ function Members({ data }) {
                       <AreaChips member={m} editable={me.isLead && !self} onChange={(areas) => update.mutate({ userId: m.userId, areas })} />
                     </td>
                     <td className="px-3 py-2.5">
-                      <Switch checked={locked || m.canViewTeamData || team.membersSeeAll} disabled={locked || team.membersSeeAll || !me.canManage || (self && !isOwner)} onChange={(v) => update.mutate({ userId: m.userId, canViewTeamData: v })} label={<span className="sr-only">Can view team data</span>} />
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <Switch checked={locked || m.canManageMembers} disabled={locked || !isOwner} onChange={(v) => update.mutate({ userId: m.userId, canManageMembers: v })} label={<span className="sr-only">Can manage members</span>} />
+                      {locked || m.role === 'manager' ? <span className="text-xs text-muted">Everything</span> : (() => {
+                        const changed = Object.keys(m.permOverrides || {}).length;
+                        const canEdit = me.isLead && !self && (isOwner || !OWNER_GIVEN.includes(m.role));
+                        const text = changed ? `${changed} changed for ${m.name.split(' ')[0]}` : `Same as ${ROLE_LABEL[m.role] || 'the role'}`;
+                        return canEdit
+                          ? <Button variant="secondary" size="sm" icon={SlidersHorizontal} aria-label={`Permissions for ${m.name}`} onClick={() => setPermsFor(m.userId)}>{changed ? `${changed} changed` : 'Permissions'}</Button>
+                          : <span className="text-xs text-muted">{text}</span>;
+                      })()}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-muted">{m.lastLoginAt ? relative(m.lastLoginAt) : 'never'}</td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -247,7 +266,8 @@ function Members({ data }) {
         </div>
         <div className="space-y-1 border-t border-line px-4 py-2 text-xs text-muted">
           <p><span className="font-medium text-fg-2">Tools:</span> {AREA_LABEL.sales} is {AREA_HELP.sales.toLowerCase()}. {AREA_LABEL.dispatch} is {AREA_HELP.dispatch.toLowerCase()}. Everyone keeps carrier pages, calling, notes, files, follow-ups and email.</p>
-          <p>Owners always see team data. A sales team lead sees the members who have {AREA_LABEL.sales}; a dispatch team lead sees the members who have {AREA_LABEL.dispatch}. {team.membersSeeAll ? 'Everyone sees all team carriers (Settings).' : 'Members see their own carriers and the ones assigned to them.'}</p>
+          <p><span className="font-medium text-fg-2">Permissions:</span> each role has its own (Roles &amp; permissions tab), and you can change them for one member here. The owner and managers can do everything.</p>
+          <p>A sales team lead sees the members who have {AREA_LABEL.sales}; a dispatch team lead sees the members who have {AREA_LABEL.dispatch}. {team.membersSeeAll ? 'Everyone sees all team carriers (Settings).' : 'Members see their own carriers and the ones assigned to them.'}</p>
         </div>
       </Card>
 
@@ -269,6 +289,119 @@ function Members({ data }) {
         </Card>
       )}
       {removing && <RemoveMember member={removing} data={data} onClose={() => setRemoving(null)} />}
+      {permsFor && data.members.some((x) => x.userId === permsFor) && (
+        <MemberPerms member={data.members.find((x) => x.userId === permsFor)} data={data} onClose={() => setPermsFor(null)} />
+      )}
+    </div>
+  );
+}
+
+/** What one member may do: the role's permissions, with switches to change them for this member only. */
+function MemberPerms({ member, data, onClose }) {
+  const { me, team } = data;
+  const isOwner = me.role === 'owner';
+  const update = useApiMutation((perms) => api.patch(`/api/teams/members/${member.userId}`, { perms }), { invalidate: [['team']] });
+  const overrides = member.permOverrides || {};
+  const changed = Object.keys(overrides).length;
+  return (
+    <Modal open onClose={onClose} title={`Permissions for ${member.name}`} size="lg"
+      footer={<>
+        {changed > 0 && <Button variant="ghost" icon={RotateCcw} loading={update.isPending} onClick={() => update.mutate(Object.fromEntries(Object.keys(overrides).map((k) => [k, null])))}>Same as {ROLE_LABEL[member.role]}</Button>}
+        <Button onClick={onClose}>Done</Button>
+      </>}>
+      <p className="text-sm text-fg-2">{member.name} is {ROLE_PHRASE[member.role] || label(member.role)}. A switch you change here applies to {member.name.split(' ')[0]} only; the rest follows the role.</p>
+      <div className="mt-4 space-y-5">
+        {PERM_GROUPS.map(([group, title]) => (
+          <section key={group} aria-label={title}>
+            <h3 className="text-[12px] font-medium text-muted">{title}</h3>
+            <ul className="mt-1.5 divide-y divide-line rounded-lg border border-line">
+              {Object.entries(PERMS).filter(([, p]) => p.group === group).map(([key, p]) => {
+                const noArea = p.area && !member.areas.includes(p.area);
+                const everyone = key === 'viewAll' && team.membersSeeAll;
+                const ownerOnly = key === 'manageMembers' && !isOwner;
+                const on = everyone || (!noArea && !!member.perms[key]);
+                return (
+                  <li key={key} className="flex items-center gap-3 px-3 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium">{p.label}{key in overrides && <Badge color="amber" className="ml-2">Changed</Badge>}</p>
+                      <p className="text-xs text-muted">{noArea ? `Needs the ${AREA_LABEL[p.area]} tools (Members, Tools).` : everyone ? 'On for everyone in Settings.' : ownerOnly ? 'Only the owner changes this one.' : p.help}</p>
+                    </div>
+                    <Switch checked={on} disabled={noArea || everyone || ownerOnly || update.isPending} onChange={(v) => update.mutate({ [key]: v })} label={<span className="sr-only">{p.label}</span>} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+/** What each role may do. The owner changes it; managers read it. */
+function Roles({ data }) {
+  const { team, me } = data;
+  const isOwner = me.role === 'owner';
+  const save = useApiMutation((rolePerms) => api.patch('/api/teams/mine', { rolePerms }), { invalidate: [['team']] });
+  const matrix = team.rolePerms;
+  const isDefault = PERM_ROLES.every((r) => Object.keys(PERMS).every((k) => matrix[r][k] === team.rolePermDefaults[r][k]));
+  const count = (role) => data.members.filter((m) => m.role === role).length;
+  const Fixed = () => <Check className="mx-auto size-4 text-c-green" aria-label="Always on" />;
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {['owner', 'manager', 'sales_lead', 'sales', 'dispatch_lead', 'dispatcher'].map((r) => (
+          <div key={r} className="rounded-xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between gap-2">
+              <Badge color={ROLE_COLOR[r]}>{r === 'owner' && <Crown className="size-3" />}{ROLE_LABEL[r]}</Badge>
+              <span className="text-xs text-muted">{count(r)} member{count(r) === 1 ? '' : 's'}</span>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-fg-2">{ROLE_HELP[r]}</p>
+          </div>
+        ))}
+      </div>
+      <Card title="What each role may do" bodyClass="p-0"
+        actions={isOwner && !isDefault && <Button variant="ghost" size="sm" icon={RotateCcw} loading={save.isPending} onClick={() => save.mutate(team.rolePermDefaults)}>Back to the defaults</Button>}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] text-sm">
+            <thead>
+              <tr className="border-b border-line text-[12px] text-muted">
+                <th className="px-4 py-2 text-left font-medium">Permission</th>
+                <th className="w-24 px-2 py-2 text-center font-medium">Owner</th>
+                <th className="w-24 px-2 py-2 text-center font-medium">Manager</th>
+                {PERM_ROLES.map((r) => <th key={r} className="w-28 px-2 py-2 text-center font-medium">{ROLE_LABEL[r]}</th>)}
+              </tr>
+            </thead>
+            {PERM_GROUPS.map(([group, title]) => (
+              <tbody key={group}>
+                <tr className="border-b border-line/70 bg-surface-2/60"><th colSpan={2 + PERM_ROLES.length + 1} className="px-4 py-1.5 text-left text-[12px] font-medium text-fg-2">{title}</th></tr>
+                {Object.entries(PERMS).filter(([, p]) => p.group === group).map(([key, p]) => (
+                  <tr key={key} className="border-b border-line/70 last:border-0">
+                    <td className="px-4 py-2.5">
+                      <p className="font-medium">{p.label}</p>
+                      <p className="text-xs text-muted">{p.help}{p.area ? `. Needs the ${AREA_LABEL[p.area]} tools.` : ''}</p>
+                    </td>
+                    <td className="px-2 py-2.5"><Fixed /></td>
+                    <td className="px-2 py-2.5"><Fixed /></td>
+                    {PERM_ROLES.map((r) => (
+                      <td key={r} className="px-2 py-2.5 text-center">
+                        {isOwner ? (
+                          <input type="checkbox" className="size-4 accent-brand-600" checked={!!matrix[r][key]} disabled={save.isPending}
+                            aria-label={`${p.label} for ${ROLE_LABEL[r]}`} onChange={(e) => save.mutate({ [r]: { [key]: e.target.checked } })} />
+                        ) : matrix[r][key] ? <Check className="mx-auto size-4 text-c-green" aria-label="On" /> : <Minus className="mx-auto size-4 text-muted" aria-label="Off" />}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+        <div className="space-y-1 border-t border-line px-4 py-2 text-xs text-muted">
+          <p>{isOwner ? 'A change is saved right away and applies to every member with that role.' : 'Only the owner changes what each role may do.'} To change one person, open Members and click Permissions in their row.</p>
+          <p>A team lead always sees and works the carriers of their own side. Everyone keeps carrier pages, calling, notes, files, follow-ups and email.</p>
+        </div>
+      </Card>
     </div>
   );
 }

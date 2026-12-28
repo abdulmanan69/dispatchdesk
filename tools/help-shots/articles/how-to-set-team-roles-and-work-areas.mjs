@@ -1,5 +1,5 @@
 // Help article "How to set roles and work areas for team members": screenshots from the batch demo copy.
-// Nothing is changed: the role list is opened and closed, and the menus of a sales member and a dispatcher are shown.
+// Nothing is changed: the role list and the permissions dialog are opened and closed, and the menus of a sales member and a dispatcher are shown.
 //   node tools/help-shots/articles/how-to-set-team-roles-and-work-areas.mjs <port> <raw dir>
 import { open } from '../lib.mjs';
 import { hideFab, cardOf } from './grow-util.mjs';
@@ -27,9 +27,28 @@ const fixtures = { '/api/auth/me': (j) => { if (j?.user) j.user.theme = 'light';
     [3, row('Marcus Hill').getByRole('button', { name: 'Leads & sales' }).locator('..')],
     [4, members.getByText(/^Tools:/).locator('..')],
   ] });
-  await s.snap('03-switches', { clip: members, marks: [
-    [1, [members.getByRole('columnheader', { name: 'Sees team data' }), row('Sam Ortiz').getByRole('switch').nth(0)]],
-    [2, [members.getByRole('columnheader', { name: 'Manages members' }), row('Sam Ortiz').getByRole('switch').nth(1)]],
+  // One member's permissions: the dialog is opened and closed, nothing is switched.
+  await s.snap('03-permissions-button', { clip: members, marks: [
+    [1, [members.getByRole('columnheader', { name: 'Permissions' }), row('Sam Ortiz').getByRole('button', { name: /Permissions for/ })]],
+    [2, row('Priya Shah').getByText('Everything')],
+  ] });
+  await row('Sam Ortiz').getByRole('button', { name: /Permissions for/ }).click(); await page.waitForTimeout(500);
+  const dialog = page.getByRole('dialog');
+  await s.snap('07-member-permissions', { clip: dialog, marks: [
+    [1, dialog.getByRole('region', { name: 'Tools' })],
+    [2, dialog.getByRole('region', { name: 'Carriers and data' })],
+    [3, dialog.getByRole('region', { name: 'Team', exact: true })],
+    [4, dialog.getByRole('button', { name: 'Done' })],
+  ] });
+  await dialog.getByRole('button', { name: 'Done' }).click(); await page.waitForTimeout(300);
+  // What each role may do.
+  await s.go('/app/team?tab=roles'); await hideFab(page);
+  const matrix = card('What each role may do');
+  await s.snap('08-roles', { clip: page.locator('main'), marks: [
+    [1, page.getByRole('tab', { name: 'Roles & permissions' })],
+    [2, matrix.getByRole('columnheader', { name: 'Owner' }).locator('..')],
+    [3, matrix.getByRole('checkbox', { name: 'Export to CSV for Sales' }).locator('..')],
+    [4, matrix.getByText(/To change one person/).locator('..')],
   ] });
   await s.close();
 }

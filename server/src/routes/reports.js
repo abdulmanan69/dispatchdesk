@@ -1,3 +1,4 @@
+import { assertTeamPerm } from '../lib/teamPerms.js';
 import { Router } from 'express';
 import { ah } from '../lib/errors.js';
 import { parse, z, optBool } from '../lib/validate.js';
@@ -63,6 +64,7 @@ r.get('/profit', ah(async (req, res) => {
 
 r.get('/profit.csv', ah(async (req, res) => {
   refuseApiToken(req, 'export reports');
+  assertTeamPerm(req.user, 'export');
   const report = await profitFor(req);
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Cache-Control', 'private, no-store');

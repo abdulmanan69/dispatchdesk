@@ -507,7 +507,7 @@ export function PricingTeaser({ user }) {
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-c-green" />{lim(p.limits.dailyEmailLimit)} emails a day</li>
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-c-green" />{lim(p.limits.monthlyAiMessages)} AI messages a month</li>
               {p.leadGenAutoRun && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-c-green" />Scheduled lead generation</li>}
-              {p.teamFeatures && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-c-green" />Sales and dispatch roles, handoffs, manager overview</li>}
+              {p.teamFeatures && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-c-green" />Roles and permissions, handoffs, manager overview</li>}
             </ul>
             <div className="mt-auto pt-6">
               <Button className="w-full" variant={hot ? 'primary' : 'secondary'} to={p.key === 'free' ? (user ? '/app' : '/register') : '/pricing'}>

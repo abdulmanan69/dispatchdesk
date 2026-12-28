@@ -1,3 +1,4 @@
+import { assertTeamPerm } from '../lib/teamPerms.js';
 import { Router } from 'express';
 import { stringify } from 'csv-stringify/sync';
 import { prisma } from '../db.js';
@@ -219,6 +220,7 @@ r.get('/', ah(async (req, res) => {
 
 r.get('/export.csv', ah(async (req, res) => {
   refuseApiToken(req, 'export invoices');
+  assertTeamPerm(req.user, 'export');
   const q = parse(z.object({
     status: z.enum(['issued', 'open', 'paid']).default('issued'),
     kind: z.enum(INVOICE_KINDS).optional(),

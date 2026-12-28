@@ -31,7 +31,7 @@ vi.mock('../../lib/api.js', () => ({
       return { items: [], rows: [], totals: {} };
     }),
     patch: vi.fn(async (url, body) => { calls.patch.push([url, body]); return { member: {} }; }),
-    post: vi.fn(async (url, body) => { calls.post.push([url, body]); return { carrier: { id: 'c1' } }; }),
+    post: vi.fn(async (url, body) => { calls.post.push([url, body]); return { carrier: { id: 'c1' }, invitation: { email: body?.email }, emailSent: true, inviteLink: 'https://example.test/invite/x' }; }),
     del: vi.fn(),
   },
 }));
@@ -88,5 +88,60 @@ describe('Team page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Remove Sales Sam' }));
     expect(await screen.findByText(/Give the carriers they added to/)).toBeInTheDocument();
     expect(screen.getByText(/Carriers they had before joining/)).toBeInTheDocument();
+  });
+});
+
+describe('Team permissions', () => {
+  const base = { leads: true, sequences: true, invoices: true, reports: true, viewAll: false, editAll: false, deleteCarriers: true, export: true, manageMembers: false, assign: false, overview: false };
+  const matrix = { sales_lead: { ...base, overview: true }, sales: { ...base }, dispatch_lead: { ...base, assign: true, overview: true }, dispatcher: { ...base } };
+
+  beforeEach(() => {
+    team.team.rolePerms = { ...matrix, sales: { ...base, export: false } };
+    team.team.rolePermDefaults = matrix;
+    team.me.canOverview = true;
+    team.members[1].perms = { ...base, export: false };
+    team.members[1].permOverrides = {};
+    team.members[2].perms = { ...base, assign: true };
+    team.members[2].permOverrides = { assign: true };
+  });
+
+  it('opens one member\'s permissions, changes one and puts the role back', async () => {
+    renderAt();
+    // A member with a change says so on the button; the owner has everything.
+    expect(await screen.findByRole('button', { name: 'Permissions for Dispatcher Dee' })).toHaveTextContent('1 changed');
+    expect(within(screen.getByText('Owner Olivia', { selector: 'p' }).closest('tr')).getByText('Everything')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for Sales Sam' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('switch', { name: 'Export to CSV' })).toHaveAttribute('aria-checked', 'false');
+    // Dispatch tools are off for a salesperson, so the dispatch permissions are locked.
+    expect(within(dialog).getByRole('switch', { name: 'Invoices' })).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole('switch', { name: 'See all team carriers' }));
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/members/u-sales', { perms: { viewAll: true } }]));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for Dispatcher Dee' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Same as Dispatcher' }));
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/members/u-disp', { perms: { assign: null } }]));
+  });
+
+  it('shows what each role may do and lets the owner change it', async () => {
+    renderAt('/app/team?tab=roles');
+    const box = await screen.findByRole('checkbox', { name: 'Export to CSV for Sales' });
+    expect(box).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Assign signed carriers for Dispatch team lead' })).toBeChecked();
+    fireEvent.click(box);
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/mine', { rolePerms: { sales: { export: true } } }]));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the defaults' }));
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/mine', { rolePerms: matrix }]));
+  });
+
+  it('sends the tools picked in the invite form', async () => {
+    renderAt();
+    fireEvent.change(await screen.findByLabelText(/Email/), { target: { value: 'both@example.test' } });
+    const form = screen.getByText('Works in').parentElement;
+    fireEvent.click(within(form).getByRole('button', { name: 'Dispatch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send invite' }));
+    await vi.waitFor(() => expect(calls.post).toContainEqual(['/api/teams/invitations', { email: 'both@example.test', role: 'sales', areas: ['sales', 'dispatch'] }]));
   });
 });

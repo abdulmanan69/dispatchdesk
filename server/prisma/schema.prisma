@@ -206,6 +206,9 @@ model Team {
   roundRobinLastId   String?
   // Work a member added while in the team stays with the team when they leave (handed to the owner or a member).
   keepWorkOnLeave    Boolean        @default(true)
+  // What each role may do, as JSON { role: { permission: true | false } }; a missing entry uses the default
+  // (lib/teamPerms.js). Only the owner changes it.
+  rolePerms          String?
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
   owner              User           @relation("TeamOwner", fields: [ownerId], references: [id])
@@ -230,6 +233,8 @@ model TeamMember {
   areas            String?
   canViewTeamData  Boolean  @default(false)
   canManageMembers Boolean  @default(false)
+  // Changes to the role's permissions for this member only, as JSON { permission: true | false }.
+  perms            String?
   joinedAt         DateTime @default(now())
   // Last time the member's open app asked for chat news: "online" and "last seen" in team chat, and the moment a
   // message counts as delivered to them.
@@ -314,6 +319,8 @@ model Invitation {
   teamId      String
   email       String
   role        String    @default("dispatcher")
+  // Work areas the member starts with ("sales", "dispatch" or both); null = the role's own.
+  areas       String?
   tokenHash   String    @unique
   invitedById String
   status      String    @default("pending") // pending | accepted | revoked | expired

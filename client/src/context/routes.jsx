@@ -5,7 +5,7 @@ import { Button, Loading } from '../components/ui.jsx';
 import { useAuth } from './AuthContext.jsx';
 import { importWithReload, isChunkError, reloadForNewVersion } from './reload.js';
 import { useSite } from '../lib/site.js';
-import { AREA_HELP, AREA_LABEL, hasArea } from '../lib/teamAreas.js';
+import { AREA_HELP, AREA_LABEL, PERMS, hasArea, permOfPath, teamCan } from '../lib/teamAreas.js';
 import Illustration from '../components/Illustration.jsx';
 
 /**
@@ -55,8 +55,19 @@ export const feature = (name, to) => (el) => <RequireFeature name={name} to={to}
 /** Route guard for a team work area (Leads & sales, Dispatch) the team manager turns on per member. */
 export function RequireArea({ name, children }) {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
   if (loading) return <Loading />;
-  if (hasArea(user, name)) return children;
+  const perm = permOfPath(pathname);
+  if (hasArea(user, name) && (!perm || teamCan(user, perm))) return children;
+  if (hasArea(user, name)) {
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <p className="font-medium">{PERMS[perm].label} is not turned on for you</p>
+        <p className="mt-1 text-sm text-muted">Your team owner decides what each role and member may do. Ask them to turn on {PERMS[perm].label} for you on the Team page.</p>
+        <Link to="/app" className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Back to the dashboard</Link>
+      </div>
+    );
+  }
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="font-medium">{AREA_LABEL[name]} is not turned on for you</p>

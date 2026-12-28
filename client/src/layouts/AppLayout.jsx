@@ -29,7 +29,7 @@ import DialOrder from '../components/work/DialOrder.jsx';
 import { useWorkQueue } from '../components/work/workQueue.js';
 
 // Guided tours load after the shell (driver.js itself loads only when a tour starts).
-import { areaOfPath, hasArea } from '../lib/teamAreas.js';
+import { areaOfPath, hasArea, permOfPath, teamCan } from '../lib/teamAreas.js';
 
 const TourHost = lazy(() => import('../components/tour/TourHost.jsx'));
 
@@ -202,7 +202,7 @@ function useNavCounts(uid, user) {
 
 // The pages worked every day sit at the top of the sidebar, in this order. Everything else is one click away in the
 // groups below, which start closed so the list stays short.
-const PRIMARY = ['/app', '/app/carriers', '/app/sequences', '/app/follow-ups', '/app/pipeline', '/app/customers', '/app/today', '/app/lead-generator', '/app/chat'];
+const PRIMARY = ['/app', '/app/carriers', '/app/sequences', '/app/follow-ups', '/app/pipeline', '/app/customers', '/app/today', '/app/lead-generator', '/app/team', '/app/chat'];
 const GROUPS_KEY = 'dd:nav-groups';
 const readOpenGroups = () => { try { const v = JSON.parse(window.localStorage.getItem(GROUPS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const pathActive = (pathname, it) => (it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(`${it.to}/`));
@@ -250,7 +250,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, collapsed }) {
     return next;
   });
 
-  const allowed = (it) => (!it.team || !!user.team) && (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to)));
+  const allowed = (it) => (!it.team || !!user.team) && (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to))) && (!permOfPath(it.to) || teamCan(user, permOfPath(it.to)));
   const all = NAV.flatMap((s) => s.items).filter(allowed);
   const primary = PRIMARY.map((to) => all.find((it) => it.to === to)).filter(Boolean);
   const groups = NAV.filter((s) => s.group).map((s) => ({ ...s, items: s.items.filter((it) => allowed(it) && !PRIMARY.includes(it.to)) })).filter((s) => s.items.length);

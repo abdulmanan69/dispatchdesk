@@ -6,6 +6,7 @@ import { prisma } from '../db.js';
 import { ah, badRequest, conflict, notFound, forbidden } from '../lib/errors.js';
 import { parse, z, optStr, optEmail, optInt, optDate, reqStr, paginate, pageResult, pageQuery } from '../lib/validate.js';
 import { requirePermission, hasPermission, refuseApiToken } from '../middleware/auth.js';
+import { assertTeamPerm, requireTeamPerm } from '../lib/teamPerms.js';
 import { loadCarrier, teamMemberIds, isTeamLead, leadArea, writableMemberIds } from '../lib/access.js';
 import { logActivity } from '../lib/activity.js';
 import { assertLimit } from '../lib/plans.js';
@@ -174,6 +175,7 @@ const drained = (res) => new Promise((resolve) => {
  */
 r.get('/export.csv', ah(async (req, res) => {
   refuseApiToken(req, 'export carriers');
+  assertTeamPerm(req.user, 'export');
   const f = parse(carrierFilterSchema.extend({ sort: z.string().optional(), dir: z.enum(['asc', 'desc']).optional() }), req.query);
   const where = await carrierWhere(req.user, f);
   const max = exportMaxRows();
@@ -235,7 +237,7 @@ r.post('/', ah(async (req, res) => {
   res.status(201).json({ carrier });
 }));
 
-r.post('/import', csvUpload.single('file'), ah(async (req, res) => {
+r.post('/import', requireTeamPerm('leads'), csvUpload.single('file'), ah(async (req, res) => {
   if (!req.file) throw badRequest('Attach a CSV file');
   const opts = parse(z.object({ mode: z.enum(['skip', 'update']).default('skip'), stage: z.enum(STAGE_KEYS).default('lead') }), req.body);
   let records;
@@ -317,6 +319,7 @@ r.post('/bulk', ah(async (req, res) => {
       break;
     }
     case 'delete':
+      assertTeamPerm(req.user, 'deleteCarriers');
       affected = await bulkOps.deleteCarriers(carriers);
       await audit(req, 'carriers.bulk_delete', { details: { count: affected, byFilter: !!b.filter } });
       break;
@@ -550,6 +553,7 @@ r.patch('/:id', ah(async (req, res) => {
 }));
 
 r.delete('/:id', ah(async (req, res) => {
+  assertTeamPerm(req.user, 'deleteCarriers');
   const carrier = await loadCarrier(req.user, req.params.id, { write: true });
   const files = await carrierFiles([carrier.id]);
   await prisma.carrier.delete({ where: { id: carrier.id } });

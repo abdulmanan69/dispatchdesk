@@ -57,10 +57,9 @@ await page.waitForTimeout(300);
 await s.snap('03-members', { clip: card('Members'), marks: [
   [1, row('Marcus Hill').getByRole('combobox')],
   [2, row('Marcus Hill').getByRole('button', { name: 'Leads & sales' }).locator('..')],
-  [3, row('Marcus Hill').getByRole('switch').nth(0)],
-  [4, row('Marcus Hill').getByRole('switch').nth(1)],
-  [5, row('Marcus Hill').getByRole('button', { name: 'Make owner' })],
-  [6, row('Marcus Hill').getByRole('button', { name: 'Remove Marcus Hill' })],
+  [3, row('Marcus Hill').getByRole('button', { name: 'Permissions for Marcus Hill' })],
+  [4, row('Marcus Hill').getByRole('button', { name: 'Make owner' })],
+  [5, row('Marcus Hill').getByRole('button', { name: 'Remove Marcus Hill' })],
 ] });
 await s.snap('05-pending-invitations', { clip: card('Pending invitations'), marks: [
   [1, card('Pending invitations').locator('li').first().locator('div').first()],

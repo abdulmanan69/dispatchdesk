@@ -1,5 +1,5 @@
 import { z, optStr } from '../../lib/validate.js';
-import { ownerWhere, canViewTeam, isTeamLead, leadArea, visibleMemberIds, writableMemberIds } from '../../lib/access.js';
+import { ownerWhere, canViewTeam, isTeamLead, leadArea, editsOthers, visibleMemberIds, writableMemberIds } from '../../lib/access.js';
 import { digits } from './normalize.js';
 import { prisma } from '../../db.js';
 
@@ -168,7 +168,7 @@ export const yieldToLoop = () => new Promise((resolve) => setImmediate(resolve))
  */
 export async function accessChecker(user) {
   const viewTeam = canViewTeam(user);
-  const lead = isTeamLead(user) || !!leadArea(user);
+  const lead = isTeamLead(user) || !!leadArea(user) || editsOthers(user);
   const side = !!leadArea(user);
   const sees = viewTeam ? new Set(await visibleMemberIds(user)) : new Set([user.id]);
   const edits = lead ? new Set(await writableMemberIds(user)) : new Set([user.id]);

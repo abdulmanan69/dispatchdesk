@@ -1,6 +1,7 @@
 import { prisma } from '../db.js';
 import { notFound, forbidden } from './errors.js';
 import { LEAD_AREA, memberAreas } from './teamAreas.js';
+import { memberPerms } from './teamPerms.js';
 
 /**
  * Tenant isolation rules
@@ -11,7 +12,9 @@ import { LEAD_AREA, memberAreas } from './teamAreas.js';
  * - A carrier assigned to a member is readable and writable by them (sales hands signed carriers to dispatchers).
  * - A sales team lead and a dispatch team lead read and write the records of their own side: the members who have
  *   that work area (never the owner or a manager), plus carriers assigned to one of those members.
- * - Writes are allowed for the owner, the assigned dispatcher, a team owner/manager, or the side's team lead.
+ * - Writes are allowed for the owner, the assigned dispatcher, a team owner/manager, the side's team lead, or a
+ *   member with the team permission "Change other members' carriers" (for the members they can read).
+ * - "See all team carriers" is a team permission too (lib/teamPerms.js): set per role, changed per member.
  * Platform admins do NOT get implicit access to private pipelines.
  */
 
@@ -53,8 +56,8 @@ async function leadGroupIds(user) {
 function seesWholeTeam(user) {
   const m = user.teamMembership;
   if (!m) return false;
-  if (m.canViewTeamData || m.team?.membersSeeAll) return true;
-  return isTeamLead(user) && (m.role === 'owner' || m.team?.managersSeeAll !== false);
+  if (m.team?.membersSeeAll) return true;
+  return memberPerms(m).viewAll;
 }
 
 /** True when the user has a "team" view at all: the whole team, or (a side lead) their own side. */
@@ -68,9 +71,18 @@ export async function visibleMemberIds(user) {
   return leadGroupIds(user);
 }
 
-/** The members whose records the user may change: the whole team for the owner and managers, a side lead's group. */
+/** True when the member has the team permission to change other members' carriers (never the owner or a manager: they lead). */
+export function editsOthers(user) {
+  return !!user.teamMembership && !isTeamLead(user) && memberPerms(user.teamMembership).editAll;
+}
+
+/**
+ * The members whose records the user may change: the whole team for the owner and managers, a side lead's group, and
+ * for a member with "Change other members' carriers" everyone they can read.
+ */
 export async function writableMemberIds(user) {
   if (isTeamLead(user)) return teamMemberIds(user);
+  if (editsOthers(user)) return [...new Set([...(await visibleMemberIds(user)), ...(await leadGroupIds(user))])];
   return leadGroupIds(user);
 }
 
@@ -93,7 +105,7 @@ export async function canReadOwner(user, ownerId) {
 
 export async function canWriteOwner(user, ownerId, assignedToId = null) {
   if (ownerId === user.id || assignedToId === user.id) return true;
-  if (!isTeamLead(user) && !leadArea(user)) return false;
+  if (!isTeamLead(user) && !leadArea(user) && !editsOthers(user)) return false;
   const ids = await writableMemberIds(user);
   // A side lead also works the carriers handed to someone in their group (sales keeps the ownership).
   return ids.includes(ownerId) || (!!leadArea(user) && !!assignedToId && ids.includes(assignedToId));

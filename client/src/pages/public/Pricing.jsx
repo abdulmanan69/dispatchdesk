@@ -23,7 +23,7 @@ const ROWS = [
   ['CRM, pipeline & prospecting', () => true],
   ['Advanced reporting', (p) => p.advancedReports],
   ['Training entitlement', (p) => p.trainingIncluded],
-  ['Sales and dispatcher roles, handoffs, manager overview', (p) => p.teamFeatures],
+  ['Roles and permissions, handoffs, manager overview', (p) => p.teamFeatures],
 ];
 
 export default function Pricing() {

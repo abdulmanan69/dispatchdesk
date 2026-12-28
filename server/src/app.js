@@ -21,6 +21,7 @@ import { prisma } from './db.js';
 import { config } from './config.js';
 import { loadSession, requireAuth, requireVerifiedEmail, requireActivePlan } from './middleware/auth.js';
 import { requireArea } from './lib/teamAreas.js';
+import { requireTeamPerm } from './lib/teamPerms.js';
 import { csrf, apiLimiter, ipFloodLimiter, publicLinkLimiter, linkMissLimiter } from './middleware/security.js';
 import { errorHandler, notFoundApi } from './middleware/error.js';
 import { precompressAssets, precompressedAssets } from './middleware/static.js';
@@ -278,13 +279,13 @@ export function createApp() {
   app.use('/api/carriers', requireAuth, carrierRoutes);
   app.use('/api/tags', requireAuth, tagRoutes);
   app.use('/api/discovery', requireAuth, discoveryRoutes);
-  app.use('/api/lead-generators', requireAuth, requireArea('sales'), leadGeneratorRoutes);
+  app.use('/api/lead-generators', requireAuth, requireArea('sales'), requireTeamPerm('leads'), leadGeneratorRoutes);
   app.use('/api/market', requireAuth, marketRoutes);
   app.use('/api/fleet', requireAuth, requireArea('dispatch'), fleetRoutes);
   app.use('/api/pipeline', requireAuth, pipelineRoutes);
   app.use('/api/prospecting', requireAuth, prospectingRoutes);
   app.use('/api/calls', requireAuth, callRoutes);
-  app.use('/api/sequences', requireAuth, requireArea('sales', { methods: ['POST', 'PUT', 'PATCH', 'DELETE'] }), sequenceRoutes);
+  app.use('/api/sequences', requireAuth, requireArea('sales', { methods: ['POST', 'PUT', 'PATCH', 'DELETE'] }), requireTeamPerm('sequences', { methods: ['POST', 'PUT', 'PATCH', 'DELETE'] }), sequenceRoutes);
   app.use('/api/follow-ups', requireAuth, followUpRoutes);
   app.use('/api/opportunities', requireAuth, opportunityRoutes);
   app.use('/api/customers', requireAuth, customerRoutes);
@@ -292,7 +293,7 @@ export function createApp() {
   app.use('/api/brokers', requireAuth, requireArea('dispatch', { methods: ['POST', 'PUT', 'PATCH', 'DELETE'] }), brokerRoutes);
   app.use('/api/loads', requireAuth, requireArea('dispatch'), loadRoutes);
   app.use('/api/email', emailRoutes); // OAuth callback is reached by redirect; routes check auth themselves
-  app.use('/api/automations', requireAuth, requireArea('sales'), automationRoutes);
+  app.use('/api/automations', requireAuth, requireArea('sales'), requireTeamPerm('sequences'), automationRoutes);
   app.use('/api/ai', requireAuth, aiRoutes);
   app.use('/api/teams', teamRoutes); // invitation preview is public
   app.use('/api/team-chat', teamChatRoutes);
@@ -307,7 +308,7 @@ export function createApp() {
   app.use('/api/tours', requireAuth, tourRoutes);
   app.use('/api/extension', requireAuth, extensionRoutes);
   app.use('/api/templates', requireAuth, templateRoutes);
-  app.use('/api/invoices', requireAuth, requireArea('dispatch'), invoiceRoutes);
+  app.use('/api/invoices', requireAuth, requireArea('dispatch'), requireTeamPerm('invoices'), invoiceRoutes);
   app.use('/api/push', requireAuth, pushRoutes);
   app.use('/api/calendar', requireAuth, calendarRoutes);
   app.use('/api/today', requireAuth, todayRoutes);
@@ -317,7 +318,7 @@ export function createApp() {
   app.use('/api/onboarding-links', requireAuth, onboardingLinkRoutes);
   app.use('/api/load-templates', requireAuth, loadTemplateRoutes);
   app.use('/api/consolidations', requireAuth, requireArea('dispatch'), consolidationRoutes);
-  app.use('/api/reports', requireAuth, reportRoutes);
+  app.use('/api/reports', requireAuth, requireTeamPerm('reports'), reportRoutes);
   app.use('/api/ai-settings', requireAuth, aiSettingsRoutes);
   app.use('/api/contact-consents', requireAuth, contactConsentRoutes);
   app.use('/api/negotiations', requireAuth, requireArea('dispatch'), negotiationRoutes);

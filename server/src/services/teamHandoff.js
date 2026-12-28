@@ -2,6 +2,7 @@ import { prisma } from '../db.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { logActivity, notify } from '../lib/activity.js';
 import { memberAreas } from '../lib/teamAreas.js';
+import { memberPerms } from '../lib/teamPerms.js';
 
 /**
  * Teams: carriers sales signs go to a dispatcher. A signed carrier waits in the manager's "To assign" list
@@ -11,8 +12,6 @@ import { memberAreas } from '../lib/teamAreas.js';
  */
 
 const LEAD_ROLES = ['owner', 'manager'];
-/** Who assigns signed carriers to dispatchers and is told when one waits. */
-const ASSIGN_ROLES = [...LEAD_ROLES, 'dispatch_lead'];
 const SALES_ROLES = ['sales', 'sales_lead'];
 
 async function teamOf(userId) {
@@ -31,8 +30,10 @@ async function assignable(teamId) {
   return members.filter((m) => m.user.status === 'active' && memberAreas(m).includes('dispatch'));
 }
 
+/** Members who assign signed carriers: the owner, managers and anyone with the "Assign signed carriers" permission. */
 async function leads(teamId) {
-  return prisma.teamMember.findMany({ where: { teamId, role: { in: ASSIGN_ROLES } }, select: { userId: true } });
+  const members = await prisma.teamMember.findMany({ where: { teamId }, include: { team: true } });
+  return members.filter((m) => memberPerms(m).assign).map((m) => ({ userId: m.userId }));
 }
 
 /** Give the carrier to `dispatcherId`: assignment, handoff done, notices to the dispatcher and the salesperson. */
@@ -126,7 +127,7 @@ export async function onCarrierSigned(user, carrier) {
 /** A team lead assigns a waiting (or any team) carrier to a member who dispatches. */
 export async function assignHandoff(actor, carrierId, dispatcherId) {
   const m = await teamOf(actor.id);
-  if (!m || !ASSIGN_ROLES.includes(m.role)) throw forbidden('Only the team owner, a manager or the dispatch team lead can assign carriers to dispatchers');
+  if (!m || !memberPerms(m).assign) throw forbidden('Only the team owner, a manager or a member with "Assign signed carriers" can assign carriers to dispatchers');
   const memberIds = (await prisma.teamMember.findMany({ where: { teamId: m.teamId }, select: { userId: true } })).map((x) => x.userId);
   const carrier = await prisma.carrier.findFirst({ where: { id: carrierId, ownerId: { in: memberIds } } });
   if (!carrier) throw notFound('Carrier not found in your team');

@@ -35,3 +35,45 @@ export function areaOfPath(path) {
   }
   return null;
 }
+
+/**
+ * Team permissions (server: lib/teamPerms.js). The owner sets them per role and can change them for one member.
+ * The owner and managers have every permission, and so does anyone not in a team.
+ */
+export const PERMS = {
+  leads: { group: 'tools', area: 'sales', label: 'Find leads and import', help: 'Find leads, Find carriers, New authority and CSV import' },
+  sequences: { group: 'tools', area: 'sales', label: 'Sequences and automations', help: 'Build sequences, enroll carriers and work the steps; automations' },
+  invoices: { group: 'tools', area: 'dispatch', label: 'Invoices', help: 'Create, send and mark invoices paid' },
+  reports: { group: 'tools', area: 'dispatch', label: 'Reports', help: 'Revenue, profit and payment reports' },
+  viewAll: { group: 'data', label: 'See all team carriers', help: 'Read the carriers, loads and deals of every member' },
+  editAll: { group: 'data', label: 'Change other members\' carriers', help: 'Edit carriers that belong to other members they can see' },
+  deleteCarriers: { group: 'data', label: 'Delete carriers', help: 'Delete carriers they may change, one by one or in bulk' },
+  export: { group: 'data', label: 'Export to CSV', help: 'Download carriers, invoices and reports as files' },
+  manageMembers: { group: 'team', label: 'Invite and remove members', help: 'Send and revoke invitations, remove salespeople and dispatchers' },
+  assign: { group: 'team', label: 'Assign signed carriers', help: 'Hand carriers that sales signed to a dispatcher in To assign' },
+  overview: { group: 'team', label: 'See team numbers', help: 'The Overview tab with each member\'s calls, signed carriers, loads and revenue' },
+};
+export const PERM_GROUPS = [['tools', 'Tools'], ['data', 'Carriers and data'], ['team', 'Team']];
+/** Roles whose permissions the owner sets. */
+export const PERM_ROLES = ['sales_lead', 'sales', 'dispatch_lead', 'dispatcher'];
+
+/** App pages a tool permission opens (a page and everything under it). */
+export const PERM_PATHS = {
+  leads: ['/app/lead-generator', '/app/discover', '/app/new-authority', '/app/import'],
+  sequences: ['/app/sequences', '/app/automations'],
+  invoices: ['/app/invoices'],
+  reports: ['/app/reports'],
+};
+
+export const teamCan = (user, key) => {
+  const perms = user?.team?.perms;
+  return !perms || perms[key] !== false;
+};
+
+/** The permission an app path needs, or null. */
+export function permOfPath(path) {
+  for (const [key, paths] of Object.entries(PERM_PATHS)) {
+    if (paths.some((p) => path === p || path.startsWith(`${p}/`))) return key;
+  }
+  return null;
+}
