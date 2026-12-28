@@ -170,3 +170,125 @@ describe('team permissions', () => {
     expect(give.body.carrier.assignedToId).toBe(disp.user.id);
   });
 });
+
+describe('custom team roles', () => {
+  const roles = async (u) => (await u.agent.get('/api/teams/mine')).body.team.customRoles;
+
+  it('lets only the owner make, rename and change a role, with name rules and a limit', async () => {
+    const { owner, members: { mgr, sales } } = await teamWith([['mgr', 'manager', 'Manager Max'], ['sales', 'sales', 'Sales Sam']]);
+    const make = (who, body) => who.agent.post('/api/teams/roles').send(body);
+    expect((await make(mgr, { name: 'Closer', base: 'sales' })).status).toBe(403);
+    expect((await make(sales, { name: 'Closer', base: 'sales' })).status).toBe(403);
+    expect((await make(owner, { name: 'Closer', base: 'manager' })).status).toBe(400);
+    expect((await make(owner, { name: 'C', base: 'sales' })).status).toBe(400);
+    expect((await make(owner, { name: ' Manager ', base: 'sales' })).status).toBe(409);
+
+    // The owner's current settings for the built-in role are the starting point.
+    await owner.agent.patch('/api/teams/mine').send({ rolePerms: { sales: { export: false } } });
+    const made = await make(owner, { name: 'Closer', base: 'sales', perms: { deleteCarriers: false } });
+    expect(made.status).toBe(201);
+    expect(made.body.role).toMatchObject({ name: 'Closer', base: 'sales', areas: ['sales'], members: 0 });
+    expect(made.body.role.perms).toMatchObject({ export: false, deleteCarriers: false, leads: true });
+    expect((await make(owner, { name: 'closer', base: 'dispatcher' })).status).toBe(409);
+    const id = made.body.role.id;
+
+    // A copy starts with the same permissions and tools.
+    const copy = await make(owner, { name: 'Senior closer', base: 'sales', copyOf: id });
+    expect(copy.body.role.perms).toMatchObject({ export: false, deleteCarriers: false });
+
+    expect((await mgr.agent.patch(`/api/teams/roles/${id}`).send({ name: 'Nope' })).status).toBe(403);
+    expect((await owner.agent.patch(`/api/teams/roles/${id}`).send({ name: 'Senior closer' })).status).toBe(409);
+    expect((await owner.agent.patch(`/api/teams/roles/${id}`).send({ base: 'dispatcher' })).status).toBe(400);
+    const edited = await owner.agent.patch(`/api/teams/roles/${id}`).send({ name: 'Opener', perms: { export: true }, areas: ['sales', 'dispatch'] });
+    expect(edited.body.role).toMatchObject({ name: 'Opener', areas: ['sales', 'dispatch'] });
+    expect(edited.body.role.perms).toMatchObject({ export: true, deleteCarriers: false });
+    expect((await roles(mgr)).map((r) => r.name)).toEqual(['Opener', 'Senior closer']);
+
+    // The limit: twenty roles of the team's own.
+    for (let i = 0; i < 18; i += 1) expect((await make(owner, { name: `Role ${i}`, base: 'dispatcher' })).status).toBe(201);
+    expect((await make(owner, { name: 'One too many', base: 'sales' })).status).toBe(400);
+  });
+
+  it('gives a member the custom role: name, tools, permissions and the built-in role it works like', async () => {
+    const { owner, members: { mgr, a, b } } = await teamWith([['mgr', 'manager', 'Manager Max'], ['a', 'sales', 'Sales Ann'], ['b', 'dispatcher', 'Dispatcher Bo']]);
+    const closer = (await owner.agent.post('/api/teams/roles').send({ name: 'Closer', base: 'sales', areas: ['sales', 'dispatch'], perms: { export: false, deleteCarriers: false, viewAll: true } })).body.role;
+    const lead = (await owner.agent.post('/api/teams/roles').send({ name: 'Floor supervisor', base: 'dispatch_lead' })).body.role;
+    const recruiter = (await owner.agent.post('/api/teams/roles').send({ name: 'Recruiter', base: 'sales', perms: { manageMembers: true } })).body.role;
+    const give = (who, target, body) => who.agent.patch(`/api/teams/members/${target.user.id}`).send(body);
+
+    // A member's own permission change is dropped when the role changes.
+    await give(owner, b, { perms: { reports: false } });
+    expect((await give(a, b, { customRole: closer.id })).status).toBe(403);
+    expect((await give(mgr, b, { customRole: 'cr_missing' })).status).toBe(400);
+    const given = await give(mgr, b, { customRole: closer.id });
+    expect(given.status).toBe(200);
+    expect(given.body.member).toMatchObject({ role: 'sales', customRole: closer.id, roleName: 'Closer', areas: ['sales', 'dispatch'], permOverrides: {} });
+    expect(given.body.member.perms).toMatchObject({ export: false, deleteCarriers: false, viewAll: true, reports: true });
+    expect((await b.agent.get('/api/auth/me')).body.user.team).toMatchObject({ role: 'sales', roleName: 'Closer' });
+
+    // The server enforces the custom role's permissions; the built-in Sales role is not touched.
+    expect((await b.agent.get('/api/carriers/export.csv')).status).toBe(403);
+    expect((await a.agent.get('/api/carriers/export.csv')).status).toBe(200);
+    const annCarrier = await carrierFor(a, 'Ann Freight');
+    expect((await b.agent.get(`/api/carriers/${annCarrier.id}`)).status).toBe(200);
+    expect((await a.agent.get('/api/auth/me')).body.user.team.roleName).toBeNull();
+
+    // An edit applies to everyone with the role at once.
+    await owner.agent.patch(`/api/teams/roles/${closer.id}`).send({ perms: { export: true, viewAll: false } });
+    expect((await b.agent.get('/api/carriers/export.csv')).status).toBe(200);
+    expect((await b.agent.get(`/api/carriers/${annCarrier.id}`)).status).toBe(404);
+
+    // Roles that lead a side or manage members are the owner's to give.
+    expect((await give(mgr, a, { customRole: lead.id })).status).toBe(403);
+    expect((await give(mgr, a, { customRole: recruiter.id })).status).toBe(403);
+    expect((await give(owner, a, { customRole: lead.id })).body.member).toMatchObject({ role: 'dispatch_lead', roleName: 'Floor supervisor', areas: ['dispatch'] });
+    expect((await a.agent.get('/api/teams/handoffs')).status).toBe(200);
+
+    // A built-in role chosen again drops the custom one; null goes back to the role it works like.
+    expect((await give(owner, a, { role: 'sales' })).body.member).toMatchObject({ role: 'sales', customRole: null, roleName: null });
+    expect((await give(owner, b, { customRole: null })).body.member).toMatchObject({ role: 'sales', customRole: null, areas: ['sales', 'dispatch'] });
+  });
+
+  it('never leaves a member without a role when a role is deleted, and invitations carry the role', async () => {
+    const { owner, members: { a, mgr } } = await teamWith([['a', 'dispatcher', 'Dispatcher Ann'], ['mgr', 'manager', 'Manager Max']]);
+    const make = async (body) => (await owner.agent.post('/api/teams/roles').send(body)).body.role;
+    const night = await make({ name: 'Night dispatcher', base: 'dispatcher', perms: { invoices: false } });
+    const day = await make({ name: 'Day dispatcher', base: 'dispatcher' });
+    const closer = await make({ name: 'Closer', base: 'sales' });
+    await owner.agent.patch(`/api/teams/members/${a.user.id}`).send({ customRole: night.id });
+
+    // An invitation with the role: the email names it, the new member gets it.
+    const email = `n${uniq()}@example.test`;
+    const inv = await mgr.agent.post('/api/teams/invitations').send({ email, customRole: night.id });
+    expect(inv.status).toBe(201);
+    expect(inv.body.invitation).toMatchObject({ role: 'dispatcher', roleName: 'Night dispatcher' });
+    expect((await owner.agent.get(`/api/teams/invitations/${inv.body.devToken}`)).body.roleName).toBe('Night dispatcher');
+    const joined = await registerUser({ email, name: 'Night Ned' });
+    expect((await joined.agent.post(`/api/teams/invitations/${inv.body.devToken}/accept`)).status).toBe(200);
+    expect((await joined.agent.get('/api/auth/me')).body.user.team).toMatchObject({ role: 'dispatcher', roleName: 'Night dispatcher' });
+    expect((await joined.agent.get('/api/invoices')).status).toBe(403);
+    expect((await roles(owner)).find((r) => r.id === night.id).members).toBe(2);
+
+    // Delete: members move to a role of the same kind, or to the built-in role it worked like.
+    expect((await mgr.agent.delete(`/api/teams/roles/${night.id}`)).status).toBe(403);
+    expect((await owner.agent.delete(`/api/teams/roles/${night.id}?moveTo=${closer.id}`)).status).toBe(400);
+    const pending = await mgr.agent.post('/api/teams/invitations').send({ email: `p${uniq()}@example.test`, customRole: night.id });
+    const gone = await owner.agent.delete(`/api/teams/roles/${night.id}?moveTo=${day.id}`);
+    expect(gone.body).toMatchObject({ ok: true, moved: 2, movedTo: 'Day dispatcher' });
+    expect((await joined.agent.get('/api/auth/me')).body.user.team.roleName).toBe('Day dispatcher');
+    expect((await joined.agent.get('/api/invoices')).status).toBe(200);
+    expect((await owner.agent.get(`/api/teams/invitations/${pending.body.devToken}`)).body.roleName).toBe('Day dispatcher');
+
+    const last = await owner.agent.delete(`/api/teams/roles/${day.id}`);
+    expect(last.body).toMatchObject({ moved: 2, movedTo: null, base: 'dispatcher' });
+    expect((await a.agent.get('/api/auth/me')).body.user.team).toMatchObject({ role: 'dispatcher', roleName: null, areas: ['dispatch'] });
+    expect((await a.agent.get('/api/loads')).status).toBe(200);
+    expect((await roles(owner)).map((r) => r.name)).toEqual(['Closer']);
+
+    // Another team's owner cannot touch this team's roles.
+    const other = await teamWith([]);
+    expect((await other.owner.agent.patch(`/api/teams/roles/${closer.id}`).send({ name: 'Mine now' })).status).toBe(404);
+    expect((await other.owner.agent.delete(`/api/teams/roles/${closer.id}`)).status).toBe(404);
+    expect((await other.owner.agent.patch(`/api/teams/members/${a.user.id}`).send({ customRole: closer.id })).status).toBe(404);
+  });
+});

@@ -8,7 +8,10 @@ import { audit } from '../lib/audit.js';
 import { logActivity, notify } from '../lib/activity.js';
 import { canViewTeam, loadCarrier, visibleMemberIds } from '../lib/access.js';
 import { AREAS, LEAD_AREA, MEMBER_ROLES, ROLE_AREAS, formatAreas, memberAreas, parseAreas } from '../lib/teamAreas.js';
-import { PERM_KEYS, PERM_ROLES, DEFAULTS, rolePerms, formatRolePerms, memberPerms, memberOverrides, formatOverrides } from '../lib/teamPerms.js';
+import {
+  PERM_KEYS, PERM_ROLES, DEFAULTS, rolePerms, formatRolePerms, memberPerms, memberOverrides, formatOverrides,
+  CUSTOM_BASES, MAX_CUSTOM_ROLES, customRoles, formatCustomRoles, customRoleOf, customRolePerms, customRoleNameError,
+} from '../lib/teamPerms.js';
 import { assignHandoff, keepTeamWork, listHandoffs, queueHandoff } from '../services/teamHandoff.js';
 import { requireAuth, requirePermission, invalidateUserSessions, avatarUrl } from '../middleware/auth.js';
 import { invalidatePlans } from '../lib/plans.js';
@@ -84,6 +87,19 @@ const canAssign = (m) => memberPerms(m).assign;
 const canOverview = (m) => memberPerms(m).overview;
 /** Roles only the owner gives or takes away: managers and the two team leads. */
 const OWNER_GIVEN = ['manager', 'sales_lead', 'dispatch_lead'];
+/**
+ * Nobody hands out more than they have: only the owner gives a custom role that can invite and remove members, and
+ * a member who is not a lead gives only roles whose permissions they hold themselves.
+ */
+function assertMayGive(m, custom) {
+  if (!custom || m.role === 'owner') return;
+  const gives = customRolePerms(custom);
+  if (gives.manageMembers) throw forbidden('Only the owner can give a role that invites and removes members');
+  if (isLead(m)) return;
+  const mine = memberPerms(m);
+  if (PERM_KEYS.some((k) => gives[k] && !mine[k])) throw forbidden('That role can do more than you can. Ask the owner or a manager to give it.');
+}
+
 /** A request body's permission map: known permissions only, each optional. */
 const permMap = (value) => z.object(Object.fromEntries(PERM_KEYS.map((k) => [k, value.optional()]))).strict();
 const canManage = (m) => isLead(m) || memberPerms(m).manageMembers;
@@ -115,6 +131,7 @@ function serializeMember(m, team = m.team) {
   return {
     id: m.id, userId: m.userId, role: m.role, canViewTeamData: perms.viewAll, canManageMembers: perms.manageMembers, joinedAt: m.joinedAt,
     areas: memberAreas(m), perms, permOverrides: memberOverrides(m),
+    customRole: customRoleOf({ ...m, team })?.id ?? null, roleName: customRoleOf({ ...m, team })?.name ?? null,
     name: m.user.name, email: m.user.email, lastLoginAt: m.user.lastLoginAt, platformRole: m.user.role?.name,
     avatarUrl: avatarUrl(m.user),
   };
@@ -126,12 +143,12 @@ function serializeMember(m, team = m.team) {
 r.get('/invitations/:token', ah(async (req, res) => {
   const inv = await prisma.invitation.findUnique({
     where: { tokenHash: sha256(String(req.params.token)) },
-    include: { team: { select: { name: true } }, invitedBy: { select: { name: true } } },
+    include: { team: { select: { name: true, customRoles: true } }, invitedBy: { select: { name: true } } },
   });
   if (!inv) throw notFound('Invitation not found');
   const expired = inv.expiresAt < new Date();
   res.json({
-    team: inv.team.name, invitedBy: inv.invitedBy.name, email: maskEmail(inv.email), role: inv.role,
+    team: inv.team.name, invitedBy: inv.invitedBy.name, email: maskEmail(inv.email), role: inv.role, roleName: customRoleOf(inv)?.name ?? null,
     status: expired && inv.status === 'pending' ? 'expired' : inv.status, expiresAt: inv.expiresAt,
     emailMatches: req.user ? req.user.email === inv.email : null,
   });
@@ -147,9 +164,9 @@ r.get('/mine', ah(async (req, res) => {
   if (!m) {
     const invites = await prisma.invitation.findMany({
       where: { email: req.user.email, status: 'pending', expiresAt: { gt: new Date() } },
-      include: { team: { select: { name: true } }, invitedBy: { select: { name: true } } },
+      include: { team: { select: { name: true, customRoles: true } }, invitedBy: { select: { name: true } } },
     });
-    return res.json({ team: null, canCreate: req.permissions.has('team.create'), invitationsForMe: invites.map((i) => ({ id: i.id, team: i.team.name, invitedBy: i.invitedBy.name, role: i.role, expiresAt: i.expiresAt })) });
+    return res.json({ team: null, canCreate: req.permissions.has('team.create'), invitationsForMe: invites.map((i) => ({ id: i.id, team: i.team.name, invitedBy: i.invitedBy.name, role: i.role, roleName: customRoleOf(i)?.name ?? null, expiresAt: i.expiresAt })) });
   }
   const [members, invitations, seats] = await Promise.all([
     prisma.teamMember.findMany({ where: { teamId: m.teamId }, include: memberInclude, orderBy: { joinedAt: 'asc' } }),
@@ -161,15 +178,17 @@ r.get('/mine', ah(async (req, res) => {
       id: m.team.id, name: m.team.name, ownerId: m.team.ownerId, leaderboardEnabled: m.team.leaderboardEnabled, managersSeeAll: m.team.managersSeeAll,
       membersSeeAll: m.team.membersSeeAll, handoffMode: m.team.handoffMode, keepWorkOnLeave: m.team.keepWorkOnLeave, createdAt: m.team.createdAt,
       rolePerms: rolePerms(m.team), rolePermDefaults: DEFAULTS,
+      customRoles: customRoles(m.team).map((r) => ({ id: r.id, name: r.name, base: r.base, areas: r.areas, perms: customRolePerms(r), members: members.filter((x) => x.customRole === r.id).length })),
+      maxCustomRoles: MAX_CUSTOM_ROLES,
     },
     me: {
-      role: m.role, canViewTeamData: memberPerms(m).viewAll, canManageMembers: memberPerms(m).manageMembers, canManage: canManage(m), canViewTeam: canViewTeam({ teamMembership: m }),
+      role: m.role, roleName: customRoleOf(m)?.name ?? null, canViewTeamData: memberPerms(m).viewAll, canManageMembers: memberPerms(m).manageMembers, canManage: canManage(m), canViewTeam: canViewTeam({ teamMembership: m }),
       isLead: isLead(m), leadArea: sideOf(m), canAssign: canAssign(m), canOverview: canOverview(m), areas: memberAreas(m), perms: memberPerms(m),
       toAssign: canAssign(m) ? await prisma.carrier.count({ where: { handoffStatus: 'pending', ownerId: { in: members.map((x) => x.userId) } } }) : 0,
     },
     seats,
     members: members.map((x) => serializeMember(x, m.team)),
-    invitations: invitations.map((i) => ({ id: i.id, email: i.email, role: i.role, areas: i.areas != null ? parseAreas(i.areas) : (ROLE_AREAS[i.role] || [...AREAS]), status: i.expiresAt < new Date() ? 'expired' : i.status, expiresAt: i.expiresAt, invitedBy: i.invitedBy.name, createdAt: i.createdAt })),
+    invitations: invitations.map((i) => ({ id: i.id, email: i.email, role: i.role, roleName: customRoleOf({ customRole: i.customRole, team: m.team })?.name ?? null, areas: i.areas != null ? parseAreas(i.areas) : (ROLE_AREAS[i.role] || [...AREAS]), status: i.expiresAt < new Date() ? 'expired' : i.status, expiresAt: i.expiresAt, invitedBy: i.invitedBy.name, createdAt: i.createdAt })),
   });
 }));
 
@@ -245,9 +264,14 @@ r.post('/transfer', ah(async (req, res) => {
 r.post('/invitations', ah(async (req, res) => {
   const m = await requireMembership(req);
   if (!canManage(m)) throw forbidden('You do not have permission to invite members');
-  const body = parse(z.object({ email: reqEmail, role: z.enum(MEMBER_ROLES).default('dispatcher'), areas: z.array(z.enum(AREAS)).max(AREAS.length).optional() }), req.body);
+  const body = parse(z.object({ email: reqEmail, role: z.enum(MEMBER_ROLES).default('dispatcher'), areas: z.array(z.enum(AREAS)).max(AREAS.length).optional(), customRole: z.string().max(40).optional() }), req.body);
+  // One of the owner's own roles: the invitation carries it, with the built-in role it works like.
+  const custom = body.customRole ? customRoles(m.team).find((x) => x.id === body.customRole) : null;
+  if (body.customRole && !custom) throw badRequest('That role no longer exists. Choose another role.');
+  if (custom) body.role = custom.base;
+  assertMayGive(m, custom);
   // Work areas for the new member: the role's own unless the inviter picked others (a manager uses everything).
-  const inviteAreas = body.areas !== undefined && body.role !== 'manager' && isLead(m) ? formatAreas(body.areas) : null;
+  const inviteAreas = body.areas !== undefined && body.role !== 'manager' && isLead(m) ? formatAreas(body.areas) : custom ? formatAreas(custom.areas) : null;
   if (OWNER_GIVEN.includes(body.role) && m.role !== 'owner') throw forbidden('Only the owner can invite managers and team leads');
   const existingUser = await prisma.user.findUnique({ where: { email: body.email }, include: { teamMembership: true } });
   if (existingUser?.teamMembership?.teamId === m.teamId) throw conflict('That person is already a member of this team');
@@ -257,14 +281,14 @@ r.post('/invitations', ah(async (req, res) => {
 
   const token = randomToken(32);
   const inv = await prisma.invitation.create({
-    data: { teamId: m.teamId, email: body.email, role: body.role, areas: inviteAreas, tokenHash: sha256(token), invitedById: req.user.id, expiresAt: new Date(Date.now() + 7 * DAY) },
+    data: { teamId: m.teamId, email: body.email, role: body.role, areas: inviteAreas, customRole: custom?.id ?? null, tokenHash: sha256(token), invitedById: req.user.id, expiresAt: new Date(Date.now() + 7 * DAY) },
   });
   const link = `${config.appUrl}/invite/${token}`;
   const appName = await getSetting('app.name');
-  const mail = await sendSystemMail({ to: body.email, ...inviteMessage({ appName, inviter: req.user.name, team: m.team.name, role: body.role, link }) });
+  const mail = await sendSystemMail({ to: body.email, ...inviteMessage({ appName, inviter: req.user.name, team: m.team.name, role: custom ? custom.name : body.role, link }) });
   await audit(req, 'team.invitation_sent', { entityType: 'invitation', entityId: inv.id, details: { email: body.email, role: body.role, emailSent: mail.sent } });
   res.status(201).json({
-    invitation: { id: inv.id, email: inv.email, role: inv.role, expiresAt: inv.expiresAt },
+    invitation: { id: inv.id, email: inv.email, role: inv.role, roleName: custom?.name ?? null, expiresAt: inv.expiresAt },
     emailSent: mail.sent,
     emailError: mail.sent ? undefined : mail.reason,
     // The inviter can share this link manually when platform email is not configured.
@@ -288,8 +312,11 @@ async function acceptInvitation(req, inv) {
   if (inv.email !== req.user.email) throw forbidden(`This invitation was sent to ${maskEmail(inv.email)}. Sign in with that email to accept it.`);
   if (await myMembership(req.user.id)) throw conflict('You are already in a team. Leave it before joining another.');
   await assertSeat(inv.teamId);
+  // A custom role deleted since the invitation was sent: the member starts with the built-in role it worked like.
+  const invTeam = await prisma.team.findUnique({ where: { id: inv.teamId }, select: { customRoles: true } });
+  const invCustom = customRoleOf({ customRole: inv.customRole, team: invTeam });
   await prisma.$transaction([
-    prisma.teamMember.create({ data: { teamId: inv.teamId, userId: req.user.id, role: inv.role, canViewTeamData: inv.role === 'manager', areas: inv.role !== 'manager' && inv.areas != null ? formatAreas(parseAreas(inv.areas)) : ROLE_AREAS[inv.role] ? formatAreas(ROLE_AREAS[inv.role]) : null } }),
+    prisma.teamMember.create({ data: { teamId: inv.teamId, userId: req.user.id, role: inv.role, customRole: invCustom?.id ?? null, canViewTeamData: inv.role === 'manager', areas: inv.role !== 'manager' && inv.areas != null ? formatAreas(parseAreas(inv.areas)) : ROLE_AREAS[inv.role] ? formatAreas(ROLE_AREAS[inv.role]) : null } }),
     prisma.invitation.update({ where: { id: inv.id }, data: { status: 'accepted', acceptedAt: new Date() } }),
     prisma.activity.updateMany({ where: { userId: req.user.id, teamId: null }, data: { teamId: inv.teamId } }),
   ]);
@@ -316,6 +343,91 @@ r.post('/invitations/:id/accept-by-id', ah(async (req, res) => {
 }));
 
 // ---------------------------------------------------------------------------
+// Custom roles: the owner's own role names
+// ---------------------------------------------------------------------------
+const roleName = z.string().trim().min(2, 'Give the role a name of at least 2 characters').max(30, 'Keep the role name under 30 characters');
+const newId = () => `cr_${randomToken(6)}`;
+
+async function ownerTeam(req) {
+  const m = await requireMembership(req);
+  if (m.role !== 'owner') throw forbidden('Only the owner can make, change and delete roles');
+  return m;
+}
+const shapeRole = (r, members = 0) => ({ id: r.id, name: r.name, base: r.base, areas: r.areas, perms: customRolePerms(r), members });
+/** Keep only the permissions that differ from the base role's defaults. */
+const diffPerms = (base, perms) => Object.fromEntries(Object.entries(perms).filter(([k, v]) => typeof v === 'boolean' && v !== DEFAULTS[base][k]));
+
+r.post('/roles', ah(async (req, res) => {
+  const m = await ownerTeam(req);
+  const body = parse(z.object({
+    name: roleName, base: z.enum(CUSTOM_BASES),
+    areas: z.array(z.enum(AREAS)).max(AREAS.length).optional(), perms: permMap(z.boolean()).optional(),
+    // Start with the permissions of another custom role.
+    copyOf: z.string().max(40).optional(),
+  }), req.body);
+  const list = customRoles(m.team);
+  if (list.length >= MAX_CUSTOM_ROLES) throw badRequest(`A team can have ${MAX_CUSTOM_ROLES} roles of its own. Delete one you no longer use first.`);
+  const bad = customRoleNameError(body.name, list);
+  if (bad) throw conflict(bad);
+  const source = body.copyOf ? list.find((x) => x.id === body.copyOf) : null;
+  if (body.copyOf && !source) throw badRequest('The role to copy no longer exists.');
+  // The built-in role's current settings in this team are the starting point, unless another custom role is copied.
+  const start = source && source.base === body.base ? customRolePerms(source) : rolePerms(m.team)[body.base];
+  const role = {
+    id: newId(), name: body.name, base: body.base,
+    areas: formatAreas(body.areas ?? source?.areas ?? ROLE_AREAS[body.base]).split(',').filter(Boolean),
+    perms: diffPerms(body.base, { ...start, ...(body.perms || {}) }),
+  };
+  await prisma.team.update({ where: { id: m.teamId }, data: { customRoles: formatCustomRoles([...list, role]) } });
+  await audit(req, 'team.role_created', { entityType: 'team', entityId: m.teamId, details: { id: role.id, name: role.name, base: role.base } });
+  res.status(201).json({ role: shapeRole(role) });
+}));
+
+r.patch('/roles/:id', ah(async (req, res) => {
+  const m = await ownerTeam(req);
+  const body = parse(z.object({
+    name: roleName.optional(), areas: z.array(z.enum(AREAS)).max(AREAS.length).optional(), perms: permMap(z.boolean()).optional(),
+  }).strict(), req.body);
+  const list = customRoles(m.team);
+  const role = list.find((x) => x.id === String(req.params.id));
+  if (!role) throw notFound('Role not found');
+  if (body.name !== undefined) {
+    const bad = customRoleNameError(body.name, list, role.id);
+    if (bad) throw conflict(bad);
+    role.name = body.name;
+  }
+  // New starting tools apply to people given the role from now on; members keep the tools they have.
+  if (body.areas !== undefined) role.areas = formatAreas(body.areas).split(',').filter(Boolean);
+  if (body.perms !== undefined) role.perms = diffPerms(role.base, { ...customRolePerms(role), ...body.perms });
+  await prisma.team.update({ where: { id: m.teamId }, data: { customRoles: formatCustomRoles(list) } });
+  await audit(req, 'team.role_updated', { entityType: 'team', entityId: m.teamId, details: { id: role.id, ...body } });
+  res.json({ role: shapeRole(role, await prisma.teamMember.count({ where: { teamId: m.teamId, customRole: role.id } })) });
+}));
+
+/**
+ * Delete a custom role. Its members are never left without a role: they move to `moveTo` (another custom role that
+ * works like the same built-in role) or, without it, to the built-in role the deleted one worked like. They keep
+ * their tools. Open invitations follow the same rule.
+ */
+r.delete('/roles/:id', ah(async (req, res) => {
+  const m = await ownerTeam(req);
+  const { moveTo } = parse(z.object({ moveTo: z.string().max(40).optional() }), req.query);
+  const list = customRoles(m.team);
+  const role = list.find((x) => x.id === String(req.params.id));
+  if (!role) throw notFound('Role not found');
+  const target = moveTo ? list.find((x) => x.id === moveTo && x.id !== role.id) : null;
+  if (moveTo && !target) throw badRequest('The role to move its members to no longer exists.');
+  if (target && target.base !== role.base) throw badRequest('Choose a role that works like the same built-in role, or move the members by hand first.');
+  const [moved] = await prisma.$transaction([
+    prisma.teamMember.updateMany({ where: { teamId: m.teamId, customRole: role.id }, data: { customRole: target?.id ?? null } }),
+    prisma.invitation.updateMany({ where: { teamId: m.teamId, customRole: role.id }, data: { customRole: target?.id ?? null } }),
+    prisma.team.update({ where: { id: m.teamId }, data: { customRoles: formatCustomRoles(list.filter((x) => x.id !== role.id)) } }),
+  ]);
+  await audit(req, 'team.role_deleted', { entityType: 'team', entityId: m.teamId, details: { id: role.id, name: role.name, members: moved.count, movedTo: target?.id ?? role.base } });
+  res.json({ ok: true, moved: moved.count, movedTo: target ? target.name : null, base: role.base });
+}));
+
+// ---------------------------------------------------------------------------
 // Members
 // ---------------------------------------------------------------------------
 r.patch('/members/:userId', ah(async (req, res) => {
@@ -326,16 +438,24 @@ r.patch('/members/:userId', ah(async (req, res) => {
     areas: z.array(z.enum(AREAS)).max(AREAS.length).optional(),
     // Changes to the role's permissions for this member: true, false, or null to follow the role again.
     perms: permMap(z.boolean().nullable()).optional(),
+    // One of the owner's own roles (its id), or null to go back to the built-in role it works like.
+    customRole: z.string().max(40).nullable().optional(),
   }), req.body);
   const target = await prisma.teamMember.findFirst({ where: { teamId: m.teamId, userId: String(req.params.userId) } });
   if (!target) throw notFound('Member not found');
   if (target.role === 'owner') throw forbidden('The owner\'s role cannot be changed. Transfer ownership instead.');
   if (target.userId === req.user.id && m.role !== 'owner') throw forbidden('You cannot change your own permissions');
+  const custom = body.customRole ? customRoles(m.team).find((x) => x.id === body.customRole) : null;
+  if (body.customRole && !custom) throw badRequest('That role no longer exists. Choose another role.');
+  // A custom role brings the built-in role it works like; a built-in role chosen on its own drops the custom one.
+  if (custom) body.role = custom.base;
+  assertMayGive(m, custom);
+  const nextCustom = custom ? custom.id : body.customRole === null || body.role !== undefined ? null : target.customRole;
   // Managers move people between sales and dispatch and set their work areas; making or unmaking a manager or a
   // team lead, and member-management rights, stay with the owner.
   const managerChange = body.role !== undefined && (OWNER_GIVEN.includes(body.role) || OWNER_GIVEN.includes(target.role)) && body.role !== target.role;
   if ((managerChange || body.canManageMembers !== undefined || (body.perms && 'manageMembers' in body.perms)) && m.role !== 'owner') throw forbidden('Only the owner can make or remove managers and team leads and change member-management rights');
-  if ((body.role !== undefined || body.areas !== undefined || body.perms !== undefined) && !isLead(m)) throw forbidden('Only the team owner or a manager can change roles, work areas and permissions');
+  if ((body.role !== undefined || body.customRole !== undefined || body.areas !== undefined || body.perms !== undefined) && !isLead(m)) throw forbidden('Only the team owner or a manager can change roles, work areas and permissions');
   if (body.perms !== undefined) {
     if (target.role === 'manager') throw badRequest('A manager has every permission. Change their role to limit them.');
     if (OWNER_GIVEN.includes(target.role) && m.role !== 'owner') throw forbidden('Only the owner can change a team lead\'s permissions');
@@ -343,7 +463,9 @@ r.patch('/members/:userId', ah(async (req, res) => {
   const data = { ...body };
   delete data.areas;
   delete data.perms;
-  const roleChanged = body.role !== undefined && body.role !== target.role;
+  delete data.customRole;
+  const roleChanged = (body.role !== undefined && body.role !== target.role) || nextCustom !== (target.customRole ?? null);
+  if (roleChanged) data.customRole = nextCustom;
   // A new role starts from that role's permissions; the two older switches write through to the same permissions.
   const own = roleChanged ? {} : memberOverrides(target);
   if (body.canViewTeamData !== undefined) delete own.viewAll;
@@ -355,6 +477,7 @@ r.patch('/members/:userId', ah(async (req, res) => {
   }
   if (roleChanged || body.perms !== undefined || body.canViewTeamData !== undefined || body.canManageMembers !== undefined) data.perms = formatOverrides(own);
   if (body.areas !== undefined) data.areas = formatAreas(body.areas);
+  else if (custom && roleChanged) data.areas = formatAreas(custom.areas);
   else if (body.role !== undefined && body.role !== target.role) data.areas = ROLE_AREAS[body.role] ? formatAreas(ROLE_AREAS[body.role]) : null;
   if (body.role === 'manager') data.canViewTeamData = true;
   const updated = await prisma.teamMember.update({ where: { id: target.id }, data, include: memberInclude });

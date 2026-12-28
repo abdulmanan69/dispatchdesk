@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Users, UserPlus, Copy, Trash2, Crown, LogOut, Inbox, ArrowRight, ArrowLeftRight, PhoneCall, Truck, BadgeCheck, Package, DollarSign, UserRoundPlus, Check, Minus, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Users, UserPlus, Copy, Trash2, Crown, LogOut, Inbox, ArrowRight, ArrowLeftRight, PhoneCall, Truck, BadgeCheck, Package, DollarSign, UserRoundPlus, Check, Minus, SlidersHorizontal, RotateCcw, Plus, Pencil, CopyPlus } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApiMutation, formData } from '../../lib/hooks.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -28,10 +28,25 @@ const ROLE_HELP = {
 };
 
 /** The role choices in the order people read them; the owner alone gives the manager and team lead roles. */
-const roleOptions = (isOwner) => [
-  ['sales', 'Sales'], ...(isOwner ? [['sales_lead', 'Sales team lead']] : []),
-  ['dispatcher', 'Dispatcher'], ...(isOwner ? [['dispatch_lead', 'Dispatch team lead'], ['manager', 'Manager']] : []),
-].map(([value, text]) => <option key={value} value={value}>{text}</option>);
+const roleOptions = (isOwner, custom = []) => {
+  const builtIn = [
+    ['sales', 'Sales'], ...(isOwner ? [['sales_lead', 'Sales team lead']] : []),
+    ['dispatcher', 'Dispatcher'], ...(isOwner ? [['dispatch_lead', 'Dispatch team lead'], ['manager', 'Manager']] : []),
+  ].map(([value, text]) => <option key={value} value={value}>{text}</option>);
+  // The team's own roles; the ones that lead a side or manage members are the owner's to give.
+  const own = custom.filter((r) => isOwner || (!OWNER_GIVEN.includes(r.base) && !r.perms.manageMembers));
+  if (!own.length) return builtIn;
+  return [
+    <optgroup key="built-in" label="Built-in roles">{builtIn}</optgroup>,
+    <optgroup key="own" label="Your roles">{own.map((r) => <option key={r.id} value={`c:${r.id}`}>{r.name}</option>)}</optgroup>,
+  ];
+};
+/** A role select's value for a member or an invitation, and the request body for a chosen value. */
+const roleValue = (x) => (x.customRole ? `c:${x.customRole}` : x.role);
+const roleBody = (value) => (value.startsWith('c:') ? { customRole: value.slice(2) } : { role: value });
+/** The name people see: the team's own role name, or the built-in one. */
+const roleText = (x) => x.roleName || ROLE_LABEL[x.role] || label(x.role);
+const rolePhrase = (x) => x.roleName || ROLE_PHRASE[x.role] || label(x.role);
 
 export default function Team() {
   const q = useQuery({ queryKey: ['team', 'mine'], queryFn: () => api.get('/api/teams/mine') });
@@ -54,7 +69,7 @@ function NoTeam({ data }) {
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div>
                   <p className="font-medium">{i.team}</p>
-                  <p className="text-xs text-muted">Invited by {i.invitedBy} as {ROLE_PHRASE[i.role] || label(i.role)} · expires {date(i.expiresAt)}</p>
+                  <p className="text-xs text-muted">Invited by {i.invitedBy} as {rolePhrase(i)} · expires {date(i.expiresAt)}</p>
                 </div>
                 <Button size="sm" loading={accept.isPending && accept.variables === i.id} onClick={() => accept.mutate(i.id)}>Accept</Button>
               </li>
@@ -100,7 +115,7 @@ function TeamView({ data }) {
   const setTab = (v) => setParams(v === 'members' ? {} : { tab: v });
   return (
     <div className="space-y-5">
-      <PageHeader title={team.name} subtitle={`${data.members.length} member${data.members.length === 1 ? '' : 's'}${data.seats ? ` · ${data.seats} paid seats` : ''} · you are ${ROLE_PHRASE[me.role] || label(me.role)}`} />
+      <PageHeader title={team.name} subtitle={`${data.members.length} member${data.members.length === 1 ? '' : 's'}${data.seats ? ` · ${data.seats} paid seats` : ''} · you are ${rolePhrase(me)}`} />
       {me.canAssign && me.toAssign > 0 && tab !== 'assign' && (
         <button type="button" onClick={() => setTab('assign')}
           className="flex w-full items-center gap-3 rounded-xl border border-c-amber/30 bg-c-amber-soft px-4 py-3 text-left text-sm transition-ui hover:brightness-[0.98]">
@@ -153,7 +168,10 @@ function Members({ data }) {
   const [inviteRole, setInviteRole] = useState('sales');
   const [inviteAreas, setInviteAreas] = useState(ROLE_START_AREAS.sales);
   const [permsFor, setPermsFor] = useState(null);
-  const pickRole = (role) => { setInviteRole(role); setInviteAreas(ROLE_START_AREAS[role]); };
+  const custom = data.team.customRoles || [];
+  const inviteCustom = inviteRole.startsWith('c:') ? custom.find((r) => r.id === inviteRole.slice(2)) : null;
+  const inviteBase = inviteCustom ? inviteCustom.base : inviteRole;
+  const pickRole = (role) => { setInviteRole(role); const c = custom.find((r) => `c:${r.id}` === role); setInviteAreas(c ? c.areas : ROLE_START_AREAS[role]); };
   const { me, team } = data;
   const inv = [['team']];
   const invite = useApiMutation((body) => api.post('/api/teams/invitations', body), {
@@ -171,11 +189,11 @@ function Members({ data }) {
     <div className="space-y-5">
       {me.canManage && (
         <Card title="Invite someone">
-          <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; invite.mutate({ ...formData(f), role: inviteRole, ...(me.isLead && inviteRole !== 'manager' ? { areas: inviteAreas } : {}) }, { onSuccess: () => f.reset() }); }}>
+          <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; invite.mutate({ ...formData(f), ...roleBody(inviteRole), ...(me.isLead && inviteRole !== 'manager' ? { areas: inviteAreas } : {}) }, { onSuccess: () => f.reset() }); }}>
             <Field label="Email" required><Input name="email" type="email" required placeholder="name@example.com" /></Field>
             <Field label="Role">
               <Select value={inviteRole} onChange={(e) => pickRole(e.target.value)}>
-                {roleOptions(isOwner)}
+                {roleOptions(isOwner, custom)}
               </Select>
             </Field>
             <Button type="submit" icon={UserPlus} loading={invite.isPending}>Send invite</Button>
@@ -183,11 +201,11 @@ function Members({ data }) {
           {me.isLead && inviteRole !== 'manager' && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-[13px] font-medium">Works in</span>
-              <AreaChips member={{ role: inviteRole, areas: inviteAreas }} editable onChange={setInviteAreas} />
+              <AreaChips member={{ role: inviteBase, areas: inviteAreas }} editable onChange={setInviteAreas} />
               <span className="text-xs text-muted">Turn on both for someone who sells and dispatches.</span>
             </div>
           )}
-          <p className="mt-2 text-xs text-muted">{ROLE_HELP[inviteRole]} You can change roles, tools and permissions any time.</p>
+          <p className="mt-2 text-xs text-muted">{inviteCustom ? `${inviteCustom.name} is one of your own roles. It works like ${ROLE_LABEL[inviteCustom.base]}.` : ROLE_HELP[inviteRole]} You can change roles, tools and permissions any time.</p>
           {lastInvite && (
             <div className="mt-3 rounded-md border border-line bg-surface-2 p-3 text-sm">
               <p>{lastInvite.emailSent ? `Email sent to ${lastInvite.invitation.email}. You can also share this link:` : `Email could not be sent (${lastInvite.emailError || 'platform email not configured'}). Share this link with ${lastInvite.invitation.email}:`}</p>
@@ -231,10 +249,10 @@ function Members({ data }) {
                     </td>
                     <td className="px-3 py-2.5">
                       {canEditRole ? (
-                        <Select aria-label={`Role for ${m.name}`} value={m.role} className="h-8 w-44" onChange={(e) => update.mutate({ userId: m.userId, role: e.target.value })}>
-                          {roleOptions(isOwner)}
+                        <Select aria-label={`Role for ${m.name}`} value={roleValue(m)} className="h-8 w-44" onChange={(e) => update.mutate({ userId: m.userId, ...roleBody(e.target.value) })}>
+                          {roleOptions(isOwner || (!!m.customRole && !custom.some((r) => r.id === m.customRole && !OWNER_GIVEN.includes(r.base) && !r.perms.manageMembers)), custom)}
                         </Select>
-                      ) : <Badge color={ROLE_COLOR[m.role] || 'gray'}>{locked && <Crown className="size-3" />}{ROLE_LABEL[m.role] || label(m.role)}</Badge>}
+                      ) : <Badge color={ROLE_COLOR[m.role] || 'gray'}>{locked && <Crown className="size-3" />}{roleText(m)}</Badge>}
                     </td>
                     <td className="px-3 py-2.5">
                       <AreaChips member={m} editable={me.isLead && !self} onChange={(areas) => update.mutate({ userId: m.userId, areas })} />
@@ -243,7 +261,7 @@ function Members({ data }) {
                       {locked || m.role === 'manager' ? <span className="text-xs text-muted">Everything</span> : (() => {
                         const changed = Object.keys(m.permOverrides || {}).length;
                         const canEdit = me.isLead && !self && (isOwner || !OWNER_GIVEN.includes(m.role));
-                        const text = changed ? `${changed} changed for ${m.name.split(' ')[0]}` : `Same as ${ROLE_LABEL[m.role] || 'the role'}`;
+                        const text = changed ? `${changed} changed for ${m.name.split(' ')[0]}` : `Same as ${roleText(m)}`;
                         return canEdit
                           ? <Button variant="secondary" size="sm" icon={SlidersHorizontal} aria-label={`Permissions for ${m.name}`} onClick={() => setPermsFor(m.userId)}>{changed ? `${changed} changed` : 'Permissions'}</Button>
                           : <span className="text-xs text-muted">{text}</span>;
@@ -279,7 +297,7 @@ function Members({ data }) {
                 <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
                   <div>
                     <p className="font-medium">{i.email}</p>
-                    <p className="text-xs text-muted">{ROLE_LABEL[i.role] || label(i.role)} · invited by {i.invitedBy} · {i.status === 'expired' ? 'expired' : `expires ${date(i.expiresAt)}`}</p>
+                    <p className="text-xs text-muted">{roleText(i)} · invited by {i.invitedBy} · {i.status === 'expired' ? 'expired' : `expires ${date(i.expiresAt)}`}</p>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => revoke.mutate(i.id)}>Revoke</Button>
                 </li>
@@ -306,10 +324,10 @@ function MemberPerms({ member, data, onClose }) {
   return (
     <Modal open onClose={onClose} title={`Permissions for ${member.name}`} size="lg"
       footer={<>
-        {changed > 0 && <Button variant="ghost" icon={RotateCcw} loading={update.isPending} onClick={() => update.mutate(Object.fromEntries(Object.keys(overrides).map((k) => [k, null])))}>Same as {ROLE_LABEL[member.role]}</Button>}
+        {changed > 0 && <Button variant="ghost" icon={RotateCcw} loading={update.isPending} onClick={() => update.mutate(Object.fromEntries(Object.keys(overrides).map((k) => [k, null])))}>Same as {roleText(member)}</Button>}
         <Button onClick={onClose}>Done</Button>
       </>}>
-      <p className="text-sm text-fg-2">{member.name} is {ROLE_PHRASE[member.role] || label(member.role)}. A switch you change here applies to {member.name.split(' ')[0]} only; the rest follows the role.</p>
+      <p className="text-sm text-fg-2">{member.roleName ? `${member.name} has your role ${member.roleName}` : `${member.name} is ${ROLE_PHRASE[member.role] || label(member.role)}`}. A switch you change here applies to {member.name.split(' ')[0]} only; the rest follows the role.</p>
       <div className="mt-4 space-y-5">
         {PERM_GROUPS.map(([group, title]) => (
           <section key={group} aria-label={title}>
@@ -338,15 +356,22 @@ function MemberPerms({ member, data, onClose }) {
   );
 }
 
-/** What each role may do. The owner changes it; managers read it. */
+/** What each role may do. The owner changes it and makes the team's own roles; managers read it. */
 function Roles({ data }) {
   const { team, me } = data;
   const isOwner = me.role === 'owner';
-  const save = useApiMutation((rolePerms) => api.patch('/api/teams/mine', { rolePerms }), { invalidate: [['team']] });
+  const custom = data.team.customRoles || [];
+  const inv = { invalidate: [['team']] };
+  const save = useApiMutation((rolePerms) => api.patch('/api/teams/mine', { rolePerms }), inv);
+  const saveCustom = useApiMutation(({ id, ...body }) => api.patch(`/api/teams/roles/${id}`, body), inv);
+  const [editing, setEditing] = useState(null); // { } for a new role, a role to rename, { copyOf } to copy
+  const [deleting, setDeleting] = useState(null);
   const matrix = team.rolePerms;
   const isDefault = PERM_ROLES.every((r) => Object.keys(PERMS).every((k) => matrix[r][k] === team.rolePermDefaults[r][k]));
-  const count = (role) => data.members.filter((m) => m.role === role).length;
+  const count = (role) => data.members.filter((m) => m.role === role && !m.customRole).length;
+  const busy = save.isPending || saveCustom.isPending;
   const Fixed = () => <Check className="mx-auto size-4 text-c-green" aria-label="Always on" />;
+  const full = custom.length >= (team.maxCustomRoles || 20);
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -360,39 +385,68 @@ function Roles({ data }) {
           </div>
         ))}
       </div>
+
+      <Card title="Your roles" bodyClass="p-0"
+        actions={isOwner && <Button size="sm" icon={Plus} disabled={full} title={full ? 'Delete a role you no longer use first' : undefined} onClick={() => setEditing({})}>New role</Button>}>
+        {!custom.length ? (
+          <EmptyState icon={Users} title="No roles of your own yet">
+            {isOwner ? 'Make a role with your own name, such as Closer or Night dispatcher. It works like one of the built-in roles and has its own permissions.' : 'The owner can make roles with their own names and permissions.'}
+          </EmptyState>
+        ) : (
+          <ul className="divide-y divide-line">
+            {custom.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 font-medium"><Badge color={ROLE_COLOR[r.base]}>{r.name}</Badge><span className="text-xs font-normal text-muted">works like {ROLE_LABEL[r.base]} · {r.members} member{r.members === 1 ? '' : 's'}</span></p>
+                  <p className="mt-1 text-xs text-muted">Starts with {r.areas.length ? r.areas.map((a) => AREA_LABEL[a]).join(' and ') : 'no tools'}. Set what it may do in the table below.</p>
+                </div>
+                {isOwner && (
+                  <div className="flex items-center gap-1">
+                    <IconButton icon={Pencil} label={`Rename ${r.name}`} onClick={() => setEditing(r)} />
+                    <IconButton icon={CopyPlus} label={`Copy ${r.name}`} disabled={full} onClick={() => setEditing({ copyOf: r })} />
+                    <IconButton icon={Trash2} label={`Delete ${r.name}`} onClick={() => setDeleting(r)} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="border-t border-line px-4 py-2 text-xs text-muted">{custom.length} of {team.maxCustomRoles || 20} roles used. Give a role to a member in the Role list of the Members tab, or pick it when you invite someone.</p>
+      </Card>
+
       <Card title="What each role may do" bodyClass="p-0"
         actions={isOwner && !isDefault && <Button variant="ghost" size="sm" icon={RotateCcw} loading={save.isPending} onClick={() => save.mutate(team.rolePermDefaults)}>Back to the defaults</Button>}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full text-sm" style={{ minWidth: 760 + custom.length * 112 }}>
             <thead>
               <tr className="border-b border-line text-[12px] text-muted">
                 <th className="px-4 py-2 text-left font-medium">Permission</th>
                 <th className="w-24 px-2 py-2 text-center font-medium">Owner</th>
                 <th className="w-24 px-2 py-2 text-center font-medium">Manager</th>
                 {PERM_ROLES.map((r) => <th key={r} className="w-28 px-2 py-2 text-center font-medium">{ROLE_LABEL[r]}</th>)}
+                {custom.map((r) => <th key={r.id} className="w-28 border-l border-line px-2 py-2 text-center font-medium text-fg">{r.name}</th>)}
               </tr>
             </thead>
             {PERM_GROUPS.map(([group, title]) => (
               <tbody key={group}>
-                <tr className="border-b border-line/70 bg-surface-2/60"><th colSpan={2 + PERM_ROLES.length + 1} className="px-4 py-1.5 text-left text-[12px] font-medium text-fg-2">{title}</th></tr>
-                {Object.entries(PERMS).filter(([, p]) => p.group === group).map(([key, p]) => (
-                  <tr key={key} className="border-b border-line/70 last:border-0">
-                    <td className="px-4 py-2.5">
-                      <p className="font-medium">{p.label}</p>
-                      <p className="text-xs text-muted">{p.help}{p.area ? `. Needs the ${AREA_LABEL[p.area]} tools.` : ''}</p>
-                    </td>
-                    <td className="px-2 py-2.5"><Fixed /></td>
-                    <td className="px-2 py-2.5"><Fixed /></td>
-                    {PERM_ROLES.map((r) => (
-                      <td key={r} className="px-2 py-2.5 text-center">
-                        {isOwner ? (
-                          <input type="checkbox" className="size-4 accent-brand-600" checked={!!matrix[r][key]} disabled={save.isPending}
-                            aria-label={`${p.label} for ${ROLE_LABEL[r]}`} onChange={(e) => save.mutate({ [r]: { [key]: e.target.checked } })} />
-                        ) : matrix[r][key] ? <Check className="mx-auto size-4 text-c-green" aria-label="On" /> : <Minus className="mx-auto size-4 text-muted" aria-label="Off" />}
+                <tr className="border-b border-line/70 bg-surface-2/60"><th colSpan={3 + PERM_ROLES.length + custom.length} className="px-4 py-1.5 text-left text-[12px] font-medium text-fg-2">{title}</th></tr>
+                {Object.entries(PERMS).filter(([, p]) => p.group === group).map(([key, p]) => {
+                  const box = (on, name, onChange) => (isOwner
+                    ? <input type="checkbox" className="size-4 accent-brand-600" checked={!!on} disabled={busy} aria-label={`${p.label} for ${name}`} onChange={(e) => onChange(e.target.checked)} />
+                    : on ? <Check className="mx-auto size-4 text-c-green" aria-label="On" /> : <Minus className="mx-auto size-4 text-muted" aria-label="Off" />);
+                  return (
+                    <tr key={key} className="border-b border-line/70 last:border-0">
+                      <td className="px-4 py-2.5">
+                        <p className="font-medium">{p.label}</p>
+                        <p className="text-xs text-muted">{p.help}{p.area ? `. Needs the ${AREA_LABEL[p.area]} tools.` : ''}</p>
                       </td>
-                    ))}
-                  </tr>
-                ))}
+                      <td className="px-2 py-2.5"><Fixed /></td>
+                      <td className="px-2 py-2.5"><Fixed /></td>
+                      {PERM_ROLES.map((r) => <td key={r} className="px-2 py-2.5 text-center">{box(matrix[r][key], ROLE_LABEL[r], (v) => save.mutate({ [r]: { [key]: v } }))}</td>)}
+                      {custom.map((r) => <td key={r.id} className="border-l border-line px-2 py-2.5 text-center">{box(r.perms[key], r.name, (v) => saveCustom.mutate({ id: r.id, perms: { [key]: v } }))}</td>)}
+                    </tr>
+                  );
+                })}
               </tbody>
             ))}
           </table>
@@ -402,7 +456,86 @@ function Roles({ data }) {
           <p>A team lead always sees and works the carriers of their own side. Everyone keeps carrier pages, calling, notes, files, follow-ups and email.</p>
         </div>
       </Card>
+      {editing && <RoleForm role={editing} data={data} onClose={() => setEditing(null)} />}
+      {deleting && <DeleteRole role={deleting} data={data} onClose={() => setDeleting(null)} />}
     </div>
+  );
+}
+
+const BASE_HELP = {
+  sales: 'Finds and signs carriers. Carriers they sign are handed to a dispatcher.',
+  sales_lead: 'Leads the sales side: sees and works the carriers of members with the Leads & sales tools.',
+  dispatcher: 'Dispatches signed carriers and can be given carriers in To assign.',
+  dispatch_lead: 'Leads the dispatch side: sees and works the carriers of members with the Dispatch tools.',
+};
+
+/** New role, a copy of a role, or a new name for one. */
+function RoleForm({ role, data, onClose }) {
+  const source = role.copyOf || null;
+  const renaming = !!role.id;
+  const [name, setName] = useState(renaming ? role.name : source ? `${source.name} copy`.slice(0, 30) : '');
+  const [base, setBase] = useState(renaming ? role.base : source ? source.base : 'sales');
+  const [areas, setAreas] = useState(renaming ? role.areas : source ? source.areas : ROLE_START_AREAS.sales);
+  const [error, setError] = useState(null);
+  const done = { invalidate: [['team']], onSuccess: onClose, onError: (e) => setError(e.message) };
+  const create = useApiMutation((body) => api.post('/api/teams/roles', body), { ...done, success: 'Role created' });
+  const rename = useApiMutation((body) => api.patch(`/api/teams/roles/${role.id}`, body), { ...done, success: 'Role saved' });
+  const pending = create.isPending || rename.isPending;
+  const submit = (e) => {
+    e.preventDefault(); setError(null);
+    if (renaming) rename.mutate({ name, areas });
+    else create.mutate({ name, base, areas, ...(source ? { copyOf: source.id } : {}) });
+  };
+  return (
+    <Modal open onClose={onClose} title={renaming ? `Change ${role.name}` : source ? `Copy ${source.name}` : 'New role'} size="sm"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" form="role-form" loading={pending}>{renaming ? 'Save' : 'Create role'}</Button></>}>
+      <form id="role-form" className="space-y-4" onSubmit={submit}>
+        <Field label="Role name" required hint="2 to 30 characters. Each role needs its own name.">
+          <Input value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={30} required autoFocus placeholder="e.g. Closer, Night dispatcher" />
+        </Field>
+        <Field label="Works like" hint={renaming ? 'This cannot be changed. Make a new role to use another one.' : BASE_HELP[base]}>
+          <Select value={base} disabled={renaming || !!source} onChange={(e) => { setBase(e.target.value); setAreas(ROLE_START_AREAS[e.target.value]); }}>
+            {PERM_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+          </Select>
+        </Field>
+        <div>
+          <p className="mb-1.5 text-[13px] font-medium">Starts with these tools</p>
+          <AreaChips member={{ role: base, areas }} editable onChange={setAreas} />
+          {renaming && <p className="mt-1.5 text-xs text-muted">This applies to people who get the role from now on. Members keep the tools they have.</p>}
+        </div>
+        {!renaming && <p className="text-xs text-muted">{source ? `The new role starts with the permissions of ${source.name}.` : `The new role starts with what ${ROLE_LABEL[base]} may do now.`} You set what it may do in the table after you create it.</p>}
+        {error && <p role="alert" className="text-sm text-c-red">{error}</p>}
+      </form>
+    </Modal>
+  );
+}
+
+/** Delete a role: its members move to another role of the same kind, or to the built-in role it works like. */
+function DeleteRole({ role, data, onClose }) {
+  const others = (data.team.customRoles || []).filter((r) => r.id !== role.id && r.base === role.base);
+  const [to, setTo] = useState('');
+  const del = useApiMutation(() => api.del(`/api/teams/roles/${role.id}${to ? `?moveTo=${encodeURIComponent(to)}` : ''}`), {
+    invalidate: [['team']], onSuccess: onClose,
+    success: (d) => (d.moved ? `${role.name} deleted. ${d.moved} moved to ${d.movedTo || ROLE_LABEL[d.base]}.` : `${role.name} deleted`),
+  });
+  return (
+    <Modal open onClose={onClose} title={`Delete ${role.name}?`} size="sm"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="danger" loading={del.isPending} onClick={() => del.mutate()}>Delete role</Button></>}>
+      <div className="space-y-3 text-sm">
+        {role.members > 0 ? (
+          <>
+            <p className="text-fg-2">{role.members} member{role.members === 1 ? ' has' : 's have'} this role. Nobody is left without a role.</p>
+            <Field label="Move them to">
+              <Select value={to} onChange={(e) => setTo(e.target.value)}>
+                <option value="">{ROLE_LABEL[role.base]} (built-in)</option>
+                {others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </Select>
+            </Field>
+            <p className="text-xs text-muted">They keep their tools and their carriers. Their permissions become those of the role you pick.</p>
+          </>
+        ) : <p className="text-fg-2">No member has this role. Open invitations with it use {ROLE_LABEL[role.base]} instead.</p>}
+      </div>
+    </Modal>
   );
 }
 
@@ -541,7 +674,7 @@ function Overview() {
                           <Avatar name={r.name} src={r.avatarUrl} size={28} />
                           <div className="min-w-0">
                             <p className="truncate font-medium">{r.name}</p>
-                            <p className="text-xs text-muted">{ROLE_LABEL[r.role] || label(r.role)} · {r.lastLoginAt ? `seen ${relative(r.lastLoginAt)}` : 'never signed in'}</p>
+                            <p className="text-xs text-muted">{roleText(r)} · {r.lastLoginAt ? `seen ${relative(r.lastLoginAt)}` : 'never signed in'}</p>
                           </div>
                         </div>
                       </td>

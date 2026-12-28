@@ -122,13 +122,13 @@ const ROLES = {
   slug: 'how-to-set-team-roles-and-work-areas',
   group: 'grow',
   title: 'How to set roles and work areas for team members',
-  description: 'Give each DispatchDesk team member a role, turn the Leads & sales and Dispatch tools on or off, and set permissions per role or per member. With screenshots.',
+  description: 'Give each DispatchDesk team member a role, make roles with your own names, turn tools on or off, and set permissions per role or per member. With screenshots.',
   published: '2026-12-23',
   updated: '2026-12-29',
   feature: 'teams',
   appPath: '/app/team',
   appLabel: 'Open Team',
-  intro: 'Every team member has a role and a set of tools. The role says what the person does on the team. The tools decide which pages show in their menu: **Leads & sales**, **Dispatch**, or both. Permissions decide what the person may do, such as deleting carriers or seeing the whole team. You set roles and tools in the **Members** tab of the Team page, and permissions in the **Roles & permissions** tab.',
+  intro: 'Every team member has a role and a set of tools. The role says what the person does on the team. The tools decide which pages show in their menu: **Leads & sales**, **Dispatch**, or both. Permissions decide what the person may do, such as deleting carriers or seeing the whole team. The owner can also make roles with their own names. You set roles and tools in the **Members** tab of the Team page, and permissions in the **Roles & permissions** tab.',
   lead: 'The orange numbers in each screenshot match the numbered steps above it.',
   steps: [
     {
@@ -206,12 +206,12 @@ const ROLES = {
       body: [
         { p: 'Every role has its own permissions. The owner sets them once for the whole team.' },
         { ol: [
-          'Click the **Roles & permissions** tab. The cards at the top say what each role is for and how many members have it.',
+          'Click the **Roles & permissions** tab. The cards at the top say what each built-in role is for and how many members have it. Below them, **Your roles** lists the roles you made yourself.',
           'The **Owner** and **Manager** columns are always on. They cannot be changed.',
           'Tick or clear a box to turn a permission on or off for a role. The change is saved right away and applies to every member with that role.',
           'The note under the table reminds you where to change one person only.',
         ] },
-        { img: img('how-to-set-team-roles-and-work-areas', '08-roles.jpg', 1280, 1611, 'The Roles and permissions tab with the role cards, the table What each role may do, the Owner and Manager columns and one checkbox marked') },
+        { img: img('how-to-set-team-roles-and-work-areas', '08-roles.jpg', 1280, 1611, 'The Roles and permissions tab with the role cards, the Your roles card, the table What each role may do, the Owner and Manager columns and one checkbox marked') },
         { p: 'The permissions come in three groups.' },
         { ul: [
           '**Tools**: **Find leads and import**, **Sequences and automations**, **Invoices** and **Reports**. A member also needs the matching tools, **Leads & sales** or **Dispatch**, in the **Members** tab.',
@@ -220,6 +220,45 @@ const ROLES = {
         ] },
         { p: 'When a permission differs from how the team started, **Back to the defaults** shows at the top of the table. It puts every role back.' },
         { note: 'Only the owner can change this table. A manager can read it.' },
+      ],
+    },
+    {
+      title: 'Make your own roles',
+      body: [
+        { p: 'The built-in roles cover most teams. When you want a role with your own name, such as Closer or Night dispatcher, the owner can make one in the **Roles & permissions** tab.' },
+        { ol: [
+          'In the **Your roles** card, click **New role**.',
+          'Each role shows its name, the built-in role it works like and how many members have it.',
+          'The three buttons rename the role, copy it and delete it.',
+        ] },
+        { img: img('how-to-set-team-roles-and-work-areas', '09-your-roles.jpg', 1280, 322, 'The Your roles card with the New role button, one role and its rename, copy and delete buttons marked') },
+        { p: 'A small window opens.' },
+        { ol: [
+          'Type the **Role name**. It has 2 to 30 characters, and each role needs its own name. You cannot reuse the name of a built-in role.',
+          'In **Works like**, choose the built-in role it behaves like: **Sales**, **Sales team lead**, **Dispatcher** or **Dispatch team lead**. This decides which side of the team the role is on, for example who gets signed carriers. You cannot change it later.',
+          'Under **Starts with these tools**, click **Leads & sales** or **Dispatch** to choose the tools a person gets with this role.',
+          'Click **Create role**.',
+        ] },
+        { img: img('how-to-set-team-roles-and-work-areas', '10-new-role.jpg', 960, 932, 'The New role window with the Role name field, the Works like list, the tool chips and the Create role button marked') },
+        { p: 'The new role starts with what the built-in role may do in your team now. Then set its own permissions.' },
+        { ol: [
+          'Each of your roles has its own column at the right of the table **What each role may do**.',
+          'Tick or clear a box in that column. The change is saved right away and applies to every member with that role.',
+        ] },
+        { img: img('how-to-set-team-roles-and-work-areas', '11-role-columns.jpg', 1280, 993, 'The table What each role may do with the columns of two own roles and one checkbox marked') },
+        { p: 'Give the role to a person in the **Members** tab.' },
+        { ol: [
+          'Open the list in the **Role** column of the member.',
+          'Your roles are listed under **Your roles**, below the built-in roles. Choose one. The member gets its tools and its permissions.',
+        ] },
+        { img: img('how-to-set-team-roles-and-work-areas', '12-give-role.jpg', 1280, 738, 'The Members table with the Role list of one member open and the group Your roles marked') },
+        { ul: [
+          'You can also pick one of your roles in the **Role** list when you invite someone.',
+          'The copy button makes a new role with the same permissions and tools. Use it to make a second role that differs in one or two boxes.',
+          'When you delete a role that members have, **Move them to** asks where they go: another of your roles that works like the same built-in role, or that built-in role. Nobody is left without a role, and they keep their tools and carriers.',
+          'A team can have 20 roles of its own. The line under the card shows how many are used.',
+        ] },
+        { note: 'Only the owner can make, change and delete roles. A manager can give them to members, except roles that work like a team lead and roles that can invite and remove members. Those are the owner’s to give.' },
       ],
     },
     {
@@ -284,7 +323,7 @@ const INVITE = {
         { ol: [
           'Stay on the **Members** tab. The **Invite someone** card is at the top.',
           'Type the person’s email address under **Email**. Use the address they will sign in with.',
-          'Choose a **Role**: **Sales**, **Sales team lead**, **Dispatcher**, **Dispatch team lead** or **Manager**. Under the form, **Works in** shows the tools the person starts with. Click **Leads & sales** or **Dispatch** to change them, or turn on both for someone who sells and dispatches. Then click **Send invite**.',
+          'Choose a **Role**: **Sales**, **Sales team lead**, **Dispatcher**, **Dispatch team lead** or **Manager**, or one of the roles you made yourself under **Your roles**. Under the form, **Works in** shows the tools the person starts with. Click **Leads & sales** or **Dispatch** to change them, or turn on both for someone who sells and dispatches. Then click **Send invite**.',
         ] },
         { img: img('how-to-invite-your-team', '01-invite-form.jpg', 1280, 763, 'The Invite someone card on the Team page with the Members tab, the Email field and the open Role list marked') },
         { ul: [

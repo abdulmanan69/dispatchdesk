@@ -6,6 +6,7 @@ import { HttpError } from './errors.js';
  * The owner and managers have every permission. For the other roles the owner sets each permission per role
  * (Team.rolePerms) and can change it for one member (TeamMember.perms). A permission nobody set uses DEFAULTS, which
  * keep what each role could do before permissions existed. Anyone not in a team has every permission.
+ * The owner can also make roles with their own names (customRoles below).
  *
  * Client copy: client/src/lib/teamAreas.js (PERMS, PERM_GROUPS, PERM_PATHS).
  */
@@ -65,6 +66,37 @@ export function formatRolePerms(matrix) {
   return Object.keys(out).length ? JSON.stringify(out) : null;
 }
 
+/** Built-in roles a custom role can work like. */
+export const CUSTOM_BASES = PERM_ROLES;
+export const MAX_CUSTOM_ROLES = 20;
+const BUILT_IN_NAMES = ['owner', 'manager', 'sales team lead', 'sales', 'dispatch team lead', 'dispatcher'];
+
+/**
+ * The team's custom roles: [{ id, name, base, areas, perms }]. A custom role has the owner's name, works like the
+ * built-in role `base` (which side it is on, who gets signed carriers, who it leads) and has its own permissions
+ * (`perms`: the differences from the base role's defaults) and starting work areas.
+ */
+export function customRoles(team) {
+  let list = [];
+  try { list = team?.customRoles ? JSON.parse(team.customRoles) : []; } catch { list = []; }
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string' && CUSTOM_BASES.includes(r.base))
+    .map((r) => ({ id: r.id, name: r.name, base: r.base, areas: Array.isArray(r.areas) ? r.areas.filter((a) => a === 'sales' || a === 'dispatch') : [], perms: cleanPerms(r.perms) }));
+}
+export const formatCustomRoles = (list) => (list.length ? JSON.stringify(list) : null);
+/** The member's custom role, or null (also when the role was deleted). */
+export const customRoleOf = (m) => (m?.customRole ? customRoles(m.team).find((r) => r.id === m.customRole) || null : null);
+/** The full permissions of a custom role. */
+export const customRolePerms = (r) => ({ ...DEFAULTS[r.base], ...r.perms });
+/** A reason the name cannot be used, or null. */
+export function customRoleNameError(name, list, exceptId = null) {
+  const n = name.trim().toLowerCase();
+  if (BUILT_IN_NAMES.includes(n)) return 'That name is one of the built-in roles. Choose another name.';
+  if (list.some((r) => r.id !== exceptId && r.name.trim().toLowerCase() === n)) return 'You already have a role with that name.';
+  return null;
+}
+
 /** The member's own changes: { permission: true | false }. */
 export const memberOverrides = (m) => cleanPerms(parseMap(m?.perms));
 export const formatOverrides = (map) => { const c = cleanPerms(map); return Object.keys(c).length ? JSON.stringify(c) : null; };
@@ -79,7 +111,8 @@ const everything = () => Object.fromEntries(PERM_KEYS.map((k) => [k, true]));
 export function memberPerms(m) {
   if (!m || m.role === 'owner') return everything();
   if (m.role === 'manager') return { ...everything(), viewAll: m.canViewTeamData || m.team?.managersSeeAll !== false };
-  const role = rolePerms(m.team)[m.role] || DEFAULTS.dispatcher;
+  const custom = customRoleOf(m);
+  const role = custom ? customRolePerms(custom) : rolePerms(m.team)[m.role] || DEFAULTS.dispatcher;
   const own = memberOverrides(m);
   const out = { ...role, ...own };
   if (own.viewAll === undefined && m.canViewTeamData) out.viewAll = true;

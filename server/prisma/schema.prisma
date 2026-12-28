@@ -209,6 +209,9 @@ model Team {
   // What each role may do, as JSON { role: { permission: true | false } }; a missing entry uses the default
   // (lib/teamPerms.js). Only the owner changes it.
   rolePerms          String?
+  // The owner's own roles, as a JSON list of { id, name, base, areas, perms }. `base` is the built-in role the custom
+  // role works like (sales, sales_lead, dispatcher or dispatch_lead); see lib/teamPerms.js.
+  customRoles        String?
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
   owner              User           @relation("TeamOwner", fields: [ownerId], references: [id])
@@ -235,6 +238,9 @@ model TeamMember {
   canManageMembers Boolean  @default(false)
   // Changes to the role's permissions for this member only, as JSON { permission: true | false }.
   perms            String?
+  // Id of the team's custom role this member has (Team.customRoles), or null for the built-in `role`. `role` always
+  // holds the built-in role the custom one works like.
+  customRole       String?
   joinedAt         DateTime @default(now())
   // Last time the member's open app asked for chat news: "online" and "last seen" in team chat, and the moment a
   // message counts as delivered to them.
@@ -321,6 +327,8 @@ model Invitation {
   role        String    @default("dispatcher")
   // Work areas the member starts with ("sales", "dispatch" or both); null = the role's own.
   areas       String?
+  // Id of the custom role the member starts with, or null.
+  customRole  String?
   tokenHash   String    @unique
   invitedById String
   status      String    @default("pending") // pending | accepted | revoked | expired

@@ -38,6 +38,7 @@ vi.mock('../../lib/api.js', () => ({
 vi.mock('../../components/Toast.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
 const { default: Team } = await import('./Team.jsx');
+const { api } = await import('../../lib/api.js');
 
 const renderAt = (url = '/app/team') => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -143,5 +144,63 @@ describe('Team permissions', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Dispatch' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send invite' }));
     await vi.waitFor(() => expect(calls.post).toContainEqual(['/api/teams/invitations', { email: 'both@example.test', role: 'sales', areas: ['sales', 'dispatch'] }]));
+  });
+});
+
+describe('Team custom roles', () => {
+  const base = { leads: true, sequences: true, invoices: true, reports: true, viewAll: false, editAll: false, deleteCarriers: true, export: true, manageMembers: false, assign: false, overview: false };
+  const matrix = { sales_lead: { ...base, overview: true }, sales: { ...base }, dispatch_lead: { ...base, assign: true, overview: true }, dispatcher: { ...base } };
+  const closer = { id: 'cr_1', name: 'Closer', base: 'sales', areas: ['sales'], perms: { ...base, export: false }, members: 1 };
+
+  beforeEach(() => {
+    team.team.rolePerms = matrix;
+    team.team.rolePermDefaults = matrix;
+    team.team.customRoles = [closer, { id: 'cr_2', name: 'Opener', base: 'sales', areas: ['sales'], perms: base, members: 0 }];
+    team.team.maxCustomRoles = 20;
+    team.members[1] = { ...team.members[1], customRole: 'cr_1', roleName: 'Closer', perms: closer.perms, permOverrides: {} };
+    team.members[2] = { ...team.members[2], customRole: null, roleName: null, perms: base, permOverrides: {} };
+    api.del.mockImplementation(async (url) => { calls.del.push(url); return { ok: true, moved: 1, movedTo: 'Opener', base: 'sales' }; });
+    calls.del = [];
+  });
+
+  it('lists the team\'s roles, changes a permission of one and creates a new one', async () => {
+    renderAt('/app/team?tab=roles');
+    expect(await screen.findByText(/works like Sales · 1 member/)).toBeInTheDocument();
+    expect(screen.getByText('2 of 20 roles used', { exact: false })).toBeInTheDocument();
+    const box = screen.getByRole('checkbox', { name: 'Export to CSV for Closer' });
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/roles/cr_1', { perms: { export: true } }]));
+
+    fireEvent.click(screen.getByRole('button', { name: 'New role' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/Role name/), { target: { value: 'Night dispatcher' } });
+    fireEvent.click(within(dialog).getByLabelText(/Works like/));
+    fireEvent.click(screen.getByRole('option', { name: 'Dispatcher' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create role' }));
+    await vi.waitFor(() => expect(calls.post).toContainEqual(['/api/teams/roles', { name: 'Night dispatcher', base: 'dispatcher', areas: ['dispatch'] }]));
+  });
+
+  it('deletes a role and moves its members to the role picked', async () => {
+    renderAt('/app/team?tab=roles');
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Closer' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/1 member has this role/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByLabelText('Move them to'));
+    fireEvent.click(screen.getByRole('option', { name: 'Opener' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete role' }));
+    await vi.waitFor(() => expect(calls.del).toContain('/api/teams/roles/cr_1?moveTo=cr_2'));
+  });
+
+  it('shows the custom role in the Members table and gives one from the Role list', async () => {
+    renderAt();
+    const sam = await screen.findByRole('combobox', { name: 'Role for Sales Sam' });
+    expect(sam).toHaveTextContent('Closer');
+    fireEvent.click(screen.getByRole('combobox', { name: 'Role for Dispatcher Dee' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Opener' }));
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/members/u-disp', { customRole: 'cr_2' }]));
+    fireEvent.click(sam);
+    fireEvent.click(screen.getByRole('option', { name: 'Dispatcher' }));
+    await vi.waitFor(() => expect(calls.patch).toContainEqual(['/api/teams/members/u-sales', { role: 'dispatcher' }]));
   });
 });

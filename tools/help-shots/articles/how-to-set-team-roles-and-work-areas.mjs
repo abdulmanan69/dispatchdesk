@@ -53,6 +53,56 @@ const fixtures = { '/api/auth/me': (j) => { if (j?.user) j.user.theme = 'light';
   await s.close();
 }
 
+// The team's own roles. The copy has none, so the answer of the team request gets two fictional ones for the picture
+// (nothing is written): Closer, held by Elena Cruz, and Night dispatcher.
+{
+  const base = { leads: true, sequences: true, invoices: true, reports: true, viewAll: false, editAll: false, deleteCarriers: true, export: true, manageMembers: false, assign: false, overview: false };
+  const own = [
+    { id: 'cr_closer', name: 'Closer', base: 'sales', areas: ['sales'], perms: { ...base, deleteCarriers: false, export: false }, members: 1 },
+    { id: 'cr_night', name: 'Night dispatcher', base: 'dispatcher', areas: ['dispatch'], perms: { ...base, invoices: false, reports: false }, members: 0 },
+  ];
+  const withRoles = { ...fixtures, '/api/teams/mine': (j) => {
+    if (!j?.team) return j;
+    j.team.customRoles = own; j.team.maxCustomRoles = 20;
+    for (const m of j.members) if (m.name === 'Elena Cruz') Object.assign(m, { customRole: 'cr_closer', roleName: 'Closer', perms: own[0].perms });
+    return j;
+  } };
+  const s = await open({ port, out, email: 'maya.17@northline-dispatch.test', viewport: { width: 1400, height: 1700 }, fixtures: withRoles });
+  const { page } = s; const card = cardOf(page);
+  await s.go('/app/team?tab=roles'); await hideFab(page);
+  const mine = card('Your roles'); const table = card('What each role may do');
+  await s.snap('09-your-roles', { clip: mine, marks: [
+    [1, mine.getByRole('button', { name: 'New role' })],
+    [2, mine.locator('li').first().locator('div').first()],
+    [3, mine.locator('li').first().getByRole('button', { name: 'Rename Closer' }).locator('..')],
+  ] });
+  await s.snap('11-role-columns', { clip: table, marks: [
+    [1, [table.getByRole('columnheader', { name: 'Closer' }), table.getByRole('columnheader', { name: 'Night dispatcher' })]],
+    [2, table.getByRole('checkbox', { name: 'Export to CSV for Closer' }).locator('..')],
+  ] });
+  await mine.getByRole('button', { name: 'New role' }).click(); await page.waitForTimeout(400);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel(/Role name/).fill('Weekend dispatcher');
+  await dialog.getByLabel(/Works like/).click(); await page.getByRole('option', { name: 'Dispatcher', exact: true }).click(); await page.waitForTimeout(300);
+  await s.snap('10-new-role', { clip: dialog, marks: [
+    [1, dialog.getByLabel(/Role name/)],
+    [2, dialog.getByLabel(/Works like/)],
+    [3, dialog.getByRole('button', { name: 'Dispatch', exact: true }).locator('..')],
+    [4, dialog.getByRole('button', { name: 'Create role' })],
+  ] });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await s.go('/app/team'); await hideFab(page);
+  const members = card('Members');
+  const row = (name) => members.locator('tbody tr').filter({ hasText: name });
+  await row('Elena Cruz').getByRole('combobox').click(); await page.waitForTimeout(300);
+  await s.snap('12-give-role', { clip: members, marks: [
+    [1, row('Elena Cruz').getByRole('combobox')],
+    [2, page.getByRole('listbox')],
+  ] });
+  await page.keyboard.press('Escape');
+  await s.close();
+}
+
 // What each member's menu looks like. The menu keeps its groups closed, so every group is opened for the picture
 // (the app opens them all on the dd:tour event; the tour popover that comes with it is closed again).
 for (const [email, file, groups] of [
