@@ -4,7 +4,7 @@
 //
 // Writes tools/extension-store/dist/dispatchdesk-companion-store-<version>.zip with manifest.json at the zip root.
 // The store build differs from the zip the app serves in two ways:
-//   - config.json points at the hosted app, so the user only pastes a token;
+//   - config.json points at the hosted app, so the extension connects by itself for a signed-in user;
 //   - the app's site is a normal host permission and the "any site" optional permission is left out, because a store
 //     user connects to the hosted app only. Self-hosted installs keep using the zip from the app.
 import fs from 'node:fs';

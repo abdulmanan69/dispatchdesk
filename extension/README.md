@@ -10,7 +10,7 @@ The version number is in `manifest.json` and on the download button in DispatchD
 2. Unzip it.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and turn on **Developer mode**.
 4. Click **Load unpacked** and pick the unzipped `dispatchdesk-companion-<version>` folder.
-5. The settings page opens. Paste a personal access token (create one on the same DispatchDesk page) and click **Save and test**. Allow access to your DispatchDesk site when the browser asks.
+5. The extension connects by itself, with the DispatchDesk account you are signed in to in this browser. If you are signed out, it opens the sign-in page and connects as soon as you are in the app. Nothing is copied or pasted. (A personal access token still works: paste one on the settings page and click **Connect**.)
 
 To install from this repository instead, load the `extension/` folder and type your app URL on the settings page.
 

@@ -269,10 +269,10 @@ export const FEATURE_PAGES = [
     seoTitle: 'Chrome extension for truck dispatchers',
     description: 'Call a carrier or add it to your CRM from SAFER, a load board or any page, and work the power dialer and Google Voice side by side.',
     text: 'A workspace that places the dialer and Google Voice side by side, and a side panel for the call in progress.',
-    points: ['Calls load into your open Google Voice tab', 'Disposition, notes, follow-up and template email', 'Look up and add carriers from any page', 'Personal access token; no access to admin or billing'],
+    points: ['Calls load into your open Google Voice tab', 'Disposition, notes, follow-up and template email', 'Look up and add carriers from any page', 'Connects by itself; no access to admin or billing'],
     steps: [
       'In DispatchDesk, open Browser extension and download it, then load it in Chrome.',
-      'Create a token, paste it into the extension’s settings and click Save and test.',
+      'It connects to your account by itself, because you are signed in to DispatchDesk in that browser.',
       'On any carrier page, click the toolbar button to see every phone, USDOT and MC number on it.',
       'Press Alt+Shift+D for the workspace: the power dialer and Google Voice side by side.',
     ],

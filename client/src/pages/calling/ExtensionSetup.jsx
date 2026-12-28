@@ -43,7 +43,7 @@ function NewToken() {
           <Input readOnly value={created} className="font-mono text-xs" aria-label="New token" onFocus={(e) => e.target.select()} />
           <Button variant="secondary" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Copied' : 'Copy'}</Button>
         </div>
-        <p>Paste it on the extension’s settings page and click Save and test.</p>
+        <p>Paste it on the extension’s settings page and click Connect.</p>
         <Button variant="link" onClick={() => setCreated(null)}>Create another token</Button>
       </div>
     );
@@ -72,7 +72,7 @@ function Tokens() {
     <QueryState query={q}>
       {(d) => (
         <DataTable rows={d.items}
-          empty={<EmptyState icon={KeyRound} title="No tokens yet">Create one above to connect the extension.</EmptyState>}
+          empty={<EmptyState icon={KeyRound} title="No tokens yet">The extension makes its own token when it connects. It shows here.</EmptyState>}
           columns={[
             { key: 'name', header: 'Name', render: (t) => <div><div className="font-medium">{t.name}</div><div className="font-mono text-xs text-muted">{t.prefix}…</div></div> },
             { key: 'status', header: 'Status', render: (t) => (t.revokedAt ? <Badge>Revoked</Badge> : t.active ? <Badge color="green">Active</Badge> : <Badge color="amber">Expired</Badge>) },
@@ -124,9 +124,16 @@ export default function ExtensionSetup() {
                 <li>Pin DispatchDesk Companion to the toolbar.</li>
               </ol>
             </Step>
-            <Step n="3" title="Connect it to your account">
-              <p>Create a token here, then paste it on the extension’s settings page, which opens after installing.</p>
-              <NewToken />
+            <Step n="3" title="It connects by itself">
+              <p>You are signed in to DispatchDesk in this browser, so the extension connects to your account right after the install. There is nothing to copy or paste. Click its toolbar button and your name shows at the top.</p>
+              <p>In another browser, sign in to DispatchDesk there first. The extension opens the sign-in page for you.</p>
+              <details className="rounded-lg border border-line px-3 py-2">
+                <summary className="cursor-pointer text-sm text-fg">Connect with a token instead</summary>
+                <div className="mt-3 space-y-3">
+                  <p>Only for a browser where you do not sign in to DispatchDesk. Create a token here and paste it on the extension’s settings page.</p>
+                  <NewToken />
+                </div>
+              </details>
             </Step>
           </ol>
         </Card>

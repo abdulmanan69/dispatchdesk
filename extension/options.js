@@ -1,4 +1,4 @@
-import { getConfig, chips } from './lib.js';
+import { getConfig, connect, chips } from './lib.js';
 import { saveLook, clearLook, refreshLook, watchLook } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,13 +40,23 @@ $('form').addEventListener('submit', async (e) => {
     return show('Enter a valid URL, for example https://dispatch.example.com', 'error');
   }
   const token = $('token').value.trim();
-  if (!token.startsWith('ddk_')) return show('Tokens start with ddk_. Create one in DispatchDesk under Browser extension.', 'error');
+  if (token && !token.startsWith('ddk_')) return show('Tokens start with ddk_. Leave the field empty to connect with your signed-in account.', 'error');
 
   // Host permission for this one origin, requested from this click (user gesture).
   const granted = await chrome.permissions.request({ origins: [`${origin}/*`] }).catch(() => false);
   if (!granted) return show(`Permission to reach ${origin} was not granted`, 'error');
 
   $('save').disabled = true;
+  if (!token) {
+    // No token typed: connect with the DispatchDesk session of this browser.
+    await chrome.storage.local.set({ appUrl: origin });
+    await chrome.storage.local.remove('token');
+    const r = await connect();
+    $('save').disabled = false;
+    if (!r.ok) return show(r.message, r.reason === 'signed_out' ? 'info' : 'error');
+    refreshLook();
+    return show(`Connected as ${r.user.name} (${r.user.email})`, 'ok');
+  }
   try {
     const res = await fetch(`${origin}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
     const data = await res.json().catch(() => null);

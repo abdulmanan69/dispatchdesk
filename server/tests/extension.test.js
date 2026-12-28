@@ -36,6 +36,51 @@ function entryData(buf, e) {
 
 const bearer = (t) => ({ Authorization: `Bearer ${t}` });
 
+describe('extension one-click connect', () => {
+  const EXT = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+  const device = 'a1b2c3d4-0000-4000-8000-000000000001';
+
+  it('gives a signed-in browser its own token, one per browser, without a CSRF header', async () => {
+    const u = await registerUser();
+    const res = await u.agent.post('/api/extension/connect').set('Origin', EXT).set('x-csrf-token', '').send({ device });
+    expect(res.status).toBe(201);
+    expect(res.body.token).toMatch(/^ddk_/);
+    expect(res.body.user).toMatchObject({ id: u.user.id, email: u.email });
+    const me = await request(app).get('/api/auth/me').set(bearer(res.body.token));
+    expect(me.body.user.id).toBe(u.user.id);
+    // Connecting the same browser again replaces its token: the old one stops working, no pile of tokens.
+    const again = await u.agent.post('/api/extension/connect').set('Origin', EXT).send({ device });
+    expect(again.status).toBe(201);
+    expect((await request(app).get('/api/auth/me').set(bearer(res.body.token))).status).toBe(401);
+    expect((await request(app).get('/api/auth/me').set(bearer(again.body.token))).body.user.id).toBe(u.user.id);
+    const rows = await prisma.apiToken.findMany({ where: { userId: u.user.id } });
+    expect(rows.filter((r) => !r.revokedAt)).toHaveLength(1);
+    expect(rows.every((r) => r.expiresAt && !r.tokenHash.startsWith('ddk_'))).toBe(true);
+    // A second browser gets its own token and leaves the first alone.
+    const other = await u.agent.post('/api/extension/connect').set('Origin', EXT).send({ device: 'ffffffff-0000-4000-8000-000000000002' });
+    expect(other.status).toBe(201);
+    expect((await request(app).get('/api/auth/me').set(bearer(again.body.token))).status).toBe(200);
+  });
+
+  it('refuses web pages, signed-out browsers, tokens and bad device ids', async () => {
+    const u = await registerUser();
+    // A web page (its own Origin, or none) cannot use the route, with or without a session.
+    expect((await u.agent.post('/api/extension/connect').set('Origin', 'https://evil.example').send({ device })).status).toBe(403);
+    expect((await u.agent.post('/api/extension/connect').send({ device })).status).toBe(403);
+    expect((await u.agent.post('/api/extension/connect').set('Origin', 'chrome-extension://x/../evil').send({ device })).status).toBe(403);
+    // Not signed in.
+    expect((await request(app).post('/api/extension/connect').set('Origin', EXT).send({ device })).status).toBe(401);
+    // A token cannot mint another token.
+    const t = (await u.agent.post('/api/extension/connect').set('Origin', EXT).send({ device })).body.token;
+    expect((await request(app).post('/api/extension/connect').set('Origin', EXT).set(bearer(t)).send({ device })).status).toBe(401);
+    expect((await u.agent.post('/api/extension/connect').set('Origin', EXT).send({ device: 'x' })).status).toBe(400);
+    // The CSRF check still guards every other route.
+    const plain = await request.agent(app);
+    await plain.post('/api/auth/login').send({});
+    expect((await request(app).post('/api/tokens').set('Cookie', 'dd_csrf=abc').send({ name: 'x' })).status).toBe(403);
+  });
+});
+
 describe('personal API tokens', () => {
   it('creates, lists (without secrets) and revokes tokens', async () => {
     const { agent: a } = await registerUser();
@@ -126,6 +171,10 @@ describe('browser extension download', () => {
     const manifest = JSON.parse(entryData(buf, entries.find((e) => e.name.endsWith('/manifest.json'))).toString('utf8'));
     expect(manifest.manifest_version).toBe(3);
     const cfg = JSON.parse(entryData(buf, entries.find((e) => e.name.endsWith('/config.json'))).toString('utf8'));
+    // The copy this server hands out may reach this server without a permission question (one-click connect).
+    const man = JSON.parse(entryData(buf, entries.find((e) => e.name.endsWith('/manifest.json'))).toString('utf8'));
+    expect(man.host_permissions[0]).toBe(`${new URL(cfg.appUrl).origin}/*`);
+    expect(entries.filter((e) => e.name.endsWith('/manifest.json'))).toHaveLength(1);
     expect(cfg.appUrl).toBe('http://localhost:3999');
     // at least one entry is deflated and round-trips
     const deflated = entries.find((e) => e.method === 8);

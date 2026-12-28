@@ -10,18 +10,18 @@
 <body class="options">
   <main class="page">
     <h1><span class="mark" aria-hidden="true"></span>DispatchDesk Companion</h1>
-    <p class="muted">Connect the extension to your account. Create a token in DispatchDesk under Browser extension.</p>
+    <p class="muted">The extension connects by itself when you are signed in to DispatchDesk in this browser. Click Connect to do it now.</p>
 
     <form id="form" class="card">
       <label for="appUrl">App URL</label>
       <input id="appUrl" type="url" required placeholder="https://dispatch.example.com" />
 
-      <label for="token">Personal access token</label>
-      <input id="token" type="password" required placeholder="ddk_…" autocomplete="off" spellcheck="false" />
-      <p class="small muted">The token is stored only in this browser. Revoke it any time from the app.</p>
+      <label for="token">Personal access token (optional)</label>
+      <input id="token" type="password" placeholder="Leave empty to connect with your signed-in account" autocomplete="off" spellcheck="false" />
+      <p class="small muted">Only needed when you are not signed in to DispatchDesk in this browser. A token is stored only in this browser. Revoke it any time from the app.</p>
 
       <div class="row">
-        <button id="save" class="btn primary" type="submit">Save and test</button>
+        <button id="save" class="btn primary" type="submit">Connect</button>
         <button id="disconnect" class="btn" type="button">Disconnect</button>
       </div>
       <p id="result" class="message" role="status" hidden></p>

@@ -23,13 +23,16 @@ await s.snap('01-open-the-page', { clip: { x: 0, y: 0, w: c0.x + c0.w + 20, h: 7
 await page.setViewportSize({ width: 1400, height: 1500 });
 await page.waitForTimeout(300);
 const step = (title) => page.locator('li').filter({ has: page.getByRole('heading', { name: title, level: 3 }) }).first();
-const s1 = step('Download the extension'), s2 = step('Install it in Chrome or Edge'), s3 = step('Connect it to your account');
+const s1 = step('Download the extension'), s2 = step('Install it in Chrome or Edge'), s3 = step('It connects by itself');
 await s.snap('02-download', { clip: s1, pad: 20, marks: [
   [null, s1.getByRole('button', { name: /^Download/ })],
 ] });
 await s.snap('03-install', { clip: s2, pad: 20, marks: [
   [null, s2.locator('ol')],
 ] });
+// The token form sits behind "Connect with a token instead".
+await s3.locator('summary').click();
+await page.waitForTimeout(300);
 const mk = async (name, exp) => {
   await s3.getByLabel('Token name').fill(name);
   await s.pick(s3.getByLabel('Expires'), exp);

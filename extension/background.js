@@ -1,6 +1,6 @@
 // Service worker: context menus, the workspace layout and side-panel hand-off.
 // All network calls use the personal access token from storage. Nothing dials without a click.
-import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, googleVoiceUrl, findVoiceTab, isOutsideHours } from './lib.js';
+import { api, connect, dial, focusPanel, getConfig, usPhone, prettyPhone, googleVoiceUrl, findVoiceTab, isOutsideHours } from './lib.js';
 
 const MENU_CALL = 'dd-call';
 const MENU_LOOKUP = 'dd-lookup';
@@ -12,7 +12,31 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   });
   // The toolbar button keeps its popup; the side panel opens from the popup, a call, or the browser's side panel menu.
   chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false }).catch(() => {});
-  if (details.reason === 'install') chrome.runtime.openOptionsPage();
+  if (details.reason === 'install') firstRun();
+});
+
+/**
+ * After install: connect with the DispatchDesk session of this browser. Signed out: open the sign-in page, and the
+ * listener below connects as soon as the user is in the app. No address or no permission yet (a self-hosted copy):
+ * open the settings page.
+ */
+async function firstRun() {
+  const r = await connect();
+  if (r.ok) return notify('DispatchDesk is connected', `Signed in as ${r.user.name}. Click the toolbar button on any page with a phone, USDOT or MC number.`);
+  if (r.reason === 'signed_out') {
+    const { appUrl } = await getConfig();
+    return chrome.tabs.create({ url: `${appUrl}/login` });
+  }
+  chrome.runtime.openOptionsPage();
+}
+
+// Not connected and the user has just opened the app (signed in): connect now, so nothing needs to be pasted.
+chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
+  if (change.status !== 'complete' || !tab.url) return;
+  const { appUrl, token } = await getConfig();
+  if (token || !appUrl || !tab.url.startsWith(`${appUrl}/app`)) return;
+  const r = await connect();
+  if (r.ok) notify('DispatchDesk is connected', `Signed in as ${r.user.name}.`);
 });
 
 function notify(title, message) {

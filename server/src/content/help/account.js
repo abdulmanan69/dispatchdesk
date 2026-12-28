@@ -773,12 +773,12 @@ export const ARTICLES = [
     group: 'account',
     feature: 'chrome-extension',
     title: 'How to install and connect the browser extension',
-    description: 'Download the DispatchDesk browser extension, install it in Chrome or Edge, create a token and connect the extension to your account.',
+    description: 'Download the DispatchDesk browser extension and install it in Chrome or Edge. It connects to your account by itself, with no token to copy or paste.',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-29',
     appPath: '/app/extension',
     appLabel: 'Open the Browser extension page',
-    intro: 'The browser extension, called DispatchDesk Companion, lets you call carriers and add them to your carrier list from any website. Setup takes three steps: download it, install it in Chrome or Edge, and connect it with a token.',
+    intro: 'The browser extension, called DispatchDesk Companion, lets you call carriers and add them to your carrier list from any website. You download it and install it in Chrome or Edge. Then it connects to your account by itself, because you are signed in to DispatchDesk in the same browser.',
     lead: LEAD,
     steps: [
       {
@@ -810,43 +810,43 @@ export const ARTICLES = [
             'Pin **DispatchDesk Companion** to the toolbar, so its button is always in view.',
           ] },
           { img: img('how-to-install-the-browser-extension', '03-install.jpg', 1226, 352, 'Step 2 on the Browser extension page with the four install steps for Chrome or Edge marked') },
-          { p: 'After the install, the settings page of the extension opens by itself. Leave it open for the last step.' },
         ],
       },
       {
-        title: 'Create a token',
+        title: 'It connects by itself',
         body: [
-          { p: 'A token is a long key that lets the extension work in your account without your password. Go back to the **Browser extension** page in DispatchDesk.' },
+          { p: 'There is nothing to copy or paste. Right after the install, the extension asks DispatchDesk for its own access with the account you are signed in to in this browser.' },
+          { ol: [
+            'Click the **DispatchDesk Companion** button in the toolbar.',
+            'Your name shows at the top of the small window. The extension is connected.',
+          ] },
+          { p: 'If you were signed out when you installed it, the extension opens the DispatchDesk sign-in page. Sign in, and it connects as soon as the app opens. If the small window says **Signed out**, click **Sign in to DispatchDesk**.' },
+          { note: 'Each browser gets its own access. It lasts 90 days and the extension renews it by itself while you stay signed in to DispatchDesk in that browser.' },
+        ],
+      },
+      {
+        title: 'Connect with a token instead',
+        body: [
+          { p: 'You only need this for a browser where you do not sign in to DispatchDesk. A token is a long key that lets the extension work in your account without your password.' },
+          { p: 'On the **Browser extension** page, under **It connects by itself**, click **Connect with a token instead**. Then:' },
           { ol: [
             'Give the token a name under **Token name**, for example the computer it is for.',
             'Under **Expires**, choose how long it works: 30 days, 90 days, 1 year, or never.',
             'Click **Create token**.',
           ] },
-          { img: img('how-to-install-the-browser-extension', '04-create-token.jpg', 1226, 388, 'Step 3 on the Browser extension page with the Token name box, the Expires list and the Create token button marked') },
+          { img: img('how-to-install-the-browser-extension', '04-create-token.jpg', 1226, 736, 'Step 3 on the Browser extension page with Connect with a token instead open and the Token name box, the Expires list and the Create token button marked') },
           { ol: [
             'The new token shows once. It starts with ddk_.',
             'Click **Copy** right away. When you leave the page, the token cannot be shown again.',
           ] },
-          { img: img('how-to-install-the-browser-extension', '05-copy-token.jpg', 1226, 536, 'The new token shown once on the Browser extension page with the token box and the Copy button marked') },
-        ],
-      },
-      {
-        title: 'Connect the extension',
-        body: [
-          { p: 'This step happens on the settings page of the extension, so it is not pictured here.' },
-          { ol: [
-            'Check **App URL**. It should already hold your DispatchDesk address.',
-            'Paste the token under **Personal access token**.',
-            'Click **Save and test**. If your browser asks whether the extension may reach your DispatchDesk address, allow it.',
-            'When it works, the page says **Connected as** with your name and email address.',
-          ] },
-          { p: 'To open this page again later, click the DispatchDesk Companion button in the toolbar and choose **Settings**. The same page has **Disconnect**, the **Workspace** split and the Google Voice account to use.' },
+          { img: img('how-to-install-the-browser-extension', '05-copy-token.jpg', 1226, 884, 'The new token shown once on the Browser extension page with the token box and the Copy button marked') },
+          { p: 'Then open the settings page of the extension: click its toolbar button and choose **Settings**. Paste the token under **Personal access token (optional)** and click **Connect**. When it works, the page says **Connected as** with your name and email address. The same page has **Disconnect**, the **Workspace** split and the Google Voice account to use.' },
         ],
       },
       {
         title: 'Manage your tokens',
         body: [
-          { p: 'The **Your tokens** table at the bottom of the page lists every token you made. It shows the name and the first characters of each token, never the whole token.' },
+          { p: 'The **Your tokens** table at the bottom of the page lists every token of your account. A browser that connected by itself shows as **Browser extension** with a short code. The table shows the name and the first characters of each token, never the whole token.' },
           { ol: [
             '**Status** is **Active**, **Expired** or **Revoked**.',
             '**Last used** shows when the extension last used the token, and **Expires** shows its last day.',
@@ -862,10 +862,11 @@ export const ARTICLES = [
     ],
     goodToKnow: [
       'The extension needs Chrome or Edge, version 116 or newer.',
-      'You can have up to 10 active tokens. Use one token per computer, so you can revoke one without touching the others.',
+      'Each browser that connects gets its own token, so you can revoke one without touching the others.',
       'A token cannot change your password, your sessions, your settings, your team or your tokens, and it cannot start or cancel a plan.',
-      'The token is stored only in the browser where you pasted it. **Disconnect** removes it from that browser. Revoke it in the app as well.',
-      'When a token expires, create a new one and paste it on the settings page of the extension.',
+      'The token is stored only in the browser it connected. **Disconnect** on the settings page of the extension removes it from that browser. Revoke it in the app as well.',
+      'To stop a browser from connecting again, revoke its token and sign out of DispatchDesk in that browser.',
+      'A token you pasted by hand does not renew. When it expires, the extension connects by itself if you are signed in, or you paste a new one.',
       'The extension reads a web page only when you click its toolbar button, and it talks only to DispatchDesk.',
     ],
     related: ['how-to-call-from-any-website-with-the-extension', 'how-to-set-up-calling', 'how-to-secure-your-account'],
@@ -1000,7 +1001,7 @@ export const ARTICLES = [
       'Calls you log in the call panel are saved on the carrier, the same way as calls you log in the app.',
       'The extension uses the theme and the accent color you chose in **Settings** on the **Appearance** tab. After you change them in the app, the call panel follows within about a minute.',
       'If you call a number that is not in your carrier list, the panel cannot log it. Add the carrier first, then log the call.',
-      'The extension works only while its token is active. If it says **Not connected**, open its settings and paste a new token.',
+      'The extension connects with the DispatchDesk account you are signed in to in the same browser. If it says **Signed out**, click **Sign in to DispatchDesk** and sign in. It connects again by itself.',
       'Adding a carrier from the extension counts toward your plan like saving a lead in the app.',
       'After your free trial ends without a plan, the extension can still look things up, but it cannot add carriers, start calls or log them.',
     ],

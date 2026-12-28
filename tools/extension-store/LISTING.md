@@ -57,12 +57,12 @@ YOU STAY IN CONTROL
 - A call starts only when you click. The extension never dials by itself and never sends texts.
 - A page is read only when you click the toolbar button. Nothing runs on websites in the background.
 - The extension talks only to your DispatchDesk account.
-- Your access token is stored in this browser only. You can revoke it in DispatchDesk at any time.
+- The extension gets its own access token from your signed-in DispatchDesk account. The token is stored in this browser only. You can revoke it in DispatchDesk at any time.
 
 SETUP
 
-1. In DispatchDesk, open Browser extension and create a personal access token.
-2. Open the extension settings, paste the token and click Save and test.
+1. Sign in to DispatchDesk in this browser.
+2. Click the extension button. It connects to your account by itself. There is no token to copy or paste.
 ```
 
 **Store icon:** `extension/icons/icon128.png`
@@ -92,7 +92,7 @@ SETUP
 | `notifications` | Shows the result of a right-click call or lookup. |
 | `sidePanel` | Shows the call panel, where the user logs the outcome of a call. |
 | `system.display` | Reads the screen size to tile the two workspace windows side by side. |
-| Host: `dispatchdeskcrm.com` | The user's DispatchDesk account. All requests go here, with the user's access token. |
+| Host: `dispatchdeskcrm.com` | The user's DispatchDesk account. The extension asks this site once for its own access token, using the session of the user who is signed in there, and then sends all requests here with that token. |
 | Host: `voice.google.com` | Finds the user's open Google Voice tab, so a call loads there and the tab can be placed in the workspace. |
 | Hosts: `work.8x8.com`, `app.ringcentral.com`, `dialpad.com`, `app.zoom.us` | Finds the user's open web dialer tab, to place it in the workspace. The pages are not read or changed. |
 
@@ -100,7 +100,7 @@ SETUP
 
 **Data usage.** Tick these, because the extension handles them:
 
-- **Authentication information:** the personal access token, stored in this browser and sent only to the user's DispatchDesk account.
+- **Authentication information:** the access token the extension gets from the user's signed-in DispatchDesk account, stored in this browser and sent only to that account.
 - **Website content:** phone, USDOT and MC numbers found on a page. A number leaves the browser only when the user clicks Call, Find or Add to CRM for it, and goes only to the user's DispatchDesk account.
 
 Then confirm the three statements: data is not sold, not used for purposes unrelated to the single purpose, and not used for creditworthiness or lending.
@@ -115,4 +115,13 @@ Then confirm the three statements: data is not sold, not used for purposes unrel
 
 ## Notes for the reviewer (Test instructions box)
 
-The extension needs a DispatchDesk account and a personal access token. Give the reviewer a test account: its email and password, and say that a token is created under Browser extension in the app. Do not use a real customer's account.
+The extension needs a DispatchDesk account. Give the reviewer a test account, not a real customer's account, and paste this with its email and password:
+
+```
+The extension needs a DispatchDesk account.
+1. Install the extension. It opens https://dispatchdeskcrm.com/login.
+2. Sign in with the test account below. The extension connects by itself.
+3. Click the extension button on any page with a phone, USDOT or MC number.
+Username: <test account email>
+Password: <test account password>
+```

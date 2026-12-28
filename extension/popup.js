@@ -1,4 +1,4 @@
-import { api, dial, focusPanel, getConfig, usPhone, prettyPhone, isOutsideHours, askCallAnyway } from './lib.js';
+import { api, connect, dial, focusPanel, getConfig, usPhone, prettyPhone, isOutsideHours, askCallAnyway } from './lib.js';
 import { ZONES, STATES, localInfo, clock } from './zones.js';
 import { saveLook, watchLook } from './theme.js';
 
@@ -246,6 +246,7 @@ async function initZones() {
 async function init() {
   initZones();
   $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
+  $('signin').addEventListener('click', async () => { const { appUrl } = await getConfig(); chrome.tabs.create({ url: `${appUrl}/login` }); window.close(); });
   $('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('open-app').addEventListener('click', () => openInApp('/app').catch((e) => showMessage(e.message, 'error')));
   $('rescan').addEventListener('click', scan);
@@ -258,7 +259,21 @@ async function init() {
   });
   $('panel').addEventListener('click', () => openPanel().then(() => window.close()).catch((e) => showMessage(e.message, 'error')));
 
-  const { appUrl, token } = await getConfig();
+  let { appUrl, token } = await getConfig();
+  if (appUrl && !token) {
+    // Connect with the DispatchDesk session of this browser. Nothing to paste.
+    $('status').textContent = 'Connecting…';
+    const r = await connect();
+    if (r.ok) ({ token } = await getConfig());
+    else if (r.reason === 'signed_out') {
+      $('status').textContent = 'Signed out';
+      $('status').dataset.tone = 'warn';
+      $('signin').hidden = false;
+      $('setup-text').textContent = 'Sign in to DispatchDesk in this browser. The extension then connects by itself.';
+      $('setup').hidden = false;
+      return;
+    }
+  }
   if (!appUrl || !token) {
     $('status').textContent = 'Not connected';
     $('status').dataset.tone = 'warn';

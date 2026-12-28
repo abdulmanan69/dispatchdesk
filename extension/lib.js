@@ -15,23 +15,62 @@ export async function getConfig() {
   return { appUrl: appUrl.replace(/\/$/, ''), token: stored.token || '' };
 }
 
+/**
+ * One-click connect: ask the app for this browser's own access token, using the DispatchDesk session of this browser
+ * (the user is signed in to the app in a tab). No token is typed or copied. Returns { ok, user } or { ok: false,
+ * reason: 'no_url' | 'no_permission' | 'signed_out' | 'unreachable' | 'refused', message }.
+ * `device` is a random id kept in this browser, so connecting again replaces this browser's token.
+ */
+let connecting = null;
+export function connect() {
+  connecting ||= doConnect().finally(() => { connecting = null; });
+  return connecting;
+}
+async function doConnect() {
+  const { appUrl } = await getConfig();
+  if (!appUrl) return { ok: false, reason: 'no_url', message: 'Add your DispatchDesk address in the extension settings.' };
+  const allowed = await chrome.permissions.contains({ origins: [`${appUrl}/*`] }).catch(() => false);
+  if (!allowed) return { ok: false, reason: 'no_permission', message: `Allow the extension to reach ${appUrl} in its settings.` };
+  let { device } = await chrome.storage.local.get('device');
+  if (!device) { device = crypto.randomUUID(); await chrome.storage.local.set({ device }); }
+  let res;
+  try {
+    res = await fetch(`${appUrl}/api/extension/connect`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device }) });
+  } catch {
+    return { ok: false, reason: 'unreachable', message: `Cannot reach ${appUrl}.` };
+  }
+  const data = await res.json().catch(() => null);
+  if (res.status === 401) return { ok: false, reason: 'signed_out', message: 'Sign in to DispatchDesk in this browser. The extension then connects by itself.' };
+  if (!res.ok || !data?.token) return { ok: false, reason: 'refused', message: data?.error || `The server answered ${res.status}` };
+  await chrome.storage.local.set({ appUrl, token: data.token });
+  return { ok: true, user: data.user };
+}
+
 export class ApiError extends Error {
   constructor(status, message, code = null) { super(message); this.status = status; this.code = code; }
 }
 
 /** Authenticated JSON request to the DispatchDesk API using the personal access token. */
-export async function api(method, path, body) {
-  const { appUrl, token } = await getConfig();
-  if (!appUrl || !token) throw new ApiError(0, 'Not connected. Open the extension options and add your app URL and token.');
+export async function api(method, path, body, retried = false) {
+  let { appUrl, token } = await getConfig();
+  // Not connected yet: connect with the browser's DispatchDesk session, without asking the user for anything.
+  if (appUrl && !token && (await connect()).ok) ({ token } = await getConfig());
+  if (!appUrl || !token) throw new ApiError(0, 'Not connected. Sign in to DispatchDesk in this browser, then click the extension again.');
   let res;
   try {
     res = await fetch(`${appUrl}${path}`, {
       method,
+      credentials: 'omit', // the token is the only credential of an API call
       headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(0, `Cannot reach ${appUrl}. Check the URL and that the extension has permission for it.`);
+  }
+  // The token expired or was revoked: get a new one once, then repeat the request.
+  if (res.status === 401 && !retried) {
+    await chrome.storage.local.remove('token');
+    if ((await connect()).ok) return api(method, path, body, true);
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.error || `Request failed (${res.status})`, data?.code || data?.details?.code || null);
