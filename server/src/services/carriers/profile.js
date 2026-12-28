@@ -1,6 +1,7 @@
 import { config } from '../../config.js';
 import { getSetting } from '../../lib/settings.js';
 import { HttpError, notFound, badRequest } from '../../lib/errors.js';
+import { socrataGate } from '../../lib/socrataGate.js';
 import { query as censusQuery, CARGO_LABELS } from './fmcsaCensus.js';
 import { get as qcGet } from './fmcsaQc.js';
 import { bestCensusRow } from '../brokers/fmcsa.js';
@@ -128,7 +129,7 @@ export async function socrata(dataset, { where, limit, order, select, group, tim
   const token = await getSetting('fmcsa.socrataAppToken');
   let res;
   try {
-    res = await doFetch(url.toString(), { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) }, signal: AbortSignal.timeout(timeoutMs) });
+    res = await socrataGate(() => doFetch(url.toString(), { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) }, signal: AbortSignal.timeout(timeoutMs) }));
   } catch (err) {
     throw new Error(err?.name === 'TimeoutError' ? 'Timed out' : `Unreachable: ${errorText(err)}`);
   }

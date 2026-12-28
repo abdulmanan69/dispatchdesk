@@ -21,10 +21,12 @@ await page.waitForTimeout(600);
 const lc = card(page, 'Your link');
 const code = lc.locator('code');
 const copy = lc.getByRole('button', { name: 'Copy link' });
-const r2 = await rect(s, page.getByRole('heading', { name: 'Partner program', level: 1 }), lc.getByRole('heading'), code, copy);
+const pick = lc.getByRole('group', { name: 'Page the link opens' });
+const r2 = await rect(s, page.getByRole('heading', { name: 'Partner program', level: 1 }), lc.getByRole('heading'), pick, code, copy);
 await s.snap('02-your-link', { clip: { x: r2.x - 22, y: r2.y - 16, w: r2.w + 44, h: r2.h + 24 }, pad: 0, marks: [
-  [1, code],
-  [2, copy],
+  [1, pick],
+  [2, code],
+  [3, copy],
 ] });
 const stat = (label) => page.getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded")][1]');
 await s.snap('03-numbers', { clip: await rect(s, stat('Link clicks'), stat('Waiting to be paid')), pad: 20, marks: [
@@ -32,6 +34,20 @@ await s.snap('03-numbers', { clip: await rect(s, stat('Link clicks'), stat('Wait
   [2, stat('Sign-ups')],
   [3, stat('Commission earned')],
   [4, stat('Waiting to be paid')],
+] });
+// The progress card only: the card beside it names the commission rate, which is set per partner.
+const pg = card(page, 'Your progress');
+await s.snap('06-progress', { clip: pg, pad: 18, marks: [
+  [1, pg.getByText('Opened your link', { exact: true })],
+  [2, pg.getByText('Signed up', { exact: true })],
+  [3, pg.getByText('Paid', { exact: true })],
+] });
+const pp = card(page, 'People you referred');
+await s.snap('07-people', { clip: pp, pad: 18, marks: [
+  [1, pp.getByRole('tablist')],
+  [2, pp.getByRole('columnheader', { name: 'Status' })],
+  [3, pp.getByRole('columnheader', { name: 'They paid' })],
+  [4, pp.getByRole('columnheader', { name: 'Your commission' })],
 ] });
 const bm = card(page, 'By month');
 await s.snap('04-by-month', { clip: bm, pad: 18, marks: [

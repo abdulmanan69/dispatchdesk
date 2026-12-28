@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Radar, Truck, Upload, KanbanSquare, PhoneCall, ListOrdered, CalendarClock, Handshake, BadgeCheck,
   Building2, Package, Calculator, Mail, Workflow, Bot, GraduationCap, Store, MessagesSquare, Users, CreditCard, Settings,
   Shield, Bell, Search, Menu, X, Sun, Moon, LogOut, ChevronDown, Monitor, PanelLeftClose, PanelLeftOpen, PhoneOutgoing, ScrollText, Wrench, Puzzle, Crosshair, Map as MapIcon, MapPinned,
-  Sun as SunIcon, ShieldCheck, Receipt, FileStack, BadgePlus, Megaphone, Download, Share, WifiOff, BarChart3, MessageCircle,
+  Sun as SunIcon, ShieldCheck, Receipt, FileStack, BadgePlus, Megaphone, Download, Share, WifiOff, BarChart3, MessageCircle, BadgeDollarSign,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSite } from '../lib/site.js';
@@ -80,6 +80,7 @@ const NAV = [
   ] },
   { hue: 'gray', group: 'Account', items: [
     { to: '/app/billing', label: 'Billing', icon: CreditCard },
+    { to: '/app/partner', label: 'Partner', icon: BadgeDollarSign, partner: true },
     { to: '/app/settings', label: 'Settings', icon: Settings },
     { to: '/app/extension', label: 'Browser extension', icon: Puzzle },
     { to: '/app/admin', label: 'Admin', icon: Shield, perm: 'admin.access' },
@@ -250,7 +251,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, collapsed }) {
     return next;
   });
 
-  const allowed = (it) => (!it.team || !!user.team) && (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to))) && (!permOfPath(it.to) || teamCan(user, permOfPath(it.to)));
+  const allowed = (it) => (!it.team || !!user.team) && (!it.partner || !!user.partner) && (!it.perm || can(it.perm)) && (!it.feature || features[it.feature]) && (!areaOfPath(it.to) || hasArea(user, areaOfPath(it.to))) && (!permOfPath(it.to) || teamCan(user, permOfPath(it.to)));
   const all = NAV.flatMap((s) => s.items).filter(allowed);
   const primary = PRIMARY.map((to) => all.find((it) => it.to === to)).filter(Boolean);
   const groups = NAV.filter((s) => s.group).map((s) => ({ ...s, items: s.items.filter((it) => allowed(it) && !PRIMARY.includes(it.to)) })).filter((s) => s.items.length);
@@ -486,6 +487,7 @@ function UserMenu() {
           </div>
           <Link role="menuitem" to="/app/settings" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Settings</Link>
           <Link role="menuitem" to="/app/billing" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Billing</Link>
+          {user.partner && <Link role="menuitem" to="/app/partner" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Partner program</Link>}
           <button role="menuitem" type="button" onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent('dd:tour', { detail: { id: 'auto' } })); }} className="block w-full px-3.5 py-2 text-left text-sm hover:bg-surface-2">Take the tour</button>
           <a role="menuitem" href="/help" target="_blank" rel="noopener" onClick={() => setOpen(false)} className="block px-3.5 py-2 text-sm hover:bg-surface-2">Help</a>
           {install.canInstall && (

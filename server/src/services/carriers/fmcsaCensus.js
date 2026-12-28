@@ -1,6 +1,7 @@
 import { config } from '../../config.js';
 import { getSetting } from '../../lib/settings.js';
 import { HttpError } from '../../lib/errors.js';
+import { socrataGate } from '../../lib/socrataGate.js';
 import { normDot, normMc, normPhone, normState, intOrNull, dateOrNull, trimOrNull } from './normalize.js';
 import { timezoneForState } from '../../lib/timezones.js';
 
@@ -207,7 +208,7 @@ export { buildWhere };
 // concurrent identical queries share one upstream request (single-flight). The cache is bounded by entries and by
 // total rows, so it cannot grow with traffic. It only saves upstream calls; nothing depends on it for correctness.
 // Lead-generator runs and "save to CRM" verification never use it: they always read fresh data.
-// After a 429 from Socrata, every query fails fast for RATE_LIMIT_BACKOFF_MS instead of hammering the API.
+// A 429 from Socrata is retried first (lib/socrataGate.js). After a 429 that outlasts the retries, every query fails fast for RATE_LIMIT_BACKOFF_MS instead of hammering the API.
 // ---------------------------------------------------------------------------
 const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_ROWS = 5000;
@@ -250,7 +251,8 @@ async function fetchRows(url, fetchImpl) {
   const token = await getSetting('fmcsa.socrataAppToken');
   let res;
   try {
-    res = await fetchImpl(url, { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) }, signal: AbortSignal.timeout(20000) });
+    // Paced, and a 429 is retried a few times first (lib/socrataGate.js).
+    res = await socrataGate(() => fetchImpl(url, { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) }, signal: AbortSignal.timeout(20000) }));
   } catch (err) {
     throw new HttpError(502, `FMCSA Census service unreachable: ${err.message}`);
   }

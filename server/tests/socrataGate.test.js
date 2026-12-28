@@ -1,0 +1,68 @@
+import { describe, it, expect, afterEach } from 'vitest';
+
+const { socrataGate, setSocrataGate } = await import('../src/lib/socrataGate.js');
+const { query, clearCensusCache } = await import('../src/services/carriers/fmcsaCensus.js');
+
+const ok = (rows) => ({ ok: true, status: 200, json: async () => rows });
+const refused = (retryAfter) => ({ ok: false, status: 429, headers: { get: (h) => (h === 'retry-after' ? retryAfter : null) }, json: async () => ({}) });
+
+describe('socrata gate: pacing and retries for data.transportation.gov', () => {
+  afterEach(() => { setSocrataGate(); clearCensusCache(); });
+
+  it('retries a 429 and returns the answer that follows', async () => {
+    setSocrataGate({ retries: 3, baseMs: 5, maxWaitMs: 20, gapMs: 0 });
+    let calls = 0;
+    const res = await socrataGate(async () => (++calls < 3 ? refused() : ok([1])));
+    expect(res.status).toBe(200);
+    expect(calls).toBe(3);
+  });
+
+  it('gives the 429 back when every retry is refused', async () => {
+    setSocrataGate({ retries: 2, baseMs: 5, maxWaitMs: 20, gapMs: 0 });
+    let calls = 0;
+    const res = await socrataGate(async () => { calls++; return refused(); });
+    expect(res.status).toBe(429);
+    expect(calls).toBe(3);
+  });
+
+  it('waits the time the site names, up to the limit', async () => {
+    setSocrataGate({ retries: 1, baseMs: 5, maxWaitMs: 60, gapMs: 0 });
+    const at = [];
+    await socrataGate(async () => { at.push(Date.now()); return at.length === 1 ? refused('30') : ok([]); });
+    expect(at[1] - at[0]).toBeGreaterThanOrEqual(55);
+    expect(at[1] - at[0]).toBeLessThan(2000);
+  });
+
+  it('never runs more requests at once than the limit, and holds the others back after a 429', async () => {
+    setSocrataGate({ retries: 2, baseMs: 40, maxWaitMs: 40, gapMs: 0, concurrency: 2 });
+    let running = 0;
+    let most = 0;
+    let first = true;
+    let refusedAt = 0;
+    const starts = [];
+    const job = () => socrataGate(async () => {
+      running++;
+      most = Math.max(most, running);
+      starts.push(Date.now());
+      await new Promise((r) => { setTimeout(r, 5); });
+      running--;
+      if (first) { first = false; refusedAt = Date.now(); return refused(); }
+      return ok([]);
+    });
+    const out = await Promise.all(Array.from({ length: 6 }, job));
+    expect(most).toBeLessThanOrEqual(2);
+    expect(out.every((r) => r.status === 200)).toBe(true);
+    // Nothing starts in the pause that follows the 429.
+    expect(starts.filter((t) => t > refusedAt && t < refusedAt + 35)).toHaveLength(0);
+  });
+
+  it('a census query gets through a short 429 without an error', async () => {
+    setSocrataGate({ retries: 3, baseMs: 5, maxWaitMs: 20, gapMs: 0 });
+    let calls = 0;
+    const rows = await query({ $where: "phy_state='TX'" }, async () => (++calls < 2 ? refused() : ok([{ dot_number: '7' }])));
+    expect(rows).toEqual([{ dot_number: '7' }]);
+    // The fail-fast back-off was not started: the next query goes upstream.
+    await query({ $where: "phy_state='GA'" }, async () => { calls++; return ok([]); });
+    expect(calls).toBe(3);
+  });
+});

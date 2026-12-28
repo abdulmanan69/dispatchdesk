@@ -335,23 +335,26 @@ export const ARTICLES = [
     slug: 'how-to-use-the-partner-program',
     group: 'account',
     title: 'How to use your partner link and track commission',
-    description: 'Find your DispatchDesk partner link, share it, and follow the clicks, sign-ups, commission and payouts it brings on the Partner program page.',
+    description: 'Find your DispatchDesk partner link, share it, and follow the people it brought, your progress, commission and payouts on the Partner program page.',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-29',
     appPath: '/app/partner',
     appLabel: 'Open the Partner program page',
-    intro: 'Partners earn a share of what the people they refer pay. If your account is a partner account, the Partner program page gives you your link and shows what it has brought so far. The page is only useful for partner accounts.',
+    intro: 'Partners earn a share of what the people they refer pay. If your account is a partner account, you sign in as usual and the Partner program page gives you your link, the people who signed up through it, your progress and what you have earned. The page is only useful for partner accounts.',
     lead: LEAD,
     steps: [
       {
         title: 'Open the partner page',
         body: [
-          { p: 'The partner page is not in the left menu. You open it from **Billing**.' },
-          { ol: [
-            'Open **Billing**, scroll to the **Partner program** card at the bottom and click **Open partner page**.',
+          { p: 'You sign in with your normal DispatchDesk account. There is no separate partner password. A partner account has three ways to the page:' },
+          { ul: [
+            'In the left menu, open **Account** and click **Partner**.',
+            'Click your name at the top right and click **Partner program**.',
+            'Open **Billing**, scroll to the **Partner program** card at the bottom and click **Open partner page** (marked).',
           ] },
           { img: img('how-to-use-the-partner-program', '01-open-partner-page.jpg', 1280, 185, 'The Partner program card at the bottom of the Billing page with the Open partner page button marked') },
-          { p: 'The card only shows when your account is a partner account. If you open the page without one, it says **This account is not a partner account**.' },
+          { p: 'The menu row and the card only show when your account is a partner account. If you open the page without one, it says **This account is not a partner account**.' },
+          { p: 'New partner? If we added you with your email before you had an account, sign up with that same email and confirm it. The account then becomes your partner account on its own.' },
         ],
       },
       {
@@ -359,10 +362,11 @@ export const ARTICLES = [
         body: [
           { p: 'The **Your link** card holds the link that is yours alone.' },
           { ol: [
+            'Next to **Send people to**, pick the page your link opens: **Home page**, **Pricing** or **Sign-up page**. Your code works on each of them.',
             'This is your link. It ends with your own partner code.',
             'Click **Copy link**, then paste it in an email, a post or a message.',
           ] },
-          { img: img('how-to-use-the-partner-program', '02-your-link.jpg', 1280, 242, 'The Your link card on the Partner program page with the partner link and the Copy link button marked') },
+          { img: img('how-to-use-the-partner-program', '02-your-link.jpg', 1280, 288, 'The Your link card on the Partner program page with the Send people to choices, the partner link and the Copy link button marked') },
           { p: 'The text under the link gives your terms: how long a click counts, whether people who sign up through you get a longer free trial, and what you earn. Anyone who opens your link and creates an account in the same browser within 90 days is credited to you.' },
         ],
       },
@@ -372,11 +376,46 @@ export const ARTICLES = [
           { p: 'Four boxes sum up everything since you became a partner. The numbers in the pictures are demo numbers.' },
           { ol: [
             '**Link clicks** counts how many times your link was opened.',
-            '**Sign-ups** counts the accounts credited to you. The small line shows how many of them have paid.',
+            '**Sign-ups** counts the accounts credited to you. The small line shows how many signed up in the last 30 days.',
             '**Commission earned** is your share so far. The small line shows the payments it was worked out on.',
             '**Waiting to be paid** is the commission we still owe you. The small line shows what was already paid out.',
           ] },
           { img: img('how-to-use-the-partner-program', '03-numbers.jpg', 1280, 189, 'The four number boxes on the Partner program page: Link clicks, Sign-ups, Commission earned and Waiting to be paid') },
+        ],
+      },
+      {
+        title: 'See your progress',
+        body: [
+          { p: 'The **Your progress** card shows the path from a click to a paying customer as three bars.' },
+          { ol: [
+            '**Opened your link** is the number of clicks.',
+            '**Signed up** is the number of accounts created through your link, and its share of the people who opened it.',
+            '**Paid** is the number of those accounts that paid at least once, and its share of the people who signed up.',
+          ] },
+          { img: img('how-to-use-the-partner-program', '06-progress.jpg', 1280, 552, 'The Your progress card with the Opened your link, Signed up and Paid bars marked') },
+          { p: 'The line under the bars says how many people are on a free trial now, how many are paying now, and how many paid for the first time in the last 30 days. The **How you get paid** card beside it repeats your terms in three steps.' },
+        ],
+      },
+      {
+        title: 'See the people you referred',
+        body: [
+          { p: 'The **People you referred** card lists every account that signed up through your link, newest first.' },
+          { ol: [
+            'The tabs filter the list: **All**, **Paying**, **On trial**, **Trial ended**, **Stopped paying** and **Signed up**. A tab only shows when somebody has that status. The number beside each is how many people it holds.',
+            '**Status** says where the person stands. **On trial** shows the day the trial ends. A person who paid shows the day of the first payment.',
+            '**They paid** is what the person paid in the time your commission counts.',
+            '**Your commission** is your share from that person. If your terms have a time limit, the small line shows the day it ends for that person.',
+          ] },
+          { img: img('how-to-use-the-partner-program', '07-people.jpg', 1280, 1035, 'The People you referred card with the status tabs and the Status, They paid and Your commission columns marked') },
+          { p: 'Each person shows with a first name, the first letter of the last name, and an email with most of it hidden. That is enough to recognise your own students. Full contact details stay private to each account. When the list is longer than 8 people, a **Search** box shows at the top of the card.' },
+          { p: 'What each status means:' },
+          { ul: [
+            '**Paying**: the person paid and has a live plan now.',
+            '**On trial**: the person is in the free trial and has not paid yet.',
+            '**Trial ended**: the free trial is over and the person has not paid.',
+            '**Stopped paying**: the person paid before and has no live plan now.',
+            '**Signed up**: the person has an account, with no trial running and no payment.',
+          ] },
         ],
       },
       {
@@ -394,13 +433,14 @@ export const ARTICLES = [
       {
         title: 'Check your payouts',
         body: [
-          { p: 'When we pay you commission, we record it. The **Payouts** card then lists each payout with its date, a note and the amount (marked). The card shows after your first payout.' },
+          { p: 'When we pay you commission, we record it. The **Payouts** card then lists each payout with its date, a note and the amount (marked). Before your first payout the card says **No payouts yet**.' },
           { img: img('how-to-use-the-partner-program', '05-payouts.jpg', 1280, 190, 'The Payouts card on the Partner program page with one recorded payout, its date, note and amount marked') },
         ],
       },
     ],
     goodToKnow: [
-      'The page shows totals only. It never lists who signed up through your link.',
+      'You only see the people who signed up through your own link. Another partner never sees yours, and you never see theirs.',
+      'The list shows a short name and a hidden email. It never shows a phone number, a full email or what the person keeps in the CRM.',
       'An account is credited to you once, when it is created. That does not change later.',
       'Commission counts on payments that were actually paid. A sign-up that never pays earns nothing.',
       'Your terms can limit commission to the first months of each customer. The text under your link says so if they do.',

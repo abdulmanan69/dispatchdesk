@@ -1,6 +1,7 @@
 import { config } from '../../config.js';
 import { query as censusQuery } from '../carriers/fmcsaCensus.js';
 import { getSetting } from '../../lib/settings.js';
+import { socrataGate } from '../../lib/socrataGate.js';
 import { normDot, normMc, normPhone, dateOrNull } from '../carriers/normalize.js';
 
 /**
@@ -178,7 +179,7 @@ export async function sodaRows(base, where, limit, name, { select, group, order 
   if (order) url.searchParams.set('$order', order);
   try {
     const token = await getSetting('fmcsa.socrataAppToken');
-    const res = await limited(() => timedFetch(url.toString(), { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) } }));
+    const res = await limited(() => socrataGate(() => timedFetch(url.toString(), { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) } })));
     if (!res.ok) {
       console.warn(`[fmcsa] ${name} answered ${res.status}`);
       return null;

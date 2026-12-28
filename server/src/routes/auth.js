@@ -17,7 +17,7 @@ import {
   googleAuthUrl, exchangeGoogleCode, verifyGoogleIdToken, nameFromClaims, unusablePasswordHash, hasUsablePassword,
 } from '../services/auth/google.js';
 
-import { attributeSignup } from '../services/partners.js';
+import { attributeSignup, partnerFlags } from '../services/partners.js';
 const r = Router();
 
 // Google sign-in callback: per network address (the request carries no email), like the login limiter's address ceiling.
@@ -57,14 +57,14 @@ async function meResponse(userId) {
     where: { id: userId },
     include: { role: { include: { permissions: { include: { permission: true } } } }, teamMembership: { include: { team: true } } },
   });
-  return { ...publicUser(user, user.role.permissions.map((p) => p.permission.key)), ...(await mailFlags()), ...(await trialFlags(user)) };
+  return { ...publicUser(user, user.role.permissions.map((p) => p.permission.key)), ...(await mailFlags()), ...(await trialFlags(user)), ...(await partnerFlags(user)) };
 }
 
 r.get('/csrf', (req, res) => res.json({ ok: true }));
 
 r.get('/me', ah(async (req, res) => {
   if (!req.user) return res.json({ user: null });
-  res.json({ user: { ...publicUser(req.user, req.permissions), ...(await mailFlags()), ...(await trialFlags(req.user)) } });
+  res.json({ user: { ...publicUser(req.user, req.permissions), ...(await mailFlags()), ...(await trialFlags(req.user)), ...(await partnerFlags(req.user)) } });
 }));
 
 r.post('/register', registerLimiter, ah(async (req, res) => {

@@ -68,15 +68,23 @@ if (state === 'base') {
   const role = await prisma.role.findFirstOrThrow({ where: { key: 'dispatcher' } });
   // Sign-ups by month (months back from now) and how many monthly payments each made.
   const people = [[3, 3], [3, 2], [2, 2], [2, 2], [2, 0], [1, 1], [1, 1], [1, 0], [0, 1], [0, 0], [0, 0]];
+  // Fictional people. The partner page shows a short name ("Ava B.") and a masked email.
+  const names = ['Ava Brooks', 'Noah Carter', 'Mia Dalton', 'Liam Ellis', 'Zoe Foster', 'Eli Grant', 'Ivy Hayes', 'Max Irwin', 'Lea Jensen', 'Sam Keller', 'Uma Lowe'];
+  const pro = await prisma.plan.findFirstOrThrow({ where: { key: 'pro' } });
   let i = 0;
   for (const [back, paid] of people) {
     i += 1;
     const at = new Date(Date.now() - back * 30 * DAY - i * DAY);
-    const r = await prisma.user.create({ data: { email: `signup.${String(i).padStart(2, '0')}@partner-demo.test`, passwordHash: 'x', name: `Demo sign-up ${i}`, roleId: role.id, partnerId: p.id, referredAt: at, createdAt: at } });
+    const first = names[i - 1].split(' ')[0].toLowerCase();
+    const r = await prisma.user.create({ data: { email: `${first}.${String(i).padStart(2, '0')}@partner-demo.test`, passwordHash: 'x', name: names[i - 1], roleId: role.id, partnerId: p.id, referredAt: at, createdAt: at } });
+    let last = null;
     for (let k = 0; k < paid; k += 1) {
       const when = new Date(Math.min(Date.now() - DAY, at.getTime() + (14 + k * 30) * DAY));
+      last = when;
       await prisma.payment.create({ data: { userId: r.id, provider: 'manual', amountCents: 2000, status: 'paid', description: 'Pro, 1 month', paidAt: when, createdAt: when } });
     }
+    // A payment in the last 40 days: the plan is still live, so the person shows as Paying.
+    if (last && Date.now() - last.getTime() < 40 * DAY) await prisma.subscription.create({ data: { userId: r.id, planId: pro.id, status: 'active', provider: 'manual' } });
   }
   await prisma.partnerPayout.create({ data: { partnerId: p.id, amountCents: 1500, note: 'Demo payout', paidAt: new Date(Date.now() - 20 * DAY) } });
   console.log(email, 'is a partner with', people.length, 'fictional sign-ups');

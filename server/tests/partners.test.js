@@ -100,7 +100,7 @@ describe('partners: referral links, longer trial, commission', () => {
     expect(p.stats).toMatchObject({ revenueCents: 4497, commissionCents: 1350 });
   });
 
-  it('the partner sees totals for its own account only, never the people', async () => {
+  it('the partner sees its own numbers and the people it referred, with a short name and a hidden email', async () => {
     const owner = await registerUser();
     expect((await owner.agent.get('/api/partner/me')).body).toEqual({ partner: null });
     expect((await admin.agent.patch(`/api/admin/partners/${partner.id}`).send({ accountEmail: 'nobody@example.test' })).status).toBe(400);
@@ -110,10 +110,75 @@ describe('partners: referral links, longer trial, commission', () => {
     expect(me.body.partner).toMatchObject({ name: 'Freight Academy', code: 'freight-academy', commissionPercent: 30 });
     expect(me.body.stats).toMatchObject({ signups: 3, paying: 1, paidOutCents: 500 });
     expect(me.body.payouts).toHaveLength(1);
-    expect(JSON.stringify(me.body)).not.toMatch(/example\.test|Student/);
+    // The people: a short name and a masked email. Never the full email, the full name or the account id.
+    expect(me.body.referrals).toHaveLength(3);
+    const ids = (await prisma.user.findMany({ where: { partnerId: partner.id }, select: { id: true, email: true } }));
+    const text = JSON.stringify(me.body);
+    for (const u of ids) { expect(text).not.toContain(u.id); expect(text).not.toContain(u.email); }
+    for (const r of me.body.referrals) {
+      expect(r.name).toMatch(/^\S+ \S\.$/);
+      expect(r.email).toMatch(/^[st]\*\*\*@example\.test$/);
+      expect(Object.keys(r).sort()).toEqual(['commissionCents', 'commissionUntil', 'email', 'firstPaidAt', 'joinedAt', 'key', 'name', 'paidCents', 'status', 'trialEndsAt']);
+    }
+    const paid = me.body.referrals.filter((r) => r.paidCents > 0);
+    expect(paid).toHaveLength(1);
+    expect(paid[0].commissionCents).toBe(me.body.stats.commissionCents);
+    expect(paid[0].status).toBe('stopped'); // paid before, no live plan
+    expect(me.body.referrals.filter((r) => r.status === 'trial')).toHaveLength(2);
+    expect(me.body.stats.counts).toMatchObject({ all: 3, stopped: 1, trial: 2, paying: 0 });
+    expect(me.body.stats.last30.signups).toBe(3);
+    // The session says this account is a partner, so the menu shows the page.
+    expect((await owner.agent.get('/api/auth/me')).body.user.partner).toBe(true);
+    expect((await admin.agent.get('/api/auth/me')).body.user.partner).toBe(false);
     // The partner's own account is never credited to itself.
     const row = await prisma.user.findUnique({ where: { id: owner.user.id } });
     expect(row.partnerId).toBeNull();
+  });
+
+  it('one partner never sees another partner\'s people or money', async () => {
+    const other = (await admin.agent.post('/api/admin/partners').send({ name: 'Road School', code: 'road-school', commissionPercent: 10 })).body.partner;
+    const b = await signUpThrough('road-school', 9);
+    await pay(b.user.id, 5000, 1);
+    const owner2 = await registerUser();
+    await admin.agent.patch(`/api/admin/partners/${other.id}`).send({ accountEmail: owner2.email }).expect(200);
+    const me = (await owner2.agent.get('/api/partner/me')).body;
+    expect(me.partner.code).toBe('road-school');
+    expect(me.referrals).toHaveLength(1);
+    expect(me.stats).toMatchObject({ signups: 1, paying: 1, revenueCents: 5000, commissionCents: 500 });
+    // A referred customer is not a partner and sees nothing.
+    expect((await b.agent.get('/api/partner/me')).body).toEqual({ partner: null });
+    // Signed out: no partner data at all.
+    expect((await (await agent()).get('/api/partner/me')).status).toBe(401);
+    // The link of an account cannot be given to a second partner.
+    expect((await admin.agent.patch(`/api/admin/partners/${partner.id}`).send({ accountEmail: owner2.email })).status).toBe(409);
+  });
+
+  it('a partner added by contact email gets the page after signing up and confirming that email', async () => {
+    const email = `coach${Date.now()}@example.test`;
+    await admin.agent.post('/api/admin/partners').send({ name: 'Coach Lee', code: 'coach-lee', commissionPercent: 15, contactEmail: email }).expect(201);
+    const a = await agent();
+    const reg = await a.post('/api/auth/register').send({ name: 'Coach Lee', email, password: 'Passw0rd!x', acceptTerms: true });
+    // Not confirmed yet: the address proves nothing, so no partner page.
+    await prisma.user.update({ where: { id: reg.body.user.id }, data: { emailVerifiedAt: null } });
+    expect((await a.get('/api/partner/me')).body).toEqual({ partner: null });
+    await prisma.user.update({ where: { id: reg.body.user.id }, data: { emailVerifiedAt: new Date() } });
+    const me = (await a.get('/api/partner/me')).body;
+    expect(me.partner).toMatchObject({ code: 'coach-lee', commissionPercent: 15 });
+    expect((await prisma.partner.findUnique({ where: { code: 'coach-lee' } })).userId).toBe(reg.body.user.id);
+  });
+
+  it('a referred account shows as paying while its plan is live', async () => {
+    const { partnerReferrals, shortName, maskEmail } = await import('../src/services/partners.js');
+    expect(shortName('Maria Elena Gonzalez')).toBe('Maria G.');
+    expect(shortName('  ')).toBe('New account');
+    expect(maskEmail('maria@gmail.com')).toBe('m***@gmail.com');
+    const row = await prisma.partner.findUnique({ where: { code: 'road-school' } });
+    const u = await prisma.user.findFirst({ where: { partnerId: row.id } });
+    const plan = await prisma.plan.findFirst({ where: { key: 'pro' } });
+    await prisma.subscription.create({ data: { userId: u.id, planId: plan.id, status: 'active' } });
+    const out = await partnerReferrals(row);
+    expect(out.referrals[0]).toMatchObject({ status: 'paying', paidCents: 5000, commissionCents: 500, commissionUntil: null });
+    expect(out.counts.paying).toBe(1);
   });
 
   it('the longer trial locks on its own day, not the normal one', async () => {

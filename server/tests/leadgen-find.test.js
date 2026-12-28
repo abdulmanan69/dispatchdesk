@@ -54,6 +54,24 @@ describe('Find leads (no saved generator)', () => {
     expect(runs[0].generatorName).toBe('Quick search');
   });
 
+  it('keeps the leads it found when FMCSA refuses part of the search', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const u = new URL(String(url));
+      if (/'TX'/.test(u.searchParams.get('$where') || '')) return { ok: false, status: 429, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => (Number(u.searchParams.get('$offset') || 0) === 0 ? [row(81), row(82)] : []) };
+    }));
+    const res = await A.agent.post('/api/lead-generators/find').send({ criteria: { ...criteria, states: ['OH', 'TX'] }, minScore: 0 });
+    expect(res.status).toBe(200);
+    expect(res.body.run.created).toBe(2);
+    expect(res.body.run.message).toMatch(/FMCSA slowed our requests down/);
+    clearCensusCache();
+    // Nothing found and still refused: the plain rate-limit error.
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) })));
+    const none = await A.agent.post('/api/lead-generators/find').send({ criteria, minScore: 0 });
+    expect(none.body.run).toMatchObject({ status: 'error', created: 0 });
+    expect(none.body.run.message).toMatch(/rate limit/i);
+  });
+
   it('validates the filters and stays private to the user', async () => {
     expect((await A.agent.post('/api/lead-generators/find').send({ criteria: { states: [] } })).status).toBe(400);
     const other = (await B.agent.get('/api/lead-generators')).body;

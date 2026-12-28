@@ -41,7 +41,7 @@ function PartnerForm({ partner, onClose }) {
           <Field label="Trial days" hint="Blank: the normal trial"><Input type="number" min="1" max="365" value={f.trialDays} onChange={set('trialDays')} /></Field>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Contact email"><Input type="email" value={f.contactEmail} onChange={set('contactEmail')} maxLength={200} /></Field>
+          <Field label="Contact email" hint="An account that signs up with it and confirms it becomes the partner's own account."><Input type="email" value={f.contactEmail} onChange={set('contactEmail')} maxLength={200} /></Field>
           <Field label="Partner's own account" hint="Its email here. That account then sees its numbers."><Input type="email" value={f.accountEmail} onChange={set('accountEmail')} maxLength={200} /></Field>
         </div>
         <Field label="Internal notes"><Textarea rows={2} value={f.notes} onChange={set('notes')} maxLength={2000} placeholder="Agreement terms, payout method" /></Field>

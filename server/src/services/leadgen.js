@@ -42,6 +42,7 @@ const PAGES_PER_STATE = 5;
 const STATE_CONCURRENCY = 3;
 // Wall-clock budget per crawl: a run stops starting new census requests after this and saves what it found.
 const RUN_BUDGET_MS = 2 * 60_000;
+const RATE_LIMITED_NOTE = 'FMCSA slowed our requests down, so this search stopped early. Run it again in a minute to get more.';
 const PREVIEW_BUDGET_MS = 25_000;
 // Candidates per licensing check (one request each); checks run one after another, only until enough are picked.
 const VERIFY_BATCH = 200;
@@ -328,7 +329,9 @@ function nextCursor(crawl, hash, now = new Date()) {
  * then the deep scan from the saved offset (see "Crawl cursor" above); without one, from the top.
  * Stops when `want` candidates are found, every state reached the end of its list (exhausted), every state used its
  * pages, or the wall-clock budget is spent (timedOut).
- * At most STATE_CONCURRENCY census requests run at once. The first failed request (a 429, a timeout) stops the crawl:
+ * At most STATE_CONCURRENCY census requests run at once. A 429 that outlasts the retries ends the crawl after this
+ * round with the leads found so far (rateLimited), or with the error when there are none. Any other failed request (a
+ * timeout) stops the crawl:
  * no new request starts, the ones already in flight are awaited, and then the error is thrown, so nothing from this
  * crawl keeps calling FMCSA after collect() has returned and the generator lock is released.
  * Each page, cheapest first:
@@ -365,6 +368,7 @@ async function collect(user, criteria, minScore, want, {
   let qcLeft = qcMax;
   let notes = null;
   let timedOut = false;
+  let rateLimited = null;
   for (let p = 0; p < pages && picked.length < want; p++) {
     const todo = crawl.filter((c) => !c.closed);
     if (!todo.length) break;
@@ -400,7 +404,12 @@ async function collect(user, criteria, minScore, want, {
       }
     };
     await Promise.all(Array.from({ length: Math.min(STATE_CONCURRENCY, todo.length) }, worker));
-    if (failure) throw failure;
+    if (failure) {
+      // FMCSA still refused after the retries (lib/socrataGate.js): work through the pages that did arrive, keep the
+      // leads found, and stop after this round. A state whose page was refused keeps its place in the cursor.
+      if (failure.status !== 429 || !(picked.length || pageOf.some(Boolean))) throw failure;
+      rateLimited = failure;
+    }
     const fetched = pageOf.filter(Boolean);
     const page = [];
     for (let i = 0; fetched.some((f) => i < f.rows.length); i++) for (const f of fetched) if (i < f.rows.length) page.push(f.rows[i]);
@@ -477,7 +486,10 @@ async function collect(user, criteria, minScore, want, {
         if (f.items.length < PAGE) { c.exhausted = true; c.total = c.deepPos; c.closed = true; }
       }
     }
+    if (rateLimited) break;
   }
+  // Refused and nothing to show for it: the caller gets the rate-limit error, and the cursor is not saved.
+  if (rateLimited && !picked.length) throw rateLimited;
   return {
     picked,
     stats,
@@ -486,7 +498,8 @@ async function collect(user, criteria, minScore, want, {
     fromTop: crawl.every((c) => c.deepStart === 0),
     matching: crawl.reduce((n, c) => n + c.total, 0),
     timedOut,
-    note: notes,
+    rateLimited: !!rateLimited,
+    note: [notes, rateLimited ? RATE_LIMITED_NOTE : null].filter(Boolean).join(' ') || null,
     cursor: nextCursor(crawl, hash),
   };
 }
