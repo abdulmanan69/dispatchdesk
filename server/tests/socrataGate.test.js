@@ -33,7 +33,7 @@ describe('socrata gate: pacing and retries for data.transportation.gov', () => {
     expect(at[1] - at[0]).toBeLessThan(2000);
   });
 
-  it('never runs more requests at once than the limit, and holds the others back after a 429', async () => {
+  it('never runs more requests at once than the limit, and holds the others back for the time the site names', async () => {
     setSocrataGate({ retries: 2, baseMs: 40, maxWaitMs: 40, gapMs: 0, concurrency: 2 });
     let running = 0;
     let most = 0;
@@ -46,7 +46,7 @@ describe('socrata gate: pacing and retries for data.transportation.gov', () => {
       starts.push(Date.now());
       await new Promise((r) => { setTimeout(r, 5); });
       running--;
-      if (first) { first = false; refusedAt = Date.now(); return refused(); }
+      if (first) { first = false; refusedAt = Date.now(); return refused('30'); }
       return ok([]);
     });
     const out = await Promise.all(Array.from({ length: 6 }, job));
@@ -54,6 +54,33 @@ describe('socrata gate: pacing and retries for data.transportation.gov', () => {
     expect(out.every((r) => r.status === 200)).toBe(true);
     // Nothing starts in the pause that follows the 429.
     expect(starts.filter((t) => t > refusedAt && t < refusedAt + 35)).toHaveLength(0);
+  });
+
+  it('a 429 with no wait named is retried soon and does not hold the other requests back', async () => {
+    setSocrataGate({ retries: 7, baseMs: 30, maxWaitMs: 8000, gapMs: 0, concurrency: 4 });
+    let first = true;
+    let refusedAt = 0;
+    const starts = [];
+    const job = () => socrataGate(async () => {
+      if (first) { first = false; refusedAt = Date.now(); return refused(); }
+      starts.push(Date.now());
+      return ok([]);
+    });
+    const slow = job();
+    await new Promise((r) => { setTimeout(r, 2); });
+    const quick = await job();
+    expect(quick.status).toBe(200);
+    // The second request did not wait for the first one's retry.
+    expect(starts[0] - refusedAt).toBeLessThan(20);
+    expect((await slow).status).toBe(200);
+  });
+
+  it('gets through the random refusals the census gives: seven in a row still end in an answer', async () => {
+    setSocrataGate({ retries: 7, baseMs: 2, maxWaitMs: 8000, gapMs: 0 });
+    let calls = 0;
+    const res = await socrataGate(async () => (++calls <= 7 ? refused() : ok([1])));
+    expect(res.status).toBe(200);
+    expect(calls).toBe(8);
   });
 
   it('a census query gets through a short 429 without an error', async () => {

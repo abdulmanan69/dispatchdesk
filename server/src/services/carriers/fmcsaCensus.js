@@ -212,8 +212,10 @@ export { buildWhere };
 // ---------------------------------------------------------------------------
 const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_ROWS = 5000;
-const RATE_LIMIT_BACKOFF_MS = 30_000;
-const RATE_LIMIT_MESSAGE = 'FMCSA Census rate limit reached. Wait a minute and try again.';
+// Short on purpose: the census refuses requests at random (see lib/socrataGate.js), so a long lock would turn one
+// unlucky query into failures for every user of this worker.
+const RATE_LIMIT_BACKOFF_MS = 5_000;
+const RATE_LIMIT_MESSAGE = 'FMCSA Census is busy and refused the request. Try again in a few seconds.';
 const cache = new Map(); // url -> { at, ttl, rows }
 const inflight = new Map(); // url -> Promise<rows>
 let cachedRows = 0;

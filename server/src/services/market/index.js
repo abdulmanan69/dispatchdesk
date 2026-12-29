@@ -79,7 +79,10 @@ export async function dieselRegions({ fetchImpl } = {}) {
   const ownKey = await getSetting('eia.apiKey');
   const apiKey = ownKey || (process.env.EIA_DISABLE_DEMO_KEY === 'true' ? null : 'DEMO_KEY');
   if (!apiKey) return { configured: false, regions: {}, gasoline: {}, history: [], error: 'Add a free EIA API key in Admin → Settings → Integrations to show diesel prices.' };
-  if (cache.diesel && cache.dieselKey === apiKey && Date.now() - cache.dieselAt < DIESEL_TTL) return { configured: true, demoKey: !ownKey, ...cache.diesel };
+  const demoAllowed = process.env.EIA_DISABLE_DEMO_KEY !== 'true';
+  // demoKey: the prices came through EIA's shared key. keyRefused: the admin's own key was refused, so the shared one stood in.
+  const good = () => ({ configured: true, ...cache.diesel, demoKey: !ownKey || !!cache.diesel.keyRefused });
+  if (cache.diesel && cache.dieselKey === apiKey && Date.now() - cache.dieselAt < DIESEL_TTL) return good();
   const failed = (message) => {
     // Serve the last good value if we have one, and say it is stale.
     if (cache.diesel && cache.dieselKey === apiKey) return { configured: true, ...cache.diesel, error: `${message} (showing last fetched prices)` };
@@ -89,9 +92,21 @@ export async function dieselRegions({ fetchImpl } = {}) {
   if (!pending.diesel) {
     pending.diesel = (async () => {
       try {
-        const { regions, gasoline, history } = await fetchDiesel(apiKey, fetchImpl);
-        cache.diesel = { regions, gasoline, history, fetchedAt: new Date().toISOString() };
-        markOk('eia');
+        let data;
+        let keyRefused = null;
+        try {
+          data = await fetchDiesel(apiKey, fetchImpl);
+        } catch (err) {
+          // A saved key that EIA refuses (mistyped, never activated, cancelled) must not blank the prices for
+          // everyone: they come through the shared key, and the integration status tells the admin why.
+          if (!ownKey || !demoAllowed || !/\((401|403)\)/.test(err.message)) throw err;
+          data = await fetchDiesel('DEMO_KEY', fetchImpl);
+          keyRefused = err.message;
+        }
+        const { regions, gasoline, history } = data;
+        cache.diesel = { regions, gasoline, history, fetchedAt: new Date().toISOString(), ...(keyRefused ? { keyRefused: true } : {}) };
+        if (keyRefused) markError('eia', `Your EIA API key was refused. Prices are shown through EIA's shared key until you save a working key. ${keyRefused}`);
+        else markOk('eia');
         cache.dieselAt = Date.now();
         cache.dieselKey = apiKey;
         cache.dieselFail = null;
@@ -113,7 +128,7 @@ export async function dieselRegions({ fetchImpl } = {}) {
   }
   const error = await pending.diesel;
   if (error) return failed(error);
-  return { configured: true, demoKey: !ownKey, ...cache.diesel };
+  return good();
 }
 
 export async function dieselForState(state, opts) {

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { socrataGate } from '../lib/socrataGate.js';
 import { randomBytes } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { prisma } from '../db.js';
@@ -680,10 +681,20 @@ const TESTS = {
     const res = await fetch('https://api.search.brave.com/res/v1/web/search?q=FMCSA&count=1', { headers: { 'X-Subscription-Token': s['search.apiKey'], Accept: 'application/json' }, signal: timeout() });
     return res.ok ? { ok: true, message: 'Brave Search responded successfully' } : { ok: false, message: `Brave Search responded ${res.status}` };
   },
+  async eia() {
+    const key = await getSetting('eia.apiKey');
+    if (!key) return { ok: false, message: 'No EIA API key is saved. Fuel prices use EIA\'s shared key, which is rate limited.' };
+    const res = await fetch(`https://api.eia.gov/v2/petroleum/pri/gnd/data/?api_key=${encodeURIComponent(key)}&frequency=weekly&data[0]=value&facets[product][]=EPD2D&facets[duoarea][]=NUS&length=1`, { headers: { Accept: 'application/json' }, signal: timeout() });
+    if (res.ok) return { ok: true, message: 'EIA accepted the API key' };
+    const body = await res.json().catch(() => null);
+    const why = String(body?.error?.message || body?.error || '').split(/\. Get one at/)[0].slice(0, 160);
+    return { ok: false, message: `EIA refused the API key (${res.status}${why ? `: ${why}` : ''}). Get a free key at eia.gov/opendata, open the link in the email EIA sends, then save the key here. Until then fuel prices use EIA's shared key.` };
+  },
   async fmcsa() {
     const s = await getSettings(['fmcsa.webKey', 'fmcsa.socrataAppToken']);
     const headers = s['fmcsa.socrataAppToken'] ? { 'X-App-Token': s['fmcsa.socrataAppToken'] } : {};
-    const census = await fetch(`${config.fmcsa.censusUrl}?$limit=1`, { headers, signal: timeout() });
+    // Through the gate: the census refuses requests at random, and one refusal must not read as a broken service.
+    const census = await socrataGate(() => fetch(`${config.fmcsa.censusUrl}?$limit=1`, { headers, signal: timeout() }));
     const parts = [census.ok ? 'FMCSA Census dataset reachable' : `FMCSA Census responded ${census.status}`];
     const lic = await fetch('https://data.transportation.gov/resource/6eyk-hxee.json?$limit=1', { headers, signal: timeout() }).catch(() => null);
     parts.push(lic?.ok ? 'FMCSA licensing dataset reachable (broker authority and bond, no key needed)' : `FMCSA licensing dataset responded ${lic ? lic.status : 'with no answer'}`);

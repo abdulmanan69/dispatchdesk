@@ -73,6 +73,35 @@ describe('market data', () => {
     expect(eiaCall && new URL(String(eiaCall[0])).searchParams.get('api_key')).toBe('DEMO_KEY');
   });
 
+  it('a saved key that EIA refuses does not blank the prices: the shared key stands in and the admin is told', async () => {
+    await setEiaKey('wrong-key');
+    const fn = vi.fn(async (url) => {
+      const u = String(url);
+      if (!u.includes('api.eia.gov')) return { ok: true, status: 200, json: async () => CENSUS };
+      return new URL(u).searchParams.get('api_key') === 'DEMO_KEY'
+        ? { ok: true, status: 200, json: async () => EIA }
+        : { ok: false, status: 403, json: async () => ({ error: { code: 'API_KEY_INVALID', message: 'An invalid api_key was supplied.' } }) };
+    });
+    vi.stubGlobal('fetch', fn);
+    try {
+      const res = await A.agent.get('/api/market/diesel?state=MA');
+      expect(res.body).toMatchObject({ configured: true, price: 6.416, region: 'R1X' });
+      expect(res.body.error).toBeFalsy();
+      expect(fn.mock.calls.filter(([u]) => String(u).includes('eia.gov')).map(([u]) => new URL(String(u)).searchParams.get('api_key'))).toEqual(['wrong-key', 'DEMO_KEY']);
+      const eia = (await A.agent.get('/api/market/sources')).body.items.find((x) => x.id === 'eia');
+      expect(eia.state).toBe('error');
+      expect(eia.lastError).toMatch(/Your EIA API key was refused/);
+      expect(JSON.stringify(eia)).not.toContain('wrong-key');
+      // With the shared key turned off there is nothing to fall back to: the plain sentence shows.
+      clearMarketCache();
+      process.env.EIA_DISABLE_DEMO_KEY = 'true';
+      expect((await A.agent.get('/api/market/diesel?state=MA')).body).toMatchObject({ price: null, error: expect.stringMatching(/EIA refused the API key/) });
+    } finally {
+      delete process.env.EIA_DISABLE_DEMO_KEY;
+      await setEiaKey('');
+    }
+  });
+
   it('diesel by state uses the EIA region with week-over-week change', async () => {
     await setEiaKey('test-key');
     const fetchMock = mockFetch();

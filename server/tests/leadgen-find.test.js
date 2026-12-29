@@ -69,7 +69,7 @@ describe('Find leads (no saved generator)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) })));
     const none = await A.agent.post('/api/lead-generators/find').send({ criteria, minScore: 0 });
     expect(none.body.run).toMatchObject({ status: 'error', created: 0 });
-    expect(none.body.run.message).toMatch(/rate limit/i);
+    expect(none.body.run.message).toMatch(/census is busy/i);
   });
 
   it('validates the filters and stays private to the user', async () => {

@@ -200,7 +200,7 @@ describe('carriers CRUD and isolation', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) })));
     const res = await A.agent.get('/api/discovery/search?state=OH');
     expect(res.status).toBe(429);
-    expect(res.body.error).toMatch(/rate limit/i);
+    expect(res.body.error).toMatch(/census is busy/i);
   });
 
   it('providers show QCMobile as not configured without a key', async () => {

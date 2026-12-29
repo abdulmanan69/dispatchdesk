@@ -255,6 +255,7 @@ export async function buildChecklist(req) {
   items.push(item('eia', 'Fuel prices (EIA)', set('eia.apiKey') ? 'done' : 'partial',
     set('eia.apiKey') ? 'Using your EIA key.' : 'Working on EIA\'s shared public DEMO_KEY (rate limited). Add your own free key for reliability.', {
       settingsGroup: 'integrations',
+      ...(set('eia.apiKey') ? { testService: 'eia' } : {}),
       steps: ['Register at eia.gov/opendata (free, instant email).', 'Paste the key in **System settings → Integrations → EIA API key**.'],
       links: [{ label: 'Get an EIA key', url: 'https://www.eia.gov/opendata/register.php' }],
     }));

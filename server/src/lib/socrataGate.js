@@ -4,12 +4,19 @@ import { config } from '../config.js';
  * One gate for every request to data.transportation.gov (the FMCSA census, licensing, insurance, inspections).
  * The site limits requests per server address, and one Find leads search asks many datasets at once, so:
  *   - at most `concurrency` requests run at once in this process, and they start at least `gapMs` apart;
- *   - a 429 answer is retried up to `retries` times, after the Retry-After the site names or a growing wait;
- *   - while one request waits after a 429, no other request starts (they would only be refused too).
+ *   - a 429 answer is retried up to `retries` times, after the Retry-After the site names or a short growing wait;
+ *   - while one request waits for a Retry-After the site named, no other request starts (they would be refused too).
  * The caller still gets the last answer, so a 429 that outlasts every retry is handled as before.
  * Tests run with no retries and no gap unless they ask for them (setSocrataGate).
+ *
+ * Measured on 2026-12-29: the census dataset refuses about half of all requests at random with a 429 and no
+ * Retry-After, with or without an app token and however far apart the requests are. The site is shedding load; it is
+ * not a quota that a long wait clears. So a 429 without Retry-After is retried soon and many times, and only that one
+ * request waits. A 429 that names a Retry-After is a real limit: then every request waits that long.
  */
-const DEFAULTS = { retries: config.isTest ? 0 : 3, baseMs: 1200, maxWaitMs: 8000, concurrency: 4, gapMs: config.isTest ? 0 : 120 };
+const DEFAULTS = { retries: config.isTest ? 0 : 7, baseMs: 350, maxWaitMs: 8000, concurrency: 4, gapMs: config.isTest ? 0 : 120 };
+/** The wait before retry `attempt` when the site names none: it grows slowly and stays under 3 seconds. */
+const shortWait = (attempt) => Math.min(opts.maxWaitMs, 3000, opts.baseMs * 1.4 ** attempt);
 const opts = { ...DEFAULTS };
 let active = 0;
 const queue = [];
@@ -56,8 +63,9 @@ export async function socrataGate(run) {
       await pace();
       const res = await run();
       if (res?.status !== 429 || attempt >= opts.retries) return res;
-      const wait = Math.min(opts.maxWaitMs, retryAfterMs(res) || opts.baseMs * 2 ** attempt);
-      pausedUntil = Math.max(pausedUntil, Date.now() + wait + Math.floor(Math.random() * 250));
+      const named = retryAfterMs(res);
+      if (named) pausedUntil = Math.max(pausedUntil, Date.now() + Math.min(opts.maxWaitMs, named) + Math.floor(Math.random() * 250));
+      else await sleep(shortWait(attempt) * (0.75 + Math.random() * 0.5));
     }
   } finally {
     const next = queue.shift();
