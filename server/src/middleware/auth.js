@@ -180,8 +180,9 @@ export async function requireVerifiedEmail(req, res, next) {
 }
 
 // Writes still allowed once the trial has ended: everything a verification-pending account may do, plus billing (to
-// choose a plan or redeem a code) and accepting a team invitation (the team's plan then applies).
-const PLAN_EXEMPT = [...VERIFY_EXEMPT, /^\/api\/billing(\/|$)/, /^\/api\/teams\/invitations\/[^/]+\/accept(-by-id)?$/];
+// choose a plan or redeem a code), accepting a team invitation (the team's plan then applies) and a partner signing
+// a document (a partner needs no plan of their own).
+const PLAN_EXEMPT = [...VERIFY_EXEMPT, /^\/api\/billing(\/|$)/, /^\/api\/teams\/invitations\/[^/]+\/accept(-by-id)?$/, /^\/api\/partner\/documents\/[^/]+\/sign$/];
 
 /**
  * After the free trial, an account without a plan is read-only: API writes return 402 { code: 'TRIAL_ENDED' } until a

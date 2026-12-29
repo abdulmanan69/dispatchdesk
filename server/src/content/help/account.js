@@ -335,7 +335,7 @@ export const ARTICLES = [
     slug: 'how-to-use-the-partner-program',
     group: 'account',
     title: 'How to use your partner link and track commission',
-    description: 'Find your DispatchDesk partner link, share it, and follow the people it brought, your progress, commission and payouts on the Partner program page.',
+    description: 'Find your DispatchDesk partner link, sign your partner agreement on the web, and follow the people you referred, your commission and your payouts.',
     published: '2026-12-23',
     updated: '2026-12-29',
     appPath: '/app/partner',
@@ -355,6 +355,21 @@ export const ARTICLES = [
           { img: img('how-to-use-the-partner-program', '01-open-partner-page.jpg', 1280, 185, 'The Partner program card at the bottom of the Billing page with the Open partner page button marked') },
           { p: 'The menu row and the card only show when your account is a partner account. If you open the page without one, it says **This account is not a partner account**.' },
           { p: 'New partner? If we added you with your email before you had an account, sign up with that same email and confirm it. The account then becomes your partner account on its own.' },
+        ],
+      },
+      {
+        title: 'Read and sign a document',
+        body: [
+          { p: 'We can send you a document to sign, for example your partner agreement. A **Documents** card then shows at the top of the Partner program page, and the document says **Waiting for your signature**. Click **Read and sign** on its row. The document opens.' },
+          { ol: [
+            'Read the text. Scroll inside the box to read all of it.',
+            'Type your name under **Your full name**. Your typed name is your signature.',
+            'Tick **I have read this document and I agree to it.**',
+            'Click **Sign**.',
+          ] },
+          { img: img('how-to-use-the-partner-program', '08-sign-document.jpg', 1280, 1328, 'A partner agreement open on the Partner program page with the text, the Your full name box, the agree tick box and the Sign button marked') },
+          { p: 'The row then shows **Signed**, with your name and the time. Click **View** to open the document again, and **Print or save as PDF** to keep a copy.' },
+          { p: 'With your signature we keep your typed name, your account, the date and time, and the internet address and browser you signed from. You can sign even when your own free trial has ended.' },
         ],
       },
       {
@@ -446,6 +461,7 @@ export const ARTICLES = [
       'Your terms can limit commission to the first months of each customer. The text under your link says so if they do.',
       'If the text under your link says **The link is turned off right now**, new sign-ups are not credited until it is turned on again.',
       'Signing up through your own link does not credit your own account to you.',
+      'A signed document cannot be changed. If the terms change, we send you a new document to sign.',
     ],
     related: ['plans-and-billing', 'how-to-use-the-free-trial'],
   },

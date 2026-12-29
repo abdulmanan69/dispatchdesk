@@ -194,3 +194,101 @@ describe('partners: referral links, longer trial, commission', () => {
     expect(trialState(student, 0, at(5))).toMatchObject({ enabled: false, locked: false });
   });
 });
+
+describe('partner documents: templates, auto-filled agreements, signing on the web', () => {
+  let admin;
+  let template;
+  let partner;
+  let owner;
+  let doc;
+  beforeAll(async () => { admin = await createAdmin(); });
+
+  it('an admin keeps templates; the first one is the default; other accounts cannot read them', async () => {
+    const list = await admin.agent.get('/api/admin/partner-templates');
+    expect(list.status).toBe(200);
+    expect(list.body.starter.body).toContain('{{partner_name}}');
+    expect(list.body.fields.map((f) => f.key)).toContain('commission_terms');
+    const res = await admin.agent.post('/api/admin/partner-templates').send({ name: 'Agreement for {{partner_name}}', body: 'Between {{company_name}} and {{partner_name}} ({{partner_email}}).\nLink: {{partner_link}}\nPay: {{commission_terms}}.\n{{trial_terms}}\nUnknown: {{not_a_field}}', isDefault: false });
+    expect(res.status).toBe(201);
+    template = res.body.template;
+    expect(template.isDefault).toBe(true);
+    const second = (await admin.agent.post('/api/admin/partner-templates').send({ name: 'Short', body: 'Short text', isDefault: true })).body.template;
+    expect((await admin.agent.get('/api/admin/partner-templates')).body.templates.filter((t) => t.isDefault).map((t) => t.id)).toEqual([second.id]);
+    await admin.agent.patch(`/api/admin/partner-templates/${template.id}`).send({ isDefault: true }).expect(200);
+    await admin.agent.delete(`/api/admin/partner-templates/${second.id}`).expect(200);
+    expect((await admin.agent.post('/api/admin/partner-templates').send({ name: '', body: '' })).status).toBe(400);
+    const user = await registerUser();
+    expect((await user.agent.get('/api/admin/partner-templates')).status).toBe(403);
+  });
+
+  it('a new partner made with a template gets the agreement filled in with its own name, link and terms', async () => {
+    owner = await registerUser();
+    const res = await admin.agent.post('/api/admin/partners').send({ name: 'Haul School', code: 'haul-school', commissionPercent: 25, commissionMonths: 6, trialDays: 30, accountEmail: owner.email, templateId: template.id });
+    expect(res.status).toBe(201);
+    partner = res.body.partner;
+    expect(partner.agreement).toBe('waiting');
+    expect(res.body.emailSent).toBe(false); // no platform email in tests: said so, not pretended
+    doc = res.body.document;
+    expect(doc).toMatchObject({ title: 'Agreement for Haul School', status: 'sent' });
+    expect(doc.body).toContain(`Haul School (${owner.email})`);
+    expect(doc.body).toMatch(/Link: .*\/\?ref=haul-school/);
+    expect(doc.body).toContain('25% of what the accounts credited to the partner pay, for the first 6 months');
+    expect(doc.body).toContain('30-day free trial');
+    expect(doc.body).toContain('{{not_a_field}}'); // a mistyped field stays visible
+    expect((await admin.agent.post('/api/admin/partners').send({ name: 'X', code: 'x-school', commissionPercent: 5, templateId: 'missing' })).status).toBe(400);
+    expect(await prisma.partner.findUnique({ where: { code: 'x-school' } })).toBeNull();
+    expect((await admin.agent.get('/api/admin/partners')).body.partners.find((p) => p.id === partner.id).agreement).toBe('waiting');
+  });
+
+  it('the partner reads the document and signs it by typing a name; the signature is recorded once', async () => {
+    const me = (await owner.agent.get('/api/partner/me')).body;
+    expect(me.documents).toEqual([expect.objectContaining({ id: doc.id, status: 'sent', signedAt: null })]);
+    expect(me.documents[0].body).toBeUndefined();
+    expect((await owner.agent.get(`/api/partner/documents/${doc.id}`)).body.document.body).toBe(doc.body);
+    expect((await owner.agent.post(`/api/partner/documents/${doc.id}/sign`).send({ name: 'Dana Reed', agree: false })).status).toBe(400);
+    expect((await owner.agent.post(`/api/partner/documents/${doc.id}/sign`).send({ name: '', agree: true })).status).toBe(400);
+    const signed = await owner.agent.post(`/api/partner/documents/${doc.id}/sign`).send({ name: 'Dana Reed', agree: true });
+    expect(signed.status).toBe(200);
+    expect(signed.body.document).toMatchObject({ status: 'signed', signerName: 'Dana Reed' });
+    expect((await owner.agent.post(`/api/partner/documents/${doc.id}/sign`).send({ name: 'Someone Else', agree: true })).status).toBe(409);
+    const row = (await admin.agent.get(`/api/admin/partners/${partner.id}/documents`)).body.documents[0];
+    expect(row).toMatchObject({ status: 'signed', signerName: 'Dana Reed', signerEmail: owner.email, intact: true });
+    expect(row.bodyHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(row.signerIp).toBeTruthy();
+    expect((await admin.agent.get('/api/admin/partners')).body.partners.find((p) => p.id === partner.id).agreement).toBe('signed');
+    // A signed document cannot be cancelled.
+    expect((await admin.agent.post(`/api/admin/partners/${partner.id}/documents/${doc.id}/void`)).status).toBe(409);
+  });
+
+  it('another document can be sent, changed before sending, and cancelled while it waits', async () => {
+    const preview = await admin.agent.post(`/api/admin/partners/${partner.id}/documents/preview`).send({ templateId: template.id });
+    expect(preview.body.title).toBe('Agreement for Haul School');
+    expect(await prisma.partnerDocument.count({ where: { partnerId: partner.id } })).toBe(1);
+    const sent = await admin.agent.post(`/api/admin/partners/${partner.id}/documents`).send({ title: 'Addendum', body: `${preview.body.body}\nExtra line.`, templateId: template.id });
+    expect(sent.status).toBe(201);
+    expect((await owner.agent.get('/api/partner/me')).body.documents).toHaveLength(2);
+    await admin.agent.post(`/api/admin/partners/${partner.id}/documents/${sent.body.document.id}/void`).expect(200);
+    expect((await owner.agent.get('/api/partner/me')).body.documents).toHaveLength(1);
+    expect((await owner.agent.get(`/api/partner/documents/${sent.body.document.id}`)).status).toBe(404);
+    expect((await owner.agent.post(`/api/partner/documents/${sent.body.document.id}/sign`).send({ name: 'Dana Reed', agree: true })).status).toBe(404);
+  });
+
+  it('one partner never reads or signs another partner\'s document', async () => {
+    const owner2 = await registerUser();
+    const other = (await admin.agent.post('/api/admin/partners').send({ name: 'Lane Club', code: 'lane-club', commissionPercent: 10, accountEmail: owner2.email, templateId: template.id })).body;
+    expect((await owner.agent.get(`/api/partner/documents/${other.document.id}`)).status).toBe(404);
+    expect((await owner.agent.post(`/api/partner/documents/${other.document.id}/sign`).send({ name: 'Dana Reed', agree: true })).status).toBe(404);
+    const plain = await registerUser();
+    expect((await plain.agent.get(`/api/partner/documents/${other.document.id}`)).status).toBe(404);
+    expect((await (await agent()).get(`/api/partner/documents/${other.document.id}`)).status).toBe(401);
+    expect((await prisma.partnerDocument.findUnique({ where: { id: other.document.id } })).status).toBe('sent');
+    // A partner whose own free trial has ended is read-only everywhere else, and can still sign.
+    await setSetting('app.trialDays', '14');
+    invalidatePlans();
+    await prisma.user.update({ where: { email: owner2.email }, data: { createdAt: new Date(Date.now() - 60 * DAY) } });
+    try {
+      expect((await owner2.agent.post('/api/carriers').send({ legalName: 'Blocked Carrier LLC' })).status).toBe(402);
+      expect((await owner2.agent.post(`/api/partner/documents/${other.document.id}/sign`).send({ name: 'Lane Owner', agree: true })).status).toBe(200);
+    } finally { await setSetting('app.trialDays', ''); invalidatePlans(); }
+  });
+});

@@ -21,6 +21,7 @@ import { grantPlan, planPhrase } from '../services/billing/grant.js';
 import { trialSettings, trialState } from '../services/billing/trial.js';
 import { COUPON_KINDS, DISCOUNT_DURATIONS, CODE_RE, normCode, createStripeDiscount, setStripeDiscountActive, stripeRedemptions, findCoupon } from '../services/billing/coupons.js';
 import { PARTNER_CODE_RE, normRef, partnerStats, partnerView } from '../services/partners.js';
+import { DOC_FIELDS, STARTER_TEMPLATE, agreementState, docForAdmin, fillTemplate, sendDocument } from '../services/partnerDocs.js';
 import { notify } from '../lib/activity.js';
 import { sendSystemMail } from '../services/email/system.js';
 import { assertAccountDeletable, deleteAccount } from './settings.js';
@@ -808,6 +809,7 @@ const partnerBody = z.object({
   trialDays: z.coerce.number().int().min(1).max(365).nullish(),
   notes: z.string().trim().max(2000).nullish(),
   active: z.boolean().optional(),
+  templateId: z.string().max(40).nullish(), // on create: fill this agreement template for the partner and send it to sign
 });
 
 async function partnerAccountId(email, exceptPartnerId) {
@@ -822,8 +824,9 @@ async function partnerAccountId(email, exceptPartnerId) {
 r.get('/partners', requirePermission('admin.billing'), ah(async (req, res) => {
   const rows = await prisma.partner.findMany({ orderBy: { createdAt: 'desc' }, take: 500 });
   const accounts = new Map((await prisma.user.findMany({ where: { id: { in: rows.map((p) => p.userId).filter(Boolean) } }, select: { id: true, email: true } })).map((u) => [u.id, u.email]));
+  const docs = await prisma.partnerDocument.findMany({ where: { partnerId: { in: rows.map((p) => p.id) } }, select: { partnerId: true, status: true } });
   const partners = [];
-  for (const p of rows) partners.push({ ...partnerView(p, await partnerStats(p)), accountEmail: accounts.get(p.userId) || null });
+  for (const p of rows) partners.push({ ...partnerView(p, await partnerStats(p)), accountEmail: accounts.get(p.userId) || null, agreement: agreementState(docs.filter((d) => d.partnerId === p.id)) });
   res.json({ partners });
 }));
 
@@ -832,6 +835,8 @@ r.post('/partners', requirePermission('admin.billing'), ah(async (req, res) => {
   const code = normRef(b.code);
   if (!PARTNER_CODE_RE.test(code)) throw badRequest('The link code needs 2 to 40 lowercase letters, numbers or hyphens');
   if (await prisma.partner.findUnique({ where: { code } })) throw conflict(`The link code ${code} is already used`);
+  const template = b.templateId ? await prisma.partnerTemplate.findUnique({ where: { id: b.templateId } }) : null;
+  if (b.templateId && !template) throw badRequest('That agreement template no longer exists. Choose another one.');
   const p = await prisma.partner.create({
     data: {
       code, name: b.name, contactEmail: b.contactEmail || null, userId: await partnerAccountId(b.accountEmail), commissionPercent: b.commissionPercent,
@@ -839,7 +844,16 @@ r.post('/partners', requirePermission('admin.billing'), ah(async (req, res) => {
     },
   });
   await audit(req, 'admin.partner_created', { entityType: 'partner', entityId: p.id, details: { code, commissionPercent: p.commissionPercent } });
-  res.status(201).json({ partner: partnerView(p, await partnerStats(p)) });
+  // The agreement, filled in with this partner's name, link and terms, waits on the partner page for a signature.
+  let sent = null;
+  if (template) {
+    sent = await sendDocument(p, { ...(await fillTemplate(template, p)), templateId: template.id, createdById: req.user.id });
+    await audit(req, 'admin.partner_document_sent', { entityType: 'partner', entityId: p.id, details: { documentId: sent.doc.id, emailSent: sent.mail.sent } });
+  }
+  res.status(201).json({
+    partner: { ...partnerView(p, await partnerStats(p)), agreement: sent ? 'waiting' : null },
+    ...(sent ? { document: docForAdmin(sent.doc), emailSent: sent.mail.sent, emailTo: sent.mail.to, emailError: sent.mail.error || null } : {}),
+  });
 }));
 
 // The link code never changes after creation: links already shared must keep working.
@@ -883,6 +897,89 @@ r.post('/partners/:id/payouts', requirePermission('admin.billing'), ah(async (re
   const row = await prisma.partnerPayout.create({ data: { partnerId: p.id, amountCents: b.amountCents, note: b.note || null, paidAt: b.paidAt || new Date(), createdById: req.user.id } });
   await audit(req, 'admin.partner_payout', { entityType: 'partner', entityId: p.id, details: { payoutId: row.id, amountCents: row.amountCents } });
   res.status(201).json({ partner: partnerView(p, await partnerStats(p)) });
+}));
+
+// --- Partner documents: agreement templates, and documents a partner signs on the web (services/partnerDocs.js) ---
+const templateBody = z.object({
+  name: z.string().trim().min(1, 'Enter a name for the template').max(120),
+  body: z.string().trim().min(1, 'Enter the text of the template').max(60_000),
+  isDefault: z.boolean().optional(),
+});
+const templateView = (t) => ({ id: t.id, name: t.name, body: t.body, isDefault: t.isDefault, updatedAt: t.updatedAt });
+
+r.get('/partner-templates', requirePermission('admin.billing'), ah(async (req, res) => {
+  const rows = await prisma.partnerTemplate.findMany({ orderBy: [{ isDefault: 'desc' }, { name: 'asc' }], take: 200 });
+  res.json({ templates: rows.map(templateView), starter: STARTER_TEMPLATE, fields: DOC_FIELDS });
+}));
+
+r.post('/partner-templates', requirePermission('admin.billing'), ah(async (req, res) => {
+  const b = parse(templateBody, req.body);
+  const first = (await prisma.partnerTemplate.count()) === 0;
+  const isDefault = b.isDefault || first; // the first template is always the default one
+  if (isDefault) await prisma.partnerTemplate.updateMany({ data: { isDefault: false } });
+  const t = await prisma.partnerTemplate.create({ data: { name: b.name, body: b.body, isDefault } });
+  await audit(req, 'admin.partner_template_created', { entityType: 'partnerTemplate', entityId: t.id });
+  res.status(201).json({ template: templateView(t) });
+}));
+
+r.patch('/partner-templates/:id', requirePermission('admin.billing'), ah(async (req, res) => {
+  const t = await prisma.partnerTemplate.findUnique({ where: { id: req.params.id } });
+  if (!t) throw notFound('Template not found');
+  const b = parse(templateBody.partial(), req.body);
+  if (b.isDefault) await prisma.partnerTemplate.updateMany({ where: { id: { not: t.id } }, data: { isDefault: false } });
+  const row = await prisma.partnerTemplate.update({ where: { id: t.id }, data: { ...(b.name !== undefined ? { name: b.name } : {}), ...(b.body !== undefined ? { body: b.body } : {}), ...(b.isDefault !== undefined ? { isDefault: b.isDefault } : {}) } });
+  await audit(req, 'admin.partner_template_updated', { entityType: 'partnerTemplate', entityId: t.id });
+  res.json({ template: templateView(row) });
+}));
+
+// Documents already sent keep their own text: deleting a template changes none of them.
+r.delete('/partner-templates/:id', requirePermission('admin.billing'), ah(async (req, res) => {
+  const t = await prisma.partnerTemplate.findUnique({ where: { id: req.params.id } });
+  if (!t) throw notFound('Template not found');
+  await prisma.partnerTemplate.delete({ where: { id: t.id } });
+  await audit(req, 'admin.partner_template_deleted', { entityType: 'partnerTemplate', entityId: t.id, details: { name: t.name } });
+  res.json({ ok: true });
+}));
+
+r.get('/partners/:id/documents', requirePermission('admin.billing'), ah(async (req, res) => {
+  const p = await prisma.partner.findUnique({ where: { id: req.params.id } });
+  if (!p) throw notFound('Partner not found');
+  const docs = await prisma.partnerDocument.findMany({ where: { partnerId: p.id }, orderBy: { createdAt: 'desc' }, take: 200 });
+  res.json({ documents: docs.map(docForAdmin) });
+}));
+
+/** A template filled in for this partner, to read and change before it is sent. Nothing is saved. */
+r.post('/partners/:id/documents/preview', requirePermission('admin.billing'), ah(async (req, res) => {
+  const p = await prisma.partner.findUnique({ where: { id: req.params.id } });
+  if (!p) throw notFound('Partner not found');
+  const b = parse(z.object({ templateId: z.string().max(40) }), req.body);
+  const t = await prisma.partnerTemplate.findUnique({ where: { id: b.templateId } });
+  if (!t) throw notFound('Template not found');
+  res.json(await fillTemplate(t, p));
+}));
+
+r.post('/partners/:id/documents', requirePermission('admin.billing'), ah(async (req, res) => {
+  const p = await prisma.partner.findUnique({ where: { id: req.params.id } });
+  if (!p) throw notFound('Partner not found');
+  const b = parse(z.object({
+    title: z.string().trim().min(1, 'Enter a title').max(160),
+    body: z.string().trim().min(1, 'Enter the text of the document').max(60_000),
+    templateId: z.string().max(40).nullish(),
+  }), req.body);
+  const { doc, mail } = await sendDocument(p, { title: b.title, body: b.body, templateId: b.templateId || null, createdById: req.user.id });
+  await audit(req, 'admin.partner_document_sent', { entityType: 'partner', entityId: p.id, details: { documentId: doc.id, emailSent: mail.sent } });
+  res.status(201).json({ document: docForAdmin(doc), emailSent: mail.sent, emailTo: mail.to, emailError: mail.error || null });
+}));
+
+/** Cancel a document that is still waiting. A signed document stays as it is. */
+r.post('/partners/:id/documents/:docId/void', requirePermission('admin.billing'), ah(async (req, res) => {
+  const d = await prisma.partnerDocument.findFirst({ where: { id: req.params.docId, partnerId: req.params.id } });
+  if (!d) throw notFound('Document not found');
+  if (d.status === 'signed') throw conflict('This document is signed. A signed document cannot be cancelled.');
+  const done = await prisma.partnerDocument.updateMany({ where: { id: d.id, status: 'sent' }, data: { status: 'void', voidedAt: new Date() } });
+  if (!done.count) throw conflict('This document was signed or cancelled a moment ago. Open it again.');
+  await audit(req, 'admin.partner_document_voided', { entityType: 'partner', entityId: d.partnerId, details: { documentId: d.id } });
+  res.json({ document: docForAdmin({ ...d, status: 'void', voidedAt: new Date() }) });
 }));
 
 export default r;

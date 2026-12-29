@@ -446,6 +446,40 @@ model Partner {
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   payouts           PartnerPayout[]
+  documents         PartnerDocument[]
+}
+
+// Agreement text an admin keeps and reuses. {{partner_name}} and the other fields are filled in for each partner.
+model PartnerTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  body      String
+  isDefault Boolean  @default(false) // the one picked first in the New partner form
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// A document sent to a partner to sign on the web. The text is fixed when it is sent; a signed one never changes.
+model PartnerDocument {
+  id           String    @id @default(cuid())
+  partnerId    String
+  templateId   String? // the template it was filled from, if it still exists
+  title        String
+  body         String
+  status       String    @default("sent") // sent | signed | void
+  signedAt     DateTime?
+  signerName   String? // the name the partner typed as the signature
+  signerUserId String?
+  signerEmail  String?
+  signerIp     String?
+  signerAgent  String?
+  bodyHash     String? // sha256 of title and body at signing
+  voidedAt     DateTime?
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  partner      Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, createdAt])
 }
 
 // Commission paid out to a partner (recorded by an admin after sending the money).

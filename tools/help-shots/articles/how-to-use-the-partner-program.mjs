@@ -59,4 +59,20 @@ const po = card(page, 'Payouts');
 await s.snap('05-payouts', { clip: po, pad: 18, marks: [
   [null, po.locator('li').first()],
 ] });
+// A document to sign. It is added last: the Documents card sits above the link card and would move the pictures above.
+await data(db, 'partner-doc', MAYA_PARTNER);
+await page.setViewportSize({ width: 1400, height: 900 });
+await s.go('/app/partner');
+await page.getByRole('button', { name: /^Read and sign/ }).click();
+const dlg = page.getByRole('dialog');
+await dlg.getByRole('document').waitFor();
+await dlg.getByLabel(/Your full name/).fill('Maya Brooks');
+await dlg.getByLabel('I have read this document and I agree to it.').check();
+await page.waitForTimeout(400);
+await s.snap('08-sign-document', { clip: dlg, pad: 14, marks: [
+  [1, dlg.getByRole('document')],
+  [2, dlg.getByLabel(/Your full name/)],
+  [3, dlg.getByText('I have read this document and I agree to it.')],
+  [4, dlg.getByRole('button', { name: 'Sign', exact: true })],
+] });
 await s.close();

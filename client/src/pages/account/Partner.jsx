@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeDollarSign, Copy, Handshake, MousePointerClick, Search, UserPlus, Users, Wallet } from 'lucide-react';
+import { BadgeDollarSign, Copy, FileSignature, Handshake, MousePointerClick, Printer, Search, UserPlus, Users, Wallet } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { useApiMutation } from '../../lib/hooks.js';
+import { Modal } from '../../components/Modal.jsx';
+import { DocumentText, printDocument, signedLine } from '../../components/PartnerDocs.jsx';
 import { date, money, num } from '../../lib/format.js';
 import { useToast } from '../../components/Toast.jsx';
 import { useSite } from '../../lib/site.js';
-import { Badge, Button, Card, DataTable, EmptyState, Input, PageHeader, QueryState, StatCard, Tabs, cx } from '../../components/ui.jsx';
+import { Badge, Button, Card, Checkbox, DataTable, EmptyState, Field, Input, PageHeader, QueryState, StatCard, Tabs, cx } from '../../components/ui.jsx';
 import { commissionText } from '../../components/admin/Partners.jsx';
 
 const monthName = (k) => new Date(`${k}-01T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -101,6 +104,61 @@ function People({ referrals, counts }) {
   );
 }
 
+/** Read one document and, while it waits, sign it: type the name, tick the box, Sign. */
+function DocumentDialog({ id, onClose }) {
+  const q = useQuery({ queryKey: ['partner', 'document', id], queryFn: () => api.get(`/api/partner/documents/${id}`) });
+  const [name, setName] = useState('');
+  const [agree, setAgree] = useState(false);
+  const sign = useApiMutation((body) => api.post(`/api/partner/documents/${id}/sign`, body), { success: 'Document signed', invalidate: [['partner']] });
+  const d = q.data?.document;
+  const waiting = d?.status === 'sent';
+  return (
+    <Modal open onClose={onClose} title={d?.title || 'Document'} size="lg"
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>Close</Button>
+        {d && <Button variant="secondary" icon={Printer} onClick={() => printDocument(d)}>Print or save as PDF</Button>}
+        {waiting && <Button icon={FileSignature} loading={sign.isPending} disabled={name.trim().length < 2 || !agree} onClick={() => sign.mutate({ name: name.trim(), agree })}>Sign</Button>}
+      </>}>
+      <QueryState query={q}>
+        {() => (
+          <div className="space-y-4">
+            <DocumentText doc={d} />
+            {waiting ? (
+              <>
+                <Field label="Your full name" hint="Typing your name here is your signature."><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" /></Field>
+                <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} label="I have read this document and I agree to it." />
+                <p className="text-xs text-muted">We keep your typed name, your account, the date and time, and the internet address and browser you signed from, with the text you signed.</p>
+              </>
+            ) : <p className="rounded-lg border border-line bg-c-green-soft px-3 py-2 text-sm font-medium text-c-green">{signedLine(d)}</p>}
+          </div>
+        )}
+      </QueryState>
+    </Modal>
+  );
+}
+
+function PartnerDocuments({ documents }) {
+  const [open, setOpen] = useState(null);
+  if (!documents.length) return null;
+  return (
+    <Card title="Documents" bodyClass="p-0">
+      <ul className="divide-y divide-line text-sm">
+        {documents.map((d) => (
+          <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">{d.title}</p>
+              <p className="text-xs text-muted">{d.status === 'signed' ? signedLine(d) : `Sent ${date(d.sentAt)}`}</p>
+            </div>
+            {d.status === 'signed' ? <Badge color="green">Signed</Badge> : <Badge color="amber">Waiting for your signature</Badge>}
+            <Button size="sm" variant={d.status === 'signed' ? 'secondary' : 'primary'} icon={d.status === 'signed' ? undefined : FileSignature} aria-label={`${d.status === 'signed' ? 'View' : 'Read and sign'} ${d.title}`} onClick={() => setOpen(d.id)}>{d.status === 'signed' ? 'View' : 'Read and sign'}</Button>
+          </li>
+        ))}
+      </ul>
+      {open && <DocumentDialog id={open} onClose={() => setOpen(null)} />}
+    </Card>
+  );
+}
+
 /** /app/partner: a partner's own link, progress, the people the link brought, months and payouts. */
 export default function Partner() {
   const toast = useToast();
@@ -122,13 +180,14 @@ export default function Partner() {
     <div>
       <PageHeader title="Partner program" subtitle="Your link, the people it brought and what you have earned" />
       <QueryState query={q}>
-        {({ partner: p, stats: s, referrals = [], payouts }) => {
+        {({ partner: p, stats: s, referrals = [], payouts, documents = [] }) => {
           const links = landingLinks(p.link);
           const link = (links.find((l) => l.key === page) || links[0]).link;
           const counts = s.counts || { all: referrals.length };
           const last30 = s.last30 || { signups: 0, paying: 0 };
           return (
             <div className="space-y-5">
+              <PartnerDocuments documents={documents} />
               <Card title="Your link" bodyClass="p-4">
                 <div className="mb-3 flex flex-wrap items-center gap-1.5 text-sm" role="group" aria-label="Page the link opens">
                   <span className="mr-1 text-fg-2">Send people to</span>

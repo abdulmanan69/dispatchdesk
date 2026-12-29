@@ -23,7 +23,13 @@ const full = () => ({
   payouts: [{ id: 'p1', amountCents: 500, note: 'Bank transfer', paidAt: '2026-12-20T10:00:00Z' }],
 });
 
-vi.mock('../../lib/api.js', () => ({ api: { get: vi.fn(async () => data.body) } }));
+const doc = vi.hoisted(() => ({ row: null, signed: null }));
+vi.mock('../../lib/api.js', () => ({
+  api: {
+    get: vi.fn(async (url) => (url.startsWith('/api/partner/documents/') ? { document: doc.row } : data.body)),
+    post: vi.fn(async (url, body) => { doc.signed = body; doc.row = { ...doc.row, status: 'signed', signerName: body.name, signedAt: '2026-12-30T09:00:00Z' }; return { document: doc.row }; }),
+  },
+}));
 vi.mock('../../lib/site.js', () => ({ useSite: () => ({ supportEmail: 'support@example.test' }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../../components/Toast.jsx', () => ({ useToast: () => toast }));
@@ -82,6 +88,31 @@ describe('Partner program page', () => {
     expect(await screen.findByText('Nobody yet')).toBeInTheDocument();
     expect(screen.getByText(/No sign-ups yet/)).toBeInTheDocument();
     expect(screen.getByText(/No payouts yet/)).toBeInTheDocument();
+  });
+
+  it('shows no Documents card when nothing was sent', async () => {
+    renderPage();
+    await screen.findByText('People you referred');
+    expect(screen.queryByText('Documents')).not.toBeInTheDocument();
+  });
+
+  it('a waiting document is read and signed with a typed name and the tick', async () => {
+    doc.row = { id: 'd1', title: 'Partner agreement', status: 'sent', sentAt: '2026-12-29T10:00:00Z', signedAt: null, signerName: null, body: 'You earn 30% of payments.' };
+    doc.signed = null;
+    data.body = { ...full(), documents: [{ id: 'd1', title: 'Partner agreement', status: 'sent', sentAt: '2026-12-29T10:00:00Z', signedAt: null, signerName: null }] };
+    renderPage();
+    expect(await screen.findByText('Waiting for your signature')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Read and sign Partner agreement' }));
+    expect(await screen.findByText('You earn 30% of payments.')).toBeInTheDocument();
+    const sign = screen.getByRole('button', { name: 'Sign' });
+    expect(sign).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/Your full name/), { target: { value: 'Dana Reed' } });
+    expect(sign).toBeDisabled(); // the tick is needed too
+    fireEvent.click(screen.getByLabelText('I have read this document and I agree to it.'));
+    fireEvent.click(sign);
+    expect(await screen.findByText(/^Signed by Dana Reed on /)).toBeInTheDocument();
+    expect(doc.signed).toEqual({ name: 'Dana Reed', agree: true });
+    expect(screen.queryByRole('button', { name: 'Sign' })).not.toBeInTheDocument();
   });
 
   it('an account that is not a partner gets the plain notice', async () => {

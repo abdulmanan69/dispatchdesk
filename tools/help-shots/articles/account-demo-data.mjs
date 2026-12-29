@@ -7,11 +7,13 @@
 //   code             a fictional plan code (DEMO-3-MONTHS) that gives Pro for 3 months
 //   approve <email>  confirms the user's reported manual payment, as an administrator would
 //   partner <email>  makes the user a partner with fictional sign-ups, payments and one payout
+//   partner-doc <email>  sends that partner the starter agreement, waiting for a signature
 //   tokens <email>   removes the user's extension tokens
 // Never point this at server/data/tutorial-demo.db or any real database.
 const [db, state, email] = process.argv.slice(2);
 if (!db || !state || /server[\\/]data[\\/]/.test(db)) { console.error('usage: account-demo-data.mjs <copy.db> <state> [email]  (a copy outside server/data only)'); process.exit(1); }
 process.env.DATABASE_URL = 'file:' + db;
+process.env.APP_URL ||= 'https://dispatchdeskcrm.com'; // links written into demo rows read like the live site
 process.chdir('D:/dispatch/server');
 const { prisma } = await import('file:///D:/dispatch/server/src/db.js');
 const DAY = 86_400_000;
@@ -88,6 +90,13 @@ if (state === 'base') {
   }
   await prisma.partnerPayout.create({ data: { partnerId: p.id, amountCents: 1500, note: 'Demo payout', paidAt: new Date(Date.now() - 20 * DAY) } });
   console.log(email, 'is a partner with', people.length, 'fictional sign-ups');
+} else if (state === 'partner-doc') {
+  const u = await user();
+  const p = await prisma.partner.findUniqueOrThrow({ where: { userId: u.id } });
+  const { STARTER_TEMPLATE, fillTemplate } = await import('file:///D:/dispatch/server/src/services/partnerDocs.js');
+  await prisma.partnerDocument.deleteMany({ where: { partnerId: p.id } });
+  await prisma.partnerDocument.create({ data: { partnerId: p.id, ...(await fillTemplate(STARTER_TEMPLATE, p)) } });
+  console.log(email, 'has one document waiting for a signature');
 } else if (state === 'tokens') {
   const u = await user();
   await prisma.apiToken.deleteMany({ where: { userId: u.id } });
