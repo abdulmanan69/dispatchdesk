@@ -83,6 +83,21 @@ describe('socrata gate: pacing and retries for data.transportation.gov', () => {
     expect(calls).toBe(8);
   });
 
+  it('tries again after a timeout and gives the last failure back when every try fails', async () => {
+    setSocrataGate({ retries: 0, errorRetries: 2, gapMs: 0 });
+    let calls = 0;
+    const res = await socrataGate(async () => { if (++calls < 3) throw new Error('The operation was aborted due to timeout'); return ok([1]); });
+    expect(res.status).toBe(200);
+    expect(calls).toBe(3);
+    calls = 0;
+    await expect(socrataGate(async () => { calls++; throw new Error('timeout'); })).rejects.toThrow('timeout');
+    expect(calls).toBe(3);
+    // A census query that timed out once still returns its rows.
+    calls = 0;
+    const rows = await query({ $where: "phy_state='IL'" }, async () => { if (++calls < 2) throw new Error('timeout'); return ok([{ dot_number: '9' }]); });
+    expect(rows).toEqual([{ dot_number: '9' }]);
+  });
+
   it('a census query gets through a short 429 without an error', async () => {
     setSocrataGate({ retries: 3, baseMs: 5, maxWaitMs: 20, gapMs: 0 });
     let calls = 0;

@@ -216,6 +216,8 @@ const CACHE_MAX_ROWS = 5000;
 // unlucky query into failures for every user of this worker.
 const RATE_LIMIT_BACKOFF_MS = 5_000;
 const RATE_LIMIT_MESSAGE = 'FMCSA Census is busy and refused the request. Try again in a few seconds.';
+// One try. A slow answer is cut here and asked again (lib/socrataGate.js): three tries stay under 40 seconds.
+const CENSUS_TIMEOUT_MS = 12_000;
 const cache = new Map(); // url -> { at, ttl, rows }
 const inflight = new Map(); // url -> Promise<rows>
 let cachedRows = 0;
@@ -254,7 +256,7 @@ async function fetchRows(url, fetchImpl) {
   let res;
   try {
     // Paced, and a 429 is retried a few times first (lib/socrataGate.js).
-    res = await socrataGate(() => fetchImpl(url, { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) }, signal: AbortSignal.timeout(20000) }));
+    res = await socrataGate(() => fetchImpl(url, { headers: { Accept: 'application/json', ...(token ? { 'X-App-Token': token } : {}) }, signal: AbortSignal.timeout(CENSUS_TIMEOUT_MS) }));
   } catch (err) {
     throw new HttpError(502, `FMCSA Census service unreachable: ${err.message}`);
   }

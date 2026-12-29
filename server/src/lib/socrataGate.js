@@ -6,6 +6,7 @@ import { config } from '../config.js';
  *   - at most `concurrency` requests run at once in this process, and they start at least `gapMs` apart;
  *   - a 429 answer is retried up to `retries` times, after the Retry-After the site names or a short growing wait;
  *   - while one request waits for a Retry-After the site named, no other request starts (they would be refused too).
+ *   - a request that fails with no answer (a timeout, a dropped connection) is tried again up to `errorRetries` times.
  * The caller still gets the last answer, so a 429 that outlasts every retry is handled as before.
  * Tests run with no retries and no gap unless they ask for them (setSocrataGate).
  *
@@ -14,7 +15,7 @@ import { config } from '../config.js';
  * not a quota that a long wait clears. So a 429 without Retry-After is retried soon and many times, and only that one
  * request waits. A 429 that names a Retry-After is a real limit: then every request waits that long.
  */
-const DEFAULTS = { retries: config.isTest ? 0 : 7, baseMs: 350, maxWaitMs: 8000, concurrency: 4, gapMs: config.isTest ? 0 : 120 };
+const DEFAULTS = { retries: config.isTest ? 0 : 7, errorRetries: config.isTest ? 0 : 2, baseMs: 350, maxWaitMs: 8000, concurrency: 4, gapMs: config.isTest ? 0 : 120 };
 /** The wait before retry `attempt` when the site names none: it grows slowly and stays under 3 seconds. */
 const shortWait = (attempt) => Math.min(opts.maxWaitMs, 3000, opts.baseMs * 1.4 ** attempt);
 const opts = { ...DEFAULTS };
@@ -59,9 +60,20 @@ export async function socrataGate(run) {
   if (active >= opts.concurrency) await new Promise((resolve) => { queue.push(resolve); });
   else active += 1;
   try {
+    let failures = 0;
     for (let attempt = 0; ; attempt++) {
       await pace();
-      const res = await run();
+      let res;
+      try {
+        res = await run();
+      } catch (err) {
+        // A request that timed out or lost its connection is tried again: the same census query is answered in
+        // 2 seconds or in 20 at random, so the next try is usually quick. The last failure goes to the caller.
+        if (failures >= opts.errorRetries) throw err;
+        failures += 1;
+        attempt -= 1;
+        continue;
+      }
       if (res?.status !== 429 || attempt >= opts.retries) return res;
       const named = retryAfterMs(res);
       if (named) pausedUntil = Math.max(pausedUntil, Date.now() + Math.min(opts.maxWaitMs, named) + Math.floor(Math.random() * 250));
