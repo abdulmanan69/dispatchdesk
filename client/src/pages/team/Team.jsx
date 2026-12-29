@@ -12,7 +12,7 @@ import { AREAS, AREA_HELP, AREA_LABEL, OWNER_GIVEN, PERMS, PERM_GROUPS, PERM_ROL
 import {
   Card, PageHeader, Tabs, Button, Input, Select, Field, Switch, Badge, Avatar, Loading, ErrorState, EmptyState, QueryState, Pagination, IconButton, StatCard, cx,
 } from '../../components/ui.jsx';
-import Leaderboard, { MetricsTable } from '../../components/team/Leaderboard.jsx';
+import Leaderboard from '../../components/team/Leaderboard.jsx';
 import { equipmentLabel } from '../../components/carriers/shared.jsx';
 
 const ROLE_COLOR = { owner: 'amber', manager: 'brand', sales_lead: 'blue', sales: 'blue', dispatch_lead: 'green', dispatcher: 'green' };
@@ -105,13 +105,13 @@ function TeamView({ data }) {
     ...(me.canAssign ? [{ value: 'assign', label: 'To assign', count: me.toAssign || undefined }] : []),
     ...(me.canOverview ? [{ value: 'overview', label: 'Overview' }] : []),
     ...(me.isLead ? [{ value: 'roles', label: 'Roles & permissions' }] : []),
-    // The team board is for everyone only when the team shows it; the Leaderboard tab stays for a member's own numbers.
-    ...(me.isLead || team.leaderboardEnabled ? [{ value: 'board', label: 'Team board' }] : []),
     { value: 'leaderboard', label: 'Leaderboard' },
     { value: 'activity', label: 'Activity' },
     { value: 'settings', label: 'Settings' },
   ];
-  const tab = tabs.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'members';
+  // The Team board tab is gone: the Leaderboard has the same numbers, so its old links open the Leaderboard.
+  const wanted = params.get('tab') === 'board' ? 'leaderboard' : params.get('tab');
+  const tab = tabs.some((t) => t.value === wanted) ? wanted : 'members';
   const setTab = (v) => setParams(v === 'members' ? {} : { tab: v });
   return (
     <div className="space-y-5">
@@ -129,7 +129,6 @@ function TeamView({ data }) {
       {tab === 'assign' && <ToAssign />}
       {tab === 'overview' && <Overview />}
       {tab === 'roles' && <Roles data={data} />}
-      {tab === 'board' && <Board />}
       {tab === 'leaderboard' && <Leaderboard hasTeam={me.isLead || team.leaderboardEnabled} />}
       {tab === 'activity' && <Activity />}
       {tab === 'settings' && <TeamSettings data={data} />}
@@ -142,13 +141,13 @@ function AreaChips({ member, editable, onChange }) {
   if (member.role === 'owner' || member.role === 'manager') return <span className="text-xs text-muted">All tools</span>;
   if (!member.areas.length && !editable) return <span className="text-xs text-muted">No tools</span>;
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex gap-1.5">
       {AREAS.map((a) => {
         const on = member.areas.includes(a);
         return (
           <button key={a} type="button" disabled={!editable} aria-pressed={on} title={AREA_HELP[a]}
             onClick={() => onChange(on ? member.areas.filter((x) => x !== a) : [...member.areas, a])}
-            className={cx('rounded-full border px-2.5 py-0.5 text-xs transition-ui disabled:cursor-default',
+            className={cx('whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs transition-ui disabled:cursor-default',
               on ? 'border-brand-600/40 bg-brand-600/10 font-medium text-fg' : 'border-line text-muted',
               editable && (on ? 'hover:bg-brand-600/15' : 'hover:bg-surface-2 hover:text-fg'))}>
             {AREA_LABEL[a]}
@@ -220,14 +219,14 @@ function Members({ data }) {
 
       <Card title="Members" bodyClass="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-[12px] text-muted">
                 <th className="px-4 py-2 font-medium">Member</th>
                 <th className="px-3 py-2 font-medium">Role</th>
                 <th className="px-3 py-2 font-medium">Tools</th>
                 <th className="px-3 py-2 font-medium">Permissions</th>
-                <th className="px-3 py-2 font-medium">Last login</th>
+                <th className="hidden px-3 py-2 font-medium xl:table-cell">Last login</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
@@ -238,8 +237,8 @@ function Members({ data }) {
                 const canEditRole = me.isLead && !locked && !self && (isOwner || !OWNER_GIVEN.includes(m.role));
                 return (
                   <tr key={m.id} className="border-b border-line/70 last:border-0">
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-2.5">
+                    <td className="max-w-[16rem] px-4 py-2.5">
+                      <div className="flex items-center gap-2.5" title={m.lastLoginAt ? `Last login ${relative(m.lastLoginAt)}` : 'Never signed in'}>
                         <Avatar name={m.name} src={m.avatarUrl} size={30} />
                         <div className="min-w-0">
                           <p className="truncate font-medium">{m.name}{self && <span className="text-muted"> (you)</span>}</p>
@@ -249,7 +248,7 @@ function Members({ data }) {
                     </td>
                     <td className="px-3 py-2.5">
                       {canEditRole ? (
-                        <Select aria-label={`Role for ${m.name}`} value={roleValue(m)} className="h-8 w-44" onChange={(e) => update.mutate({ userId: m.userId, ...roleBody(e.target.value) })}>
+                        <Select aria-label={`Role for ${m.name}`} value={roleValue(m)} className="h-8 w-40" onChange={(e) => update.mutate({ userId: m.userId, ...roleBody(e.target.value) })}>
                           {roleOptions(isOwner || (!!m.customRole && !custom.some((r) => r.id === m.customRole && !OWNER_GIVEN.includes(r.base) && !r.perms.manageMembers)), custom)}
                         </Select>
                       ) : <Badge color={ROLE_COLOR[m.role] || 'gray'}>{locked && <Crown className="size-3" />}{roleText(m)}</Badge>}
@@ -267,10 +266,10 @@ function Members({ data }) {
                           : <span className="text-xs text-muted">{text}</span>;
                       })()}
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-muted">{m.lastLoginAt ? relative(m.lastLoginAt) : 'never'}</td>
+                    <td className="hidden px-3 py-2.5 text-xs text-muted xl:table-cell">{m.lastLoginAt ? relative(m.lastLoginAt) : 'never'}</td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       {isOwner && !self && (
-                        <Button variant="ghost" size="sm" onClick={async () => { if (await confirm({ title: `Make ${m.name} the owner?`, message: 'You will become a manager. The new owner controls billing and roles.', confirmLabel: 'Transfer ownership' })) transfer.mutate(m.userId); }}>Make owner</Button>
+                        <IconButton icon={Crown} label={`Make ${m.name} the owner`} onClick={async () => { if (await confirm({ title: `Make ${m.name} the owner?`, message: 'You will become a manager. The new owner controls billing and roles.', confirmLabel: 'Transfer ownership' })) transfer.mutate(m.userId); }} />
                       )}
                       {me.canManage && !self && !locked && (!OWNER_GIVEN.includes(m.role) || isOwner) && (
                         <IconButton icon={Trash2} label={`Remove ${m.name}`} onClick={() => setRemoving(m)} />
@@ -389,7 +388,7 @@ function Roles({ data }) {
       <Card title="Your roles" bodyClass="p-0"
         actions={isOwner && <Button size="sm" icon={Plus} disabled={full} title={full ? 'Delete a role you no longer use first' : undefined} onClick={() => setEditing({})}>New role</Button>}>
         {!custom.length ? (
-          <EmptyState icon={Users} title="No roles of your own yet">
+          <EmptyState icon={Users} art={false} title="No roles of your own yet">
             {isOwner ? 'Make a role with your own name, such as Closer or Night dispatcher. It works like one of the built-in roles and has its own permissions.' : 'The owner can make roles with their own names and permissions.'}
           </EmptyState>
         ) : (
@@ -640,14 +639,15 @@ function Overview() {
             <p className="text-sm text-fg-2">{d.side ? `${AREA_LABEL[d.side]} side · ` : ''}Since {date(d.since)}</p>
             <Tabs value={range} onChange={setRange} tabs={[{ value: 'week', label: 'Last 7 days' }, { value: 'month', label: 'Last 30 days' }]} />
           </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-7">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:grid-cols-7">
             <StatCard label="Calls" value={num(d.totals.dials)} icon={PhoneCall} />
             <StatCard label="Carriers added" value={num(d.totals.added)} icon={Truck} />
             <StatCard label="Carriers signed" value={num(d.totals.signed)} icon={BadgeCheck} tone="green" />
             <StatCard label="Transfers to dispatch" value={num(d.transferred)} icon={ArrowLeftRight} color="blue" />
             <StatCard label="Waiting to assign" value={num(d.toAssign)} icon={Inbox} tone={d.toAssign ? 'amber' : 'muted'} />
             <StatCard label="Loads booked" value={num(d.totals.loads)} icon={Package} />
-            <StatCard label="Delivered revenue" value={money(d.totals.revenueCents, { digits: 0 })} icon={DollarSign} tone="green" />
+            {/* Seven cards: the last one is two columns wide, so no row ends with a gap. */}
+            <div className="col-span-2 2xl:col-span-1"><StatCard label="Delivered revenue" value={money(d.totals.revenueCents, { digits: 0 })} icon={DollarSign} tone="green" /></div>
           </div>
           <Card title="By member" bodyClass="p-0">
             <div className="overflow-x-auto">
@@ -697,15 +697,6 @@ function Overview() {
         </div>
       )}
     </QueryState>
-  );
-}
-
-function Board() {
-  const q = useQuery({ queryKey: ['team', 'board'], queryFn: () => api.get('/api/teams/board') });
-  return (
-    <Card title="Last 7 days" actions={q.data && <span className="text-xs text-muted">since {date(q.data.since)}</span>} bodyClass="p-0">
-      <QueryState query={q}>{(d) => <MetricsTable rows={d.rows} totals={d.totals} />}</QueryState>
-    </Card>
   );
 }
 
@@ -760,7 +751,7 @@ function TeamSettings({ data }) {
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid items-start gap-5 lg:grid-cols-2">
       <Card title="Team settings">
         {me.isLead ? (
           <form className="space-y-5" onSubmit={submit}>
@@ -775,8 +766,8 @@ function TeamSettings({ data }) {
               <p className="text-[13px] font-medium">Who sees what {!isOwner && <span className="font-normal text-muted">(the owner decides)</span>}</p>
               <Switch checked={form.membersSeeAll} disabled={!isOwner} onChange={(v) => setForm({ ...form, membersSeeAll: v })} label="Everyone sees all team carriers" />
               <Switch checked={form.managersSeeAll} disabled={!isOwner} onChange={(v) => setForm({ ...form, managersSeeAll: v })} label="Managers see every member's carriers" />
-              <Switch checked={form.leaderboardEnabled} onChange={(v) => setForm({ ...form, leaderboardEnabled: v })} label="Show team board and leaderboard to all members" />
-              <p className="pl-[2.875rem] text-xs text-muted">When this is off, other members do not see the Team board tab, and their Leaderboard shows only their own numbers.</p>
+              <Switch checked={form.leaderboardEnabled} onChange={(v) => setForm({ ...form, leaderboardEnabled: v })} label="Show the team leaderboard to all members" />
+              <p className="pl-[2.875rem] text-xs text-muted">When this is off, the Leaderboard of other members shows only their own numbers.</p>
             </div>
             <div className="space-y-1">
               <Switch checked={form.keepWorkOnLeave} disabled={!isOwner} onChange={(v) => setForm({ ...form, keepWorkOnLeave: v })} label="Work stays with the team when someone leaves" />
@@ -798,7 +789,7 @@ function TeamSettings({ data }) {
               ? 'Carriers you added while in the team stay with the team (the owner gets them). Carriers you had before joining, your mailbox and your settings stay with you.'
               : 'Your carriers and pipeline stay with your account after you leave.'}</p>
             <Button variant="secondary" icon={LogOut} loading={leave.isPending} onClick={async () => {
-              if (await confirm({ title: `Leave ${team.name}?`, message: team.keepWorkOnLeave ? 'You lose access to the team, and the carriers you added while in it stay with the team.' : 'You will lose access to the team board and shared data.', confirmLabel: 'Leave team', danger: true })) leave.mutate();
+              if (await confirm({ title: `Leave ${team.name}?`, message: team.keepWorkOnLeave ? 'You lose access to the team, and the carriers you added while in it stay with the team.' : 'You will lose access to the team leaderboard and shared data.', confirmLabel: 'Leave team', danger: true })) leave.mutate();
             }}>Leave team</Button>
           </div>
         )}

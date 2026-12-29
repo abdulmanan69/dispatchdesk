@@ -159,7 +159,9 @@ export const Select = forwardRef(function Select({
         ref={setRefs} id={id} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
         aria-required={required || undefined} disabled={disabled}
         className={cx(
-          'flex h-9 items-center justify-between gap-2 rounded-lg border border-line-strong bg-surface pl-3 pr-2 text-left text-sm text-fg transition-ui',
+          // A caller's own height (h-8) replaces the base one, which would otherwise win in the cascade.
+          /(^|\s)h-/.test(className || '') ? '' : 'h-9',
+          'flex items-center justify-between gap-2 rounded-lg border border-line-strong bg-surface pl-3 pr-2 text-left text-sm text-fg transition-ui',
           'hover:border-fg-2/40 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60',
           open && 'border-brand-500 ring-2 ring-brand-500/15',
           HAS_WIDTH.test(className || '') ? '' : 'w-full', className,

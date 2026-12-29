@@ -172,7 +172,8 @@ export function Card({ title, actions, children, className, bodyClass, footer })
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cx('p-5', bodyClass)}>{children}</div>
+      {/* A caller's own padding (p-0, px-4 ...) replaces the base one: both in the class list, the larger base would win in the cascade. */}
+      <div className={cx(/(^|\s)p[xytblr]?-/.test(bodyClass || '') ? '' : 'p-5', bodyClass)}>{children}</div>
       {footer && <footer className="border-t border-line px-5 py-3">{footer}</footer>}
     </section>
   );

@@ -72,7 +72,13 @@ describe('Team page', () => {
     await vi.waitFor(() => expect(calls.post).toContainEqual(['/api/teams/handoffs/c1/assign', { userId: 'u-disp' }]));
   });
 
-  it('hides the Team board tab from members when the team does not show it to everyone', async () => {
+  it('has one Leaderboard tab and no Team board tab, and an old Team board link opens the Leaderboard', async () => {
+    renderAt('/app/team?tab=board');
+    expect(await screen.findByRole('tab', { name: /Leaderboard/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: /Team board/ })).toBeNull();
+  });
+
+  it('keeps the Leaderboard tab for a member when the team does not show the leaderboard to everyone', async () => {
     const before = { team: team.team, me: team.me };
     team.team = { ...team.team, leaderboardEnabled: false };
     team.me = { role: 'dispatcher', canManage: false, isLead: false, areas: ['dispatch'], toAssign: 0 };

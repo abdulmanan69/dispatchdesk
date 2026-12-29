@@ -58,7 +58,7 @@ await s.snap('03-members', { clip: card('Members'), marks: [
   [1, row('Marcus Hill').getByRole('combobox')],
   [2, row('Marcus Hill').getByRole('button', { name: 'Leads & sales' }).locator('..')],
   [3, row('Marcus Hill').getByRole('button', { name: 'Permissions for Marcus Hill' })],
-  [4, row('Marcus Hill').getByRole('button', { name: 'Make owner' })],
+  [4, row('Marcus Hill').getByRole('button', { name: 'Make Marcus Hill the owner' })],
   [5, row('Marcus Hill').getByRole('button', { name: 'Remove Marcus Hill' })],
 ] });
 await s.snap('05-pending-invitations', { clip: card('Pending invitations'), marks: [
@@ -98,13 +98,6 @@ await s.snap('07-overview', { clip: body, marks: [
   [4, card('By member')],
 ] });
 
-await tab('Team board').click(); await page.waitForTimeout(900);
-await s.snap('08-team-board', { clip: body, marks: [
-  [1, tab('Team board')],
-  [2, card('Last 7 days').locator('thead')],
-  [3, card('Last 7 days').locator('tfoot')],
-] });
-
 await tab('Leaderboard').click(); await page.waitForTimeout(900);
 const lb = card('Leaderboard');
 await s.snap('09-leaderboard', { clip: body, marks: [
@@ -126,7 +119,7 @@ const set = card('Team settings');
 await s.snap('11-settings', { clip: body, marks: [
   [1, set.getByRole('textbox').first()],
   [2, set.getByRole('combobox')],
-  [3, [set.getByText('Everyone sees all team carriers'), set.getByText('Show team board and leaderboard to all members'), set.getByRole('switch').first()]],
+  [3, [set.getByText('Everyone sees all team carriers'), set.getByText('Show the team leaderboard to all members'), set.getByRole('switch').first()]],
   [4, [set.getByText('Work stays with the team when someone leaves'), set.getByRole('switch').nth(3)]],
   [5, set.getByRole('button', { name: 'Save settings' })],
   [6, page.getByRole('button', { name: 'Delete team' })],
