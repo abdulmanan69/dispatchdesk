@@ -73,6 +73,49 @@ async function fetchDiesel(apiKey, fetchImpl = globalThis.fetch) {
   return { regions: build('EPD2D'), gasoline: build('EPMR'), history };
 }
 
+// The same EIA weekly prices, as FRED (St. Louis Fed) republishes them: the U.S. average and the five large regions.
+// Used only when EIA itself cannot be reached from this server; FRED has no New England, Central Atlantic,
+// Lower Atlantic or California series, so those states get their large region.
+const FRED_SERIES = { NUS: ['GASDESW', 'GASREGW'], R10: ['GASDESECW', 'GASREGECW'], R20: ['GASDESMWW', 'GASREGMWW'], R30: ['GASDESGCW', 'GASREGGCW'], R40: ['GASDESRMW', 'GASREGRMW'], R50: ['GASDESWCW', 'GASREGWCW'] };
+const FRED_LABELS = { ...EIA_REGIONS, R10: 'East Coast' };
+const LARGE_REGION = { R1X: 'R10', R1Y: 'R10', R1Z: 'R10', R5XCA: 'R50', SCA: 'R50' };
+
+async function fredSeries(id, apiKey, fetchImpl) {
+  const url = new URL('https://api.stlouisfed.org/fred/series/observations');
+  url.searchParams.set('series_id', id);
+  url.searchParams.set('api_key', apiKey);
+  url.searchParams.set('file_type', 'json');
+  url.searchParams.set('sort_order', 'desc');
+  url.searchParams.set('limit', '13');
+  const res = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`FRED error (${res.status}) for ${id}`);
+  const body = await res.json().catch(() => null);
+  return (body?.observations || []).map((o) => ({ period: o.date, value: Number(o.value) })).filter((p) => p.period && Number.isFinite(p.value));
+}
+
+async function fetchDieselFred(apiKey, fetchImpl = globalThis.fetch) {
+  const regions = {};
+  const gasoline = {};
+  let history = [];
+  const entry = (code, list) => {
+    const [cur, prev] = list;
+    return { region: code, regionLabel: FRED_LABELS[code], price: cur.value, period: cur.period, change: prev ? Math.round((cur.value - prev.value) * 1000) / 1000 : null, previousPeriod: prev?.period || null };
+  };
+  await Promise.all(Object.entries(FRED_SERIES).map(async ([code, [dieselId, gasId]]) => {
+    const [d, g] = await Promise.all([fredSeries(dieselId, apiKey, fetchImpl), fredSeries(gasId, apiKey, fetchImpl).catch(() => [])]);
+    if (d.length) regions[code] = entry(code, d);
+    if (g.length) gasoline[code] = entry(code, g);
+    if (code === 'NUS') history = d.slice(0, 12).reverse().map((x) => ({ period: x.period, price: x.value }));
+  }));
+  if (!regions.NUS) throw new Error('FRED returned no diesel prices');
+  return { regions, gasoline, history };
+}
+
+/** The price entry for an EIA region code: its own, or its large region when only those are known. */
+export function regionEntry(map, code) {
+  return (code && (map?.[code] || map?.[LARGE_REGION[code]])) || null;
+}
+
 /** All EIA regions, cached. Returns { configured, regions, fetchedAt, error? }. */
 export async function dieselRegions({ fetchImpl } = {}) {
   // EIA's public DEMO_KEY is used until an admin adds their own free key (it is rate limited; prices are cached 6 hours).
@@ -94,18 +137,29 @@ export async function dieselRegions({ fetchImpl } = {}) {
       try {
         let data;
         let keyRefused = null;
+        let viaFred = null;
         try {
           data = await fetchDiesel(apiKey, fetchImpl);
         } catch (err) {
           // A saved key that EIA refuses (mistyped, never activated, cancelled) must not blank the prices for
           // everyone: they come through the shared key, and the integration status tells the admin why.
-          if (!ownKey || !demoAllowed || !/\((401|403)\)/.test(err.message)) throw err;
-          data = await fetchDiesel('DEMO_KEY', fetchImpl);
-          keyRefused = err.message;
+          try {
+            if (!ownKey || !demoAllowed || !/\((401|403)\)/.test(err.message)) throw err;
+            data = await fetchDiesel('DEMO_KEY', fetchImpl);
+            keyRefused = err.message;
+          } catch (err2) {
+            // EIA cannot be used from this server at all (it refuses some hosting addresses whatever the key).
+            // FRED republishes the same weekly EIA prices for the U.S. and the five large regions.
+            const fredKey = await getSetting('fred.apiKey');
+            if (!fredKey) throw err2;
+            data = await fetchDieselFred(fredKey, fetchImpl).catch(() => { throw err2; });
+            viaFred = err2.message;
+          }
         }
         const { regions, gasoline, history } = data;
-        cache.diesel = { regions, gasoline, history, fetchedAt: new Date().toISOString(), ...(keyRefused ? { keyRefused: true } : {}) };
-        if (keyRefused) markError('eia', `Your EIA API key was refused. Prices are shown through EIA's shared key until you save a working key. ${keyRefused}`);
+        cache.diesel = { regions, gasoline, history, fetchedAt: new Date().toISOString(), ...(keyRefused ? { keyRefused: true } : {}), ...(viaFred ? { viaFred: true } : {}) };
+        if (viaFred) markError('eia', `EIA did not accept requests from this server. Prices are the same EIA weekly figures as FRED republishes them, for the U.S. and the five large regions. ${viaFred}`);
+        else if (keyRefused) markError('eia', `Your EIA API key was refused. Prices are shown through EIA's shared key until you save a working key. ${keyRefused}`);
         else markOk('eia');
         cache.dieselAt = Date.now();
         cache.dieselKey = apiKey;
@@ -134,12 +188,12 @@ export async function dieselRegions({ fetchImpl } = {}) {
 export async function dieselForState(state, opts) {
   const d = await dieselRegions(opts);
   const code = state ? regionForState(state) : 'NUS';
-  const r = (code && d.regions[code]) || d.regions.NUS || null;
+  const r = regionEntry(d.regions, code) || d.regions.NUS || null;
   return {
     configured: d.configured,
     price: r?.price ?? null, change: r?.change ?? null, period: r?.period ?? null,
     region: r?.region ?? code, regionLabel: r?.regionLabel ?? (code ? EIA_REGIONS[code] : null),
-    source: 'EIA', sourceUrl: EIA_SOURCE_URL,
+    source: d.viaFred ? 'EIA, through FRED' : 'EIA', sourceUrl: EIA_SOURCE_URL,
     ...(d.error ? { error: d.error } : {}),
   };
 }

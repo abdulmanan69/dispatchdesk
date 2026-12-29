@@ -33,6 +33,9 @@ r.get('/diesel', ah(async (req, res) => {
   res.json(await dieselForState(q.state));
 }));
 
+// R10 (East Coast) is only present when the prices came through FRED, which has the large regions only.
+const REGION_KEYS = ['R10', ...Object.keys(EIA_REGIONS).filter((k) => k !== 'NUS')];
+
 r.get('/summary', ah(async (req, res) => {
   const [d, carriers, mine, manual] = await Promise.all([dieselRegions(), carriersByState(), myCarriersByState(req.user.id), manualRates(req.user.id)]);
   const nat = d.regions.NUS;
@@ -40,15 +43,15 @@ r.get('/summary', ah(async (req, res) => {
     diesel: {
       configured: d.configured,
       national: nat ? { price: nat.price, change: nat.change, period: nat.period } : null,
-      regions: Object.keys(EIA_REGIONS).filter((k) => k !== 'NUS' && d.regions[k]).map((k) => d.regions[k]),
+      regions: REGION_KEYS.filter((k) => d.regions[k]).map((k) => d.regions[k]),
       history: d.history || [],
-      source: 'EIA', sourceUrl: 'https://www.eia.gov/petroleum/gasdiesel/', fetchedAt: d.fetchedAt || null,
+      source: d.viaFred ? 'EIA, through FRED' : 'EIA', sourceUrl: 'https://www.eia.gov/petroleum/gasdiesel/', fetchedAt: d.fetchedAt || null,
       ...(d.error ? { error: d.error } : {}),
     },
     gasoline: {
       configured: d.configured,
       national: d.gasoline?.NUS ? { price: d.gasoline.NUS.price, change: d.gasoline.NUS.change, period: d.gasoline.NUS.period } : null,
-      regions: Object.keys(EIA_REGIONS).filter((k) => k !== 'NUS' && d.gasoline?.[k]).map((k) => d.gasoline[k]),
+      regions: REGION_KEYS.filter((k) => d.gasoline?.[k]).map((k) => d.gasoline[k]),
       product: 'Regular gasoline', source: 'EIA', sourceUrl: 'https://www.eia.gov/petroleum/gasdiesel/',
     },
     carriersByState: carriers,

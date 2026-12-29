@@ -73,6 +73,43 @@ describe('market data', () => {
     expect(eiaCall && new URL(String(eiaCall[0])).searchParams.get('api_key')).toBe('DEMO_KEY');
   });
 
+  it('when EIA refuses this server whatever the key, the same weekly prices come through FRED for the large regions', async () => {
+    await setEiaKey('good-key');
+    await prisma.systemSetting.upsert({ where: { key: 'fred.apiKey' }, create: { key: 'fred.apiKey', value: encrypt('fred-key'), secret: true }, update: { value: encrypt('fred-key'), secret: true } });
+    invalidateSettings();
+    const PRICES = { GASDESW: [4.786, 4.7], GASDESECW: [4.955, 4.9], GASDESMWW: [4.603, 4.6], GASDESGCW: [4.438, 4.4], GASDESRMW: [4.695, 4.6], GASDESWCW: [5.68, 5.6], GASREGW: [3.324, 3.3] };
+    const fn = vi.fn(async (url) => {
+      const u = new URL(String(url));
+      if (u.hostname === 'api.eia.gov') return { ok: false, status: 403, json: async () => { throw new Error('not json'); } };
+      if (u.hostname === 'api.stlouisfed.org') {
+        const p = PRICES[u.searchParams.get('series_id')];
+        if (!p) return { ok: false, status: 400, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => ({ observations: [{ date: '2026-12-21', value: String(p[0]) }, { date: '2026-12-14', value: String(p[1]) }] }) };
+      }
+      return { ok: true, status: 200, json: async () => CENSUS };
+    });
+    vi.stubGlobal('fetch', fn);
+    try {
+      // Massachusetts has no New England series at FRED: it gets the East Coast price, and the label says so.
+      const ma = (await A.agent.get('/api/market/diesel?state=MA')).body;
+      expect(ma).toMatchObject({ configured: true, price: 4.955, region: 'R10', regionLabel: 'East Coast', period: '2026-12-21', source: 'EIA, through FRED' });
+      expect(ma.error).toBeFalsy();
+      expect((await A.agent.get('/api/market/diesel?state=TX')).body).toMatchObject({ price: 4.438, regionLabel: 'Gulf Coast' });
+      expect((await A.agent.get('/api/market/diesel?state=CA')).body).toMatchObject({ price: 5.68, regionLabel: 'West Coast' });
+      const sum = (await A.agent.get('/api/market/summary')).body;
+      expect(sum.diesel.national).toMatchObject({ price: 4.786, change: 0.086 });
+      expect(sum.diesel.regions.map((r) => r.regionLabel)).toEqual(['East Coast', 'Midwest', 'Gulf Coast', 'Rocky Mountain', 'West Coast']);
+      expect(sum.gasoline.national).toMatchObject({ price: 3.324 });
+      const eia = (await A.agent.get('/api/market/sources')).body.items.find((x) => x.id === 'eia');
+      expect(eia.lastError).toMatch(/FRED republishes/);
+      expect(JSON.stringify(eia)).not.toMatch(/good-key|fred-key/);
+    } finally {
+      await setEiaKey('');
+      await prisma.systemSetting.deleteMany({ where: { key: 'fred.apiKey' } });
+      invalidateSettings();
+    }
+  });
+
   it('a saved key that EIA refuses does not blank the prices: the shared key stands in and the admin is told', async () => {
     await setEiaKey('wrong-key');
     const fn = vi.fn(async (url) => {

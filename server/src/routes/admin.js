@@ -688,6 +688,11 @@ const TESTS = {
     if (res.ok) return { ok: true, message: 'EIA accepted the API key' };
     const body = await res.json().catch(() => null);
     const why = String(body?.error?.message || body?.error || '').split(/\. Get one at/)[0].slice(0, 160);
+    if (!why) {
+      // No reason given: check whether EIA answers this server at all, with its own shared key.
+      const shared = await fetch('https://api.eia.gov/v2/petroleum/pri/gnd/data/?api_key=DEMO_KEY&frequency=weekly&data[0]=value&facets[product][]=EPD2D&facets[duoarea][]=NUS&length=1', { headers: { Accept: 'application/json' }, signal: timeout() }).catch(() => null);
+      if (!shared?.ok) return { ok: false, message: `EIA does not accept requests from this server (${res.status}, also with EIA's own shared key), so the saved key could not be checked and may be fine. Fuel prices are the same EIA weekly figures through FRED when a FRED key is saved.` };
+    }
     return { ok: false, message: `EIA refused the API key (${res.status}${why ? `: ${why}` : ''}). Get a free key at eia.gov/opendata, open the link in the email EIA sends, then save the key here. Until then fuel prices use EIA's shared key.` };
   },
   async fmcsa() {
