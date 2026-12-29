@@ -14,7 +14,7 @@ const { registerUser, prisma } = await import('./helpers.js');
 const { runSchedulerTick, runFastTick, dueEmailEnrollmentIds, dueEmailWhere, LIMITS } = await import('../src/jobs/scheduler.js');
 const { deliverEmail, capacity } = await import('../src/services/email/index.js');
 const { enrollCarriers, advanceFrom } = await import('../src/services/sequenceEngine.js');
-const { localDayKey } = await import('../src/lib/timezones.js');
+const { localDayKey, startOfNextUserDay, DEFAULT_TZ } = await import('../src/lib/timezones.js');
 
 let seq = 0;
 async function makeCarrier(ownerId, data = {}) {
@@ -205,11 +205,13 @@ describe('sequence email steps', () => {
     const capped = await sequenceWith(A.user.id, [{ type: 'email', subject: 's', body: 'b' }], { maxEmailsPerDay: 1 });
     const cs = [await makeCarrier(A.user.id), await makeCarrier(A.user.id)];
     await enrollCarriers(await fullUser(A.user.id), capped.id, cs);
+    // The cap resets at the owner's next local midnight. That can be minutes away, so compare with that instant, not with "an hour from now".
+    const reset = startOfNextUserDay(DEFAULT_TZ, new Date()).getTime();
     await runFastTick({ quiet: true });
     const rows = await prisma.sequenceEnrollment.findMany({ where: { sequenceId: capped.id } });
     expect(rows.filter((r) => r.status === 'completed')).toHaveLength(1);
     const waiting = rows.find((r) => r.status === 'active');
-    expect(waiting.nextStepAt.getTime()).toBeGreaterThan(Date.now() + 3600000);
+    expect(waiting.nextStepAt.getTime()).toBeGreaterThanOrEqual(reset);
 
     const N = await registerUser(); // no mailbox
     const s = await sequenceWith(N.user.id, [{ type: 'email', subject: 's', body: 'b' }]);
@@ -262,7 +264,8 @@ describe('follow-up reminders', () => {
     expect(notes).toHaveLength(1);
     expect(notes[0].title).toBe('12 follow-ups are due');
     expect(await prisma.followUp.count({ where: { userId: A.user.id, notifiedAt: null } })).toBe(0);
-    expect(mail.sendMail).not.toHaveBeenCalled();
+    // Sequence emails of other accounts may go out in the same ticks: only a mail to this user would be a reminder email.
+    expect(mail.sendMail.mock.calls.filter(([m]) => String(m.to).includes(A.email))).toHaveLength(0);
   });
 
   it('respects the follow-up reminder switch', async () => {

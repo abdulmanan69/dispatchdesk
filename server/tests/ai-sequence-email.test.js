@@ -29,7 +29,7 @@ const { runAiSequenceEmails, dueAiEnrollmentIds, jobs } = await import('../src/j
 const { enrollCarriers, stopEnrollments, AI_NOTE_PREFIX } = await import('../src/services/sequenceEngine.js');
 const { buildSequenceEmailPrompt, unsupportedClaims } = await import('../src/services/ai/sequenceEmail.js');
 const { HttpError } = await import('../src/lib/errors.js');
-const { localParts } = await import('../src/lib/timezones.js');
+const { localParts, startOfNextUserDay, DEFAULT_TZ } = await import('../src/lib/timezones.js');
 
 const quiet = { log: () => {} };
 const later = () => new Date(Date.now() + 2000);
@@ -263,10 +263,12 @@ describe('the same rules as template emails', () => {
 
   it('respects the daily cap, a missing mailbox and the send window', async () => {
     const capped = await setup({ steps: [{ aiMode: 'auto', aiBrief: 'Intro' }], carriers: 2, extra: { maxEmailsPerDay: 1 } });
+    // The cap resets at the owner's next local midnight. That can be minutes away, so compare with that instant, not with "an hour from now".
+    const reset = startOfNextUserDay(DEFAULT_TZ, new Date()).getTime();
     await runAiSequenceEmails(later(), quiet);
     const rows = await prisma.sequenceEnrollment.findMany({ where: { sequenceId: capped.seq.id } });
     expect(rows.filter((r) => r.status === 'completed')).toHaveLength(1);
-    expect(rows.find((r) => r.status === 'active').nextStepAt.getTime()).toBeGreaterThan(Date.now() + 3600000);
+    expect(rows.find((r) => r.status === 'active').nextStepAt.getTime()).toBeGreaterThanOrEqual(reset);
     expect(ai.chat).toHaveBeenCalledTimes(1);
 
     const none = await setup({ steps: [{ aiMode: 'auto', aiBrief: 'Intro' }], mailbox: false });
