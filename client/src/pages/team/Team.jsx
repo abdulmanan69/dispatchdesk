@@ -219,8 +219,9 @@ function Members({ data }) {
 
       <Card title="Members" bodyClass="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead>
+          {/* Below xl each member is a block: name and actions on the first line, role, tools and permissions under it. Nothing scrolls sideways. */}
+          <table className="block w-full text-sm xl:table xl:min-w-[760px]">
+            <thead className="hidden xl:table-header-group">
               <tr className="border-b border-line text-left text-[12px] text-muted">
                 <th className="px-4 py-2 font-medium">Member</th>
                 <th className="px-3 py-2 font-medium">Role</th>
@@ -230,14 +231,14 @@ function Members({ data }) {
                 <th className="px-3 py-2" />
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block xl:table-row-group">
               {data.members.map((m) => {
                 const self = m.userId === user.id;
                 const locked = m.role === 'owner';
                 const canEditRole = me.isLead && !locked && !self && (isOwner || !OWNER_GIVEN.includes(m.role));
                 return (
-                  <tr key={m.id} className="border-b border-line/70 last:border-0">
-                    <td className="max-w-[16rem] px-4 py-2.5">
+                  <tr key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line/70 px-4 py-3 last:border-0 xl:table-row xl:p-0">
+                    <td className="min-w-0 flex-none basis-[calc(100%-6rem)] xl:max-w-[16rem] xl:px-4 xl:py-2.5">
                       <div className="flex items-center gap-2.5" title={m.lastLoginAt ? `Last login ${relative(m.lastLoginAt)}` : 'Never signed in'}>
                         <Avatar name={m.name} src={m.avatarUrl} size={30} />
                         <div className="min-w-0">
@@ -246,17 +247,17 @@ function Members({ data }) {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="order-2 xl:px-3 xl:py-2.5">
                       {canEditRole ? (
                         <Select aria-label={`Role for ${m.name}`} value={roleValue(m)} className="h-8 w-40" onChange={(e) => update.mutate({ userId: m.userId, ...roleBody(e.target.value) })}>
                           {roleOptions(isOwner || (!!m.customRole && !custom.some((r) => r.id === m.customRole && !OWNER_GIVEN.includes(r.base) && !r.perms.manageMembers)), custom)}
                         </Select>
                       ) : <Badge color={ROLE_COLOR[m.role] || 'gray'}>{locked && <Crown className="size-3" />}{roleText(m)}</Badge>}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="order-2 xl:px-3 xl:py-2.5">
                       <AreaChips member={m} editable={me.isLead && !self} onChange={(areas) => update.mutate({ userId: m.userId, areas })} />
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="order-2 xl:px-3 xl:py-2.5">
                       {locked || m.role === 'manager' ? <span className="text-xs text-muted">Everything</span> : (() => {
                         const changed = Object.keys(m.permOverrides || {}).length;
                         const canEdit = me.isLead && !self && (isOwner || !OWNER_GIVEN.includes(m.role));
@@ -266,8 +267,8 @@ function Members({ data }) {
                           : <span className="text-xs text-muted">{text}</span>;
                       })()}
                     </td>
-                    <td className="hidden px-3 py-2.5 text-xs text-muted xl:table-cell">{m.lastLoginAt ? relative(m.lastLoginAt) : 'never'}</td>
-                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                    <td className="hidden px-3 py-2.5 text-xs whitespace-nowrap text-muted xl:table-cell">{m.lastLoginAt ? relative(m.lastLoginAt) : 'never'}</td>
+                    <td className="order-1 w-[5.25rem] text-right whitespace-nowrap xl:w-auto xl:px-3 xl:py-2.5">
                       {isOwner && !self && (
                         <IconButton icon={Crown} label={`Make ${m.name} the owner`} onClick={async () => { if (await confirm({ title: `Make ${m.name} the owner?`, message: 'You will become a manager. The new owner controls billing and roles.', confirmLabel: 'Transfer ownership' })) transfer.mutate(m.userId); }} />
                       )}
