@@ -35,6 +35,24 @@ describe('FMCSA census response cache', () => {
     expect(calls).toBe(before);
   });
 
+  it('serves the last answer when FMCSA refuses or does not answer after the cache time is over', async () => {
+    let calls = 0;
+    const good = async () => { calls++; return ok([{ dot_number: '3' }]); };
+    await query(where('IL'), good, { cacheMs: 1 });
+    await new Promise((r) => { setTimeout(r, 10); });
+    // Past its time: FMCSA is asked again, and when it fails the last answer is given.
+    const down = async () => { calls++; throw new Error('timeout'); };
+    expect(await query(where('IL'), down, { cacheMs: 1 })).toEqual([{ dot_number: '3' }]);
+    const refusedAll = async () => { calls++; return { ok: false, status: 429, json: async () => ({}) }; };
+    expect(await query(where('IL'), refusedAll, { cacheMs: 1 })).toEqual([{ dot_number: '3' }]);
+    expect(calls).toBe(3);
+    // A query with no earlier answer still fails, and a caller that needs fresh data never gets the old one.
+    clearCensusCache();
+    await expect(query(where('WY'), down, { cacheMs: 1 })).rejects.toMatchObject({ status: 502 });
+    await query(where('IL'), good, { cacheMs: 1 });
+    await expect(query(where('IL'), down)).rejects.toMatchObject({ status: 502 });
+  });
+
   it('does not cache failures', async () => {
     let calls = 0;
     const broken = async () => { calls++; return { ok: false, status: 500, json: async () => ({ message: 'boom' }) }; };

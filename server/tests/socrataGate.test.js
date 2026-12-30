@@ -98,6 +98,17 @@ describe('socrata gate: pacing and retries for data.transportation.gov', () => {
     expect(rows).toEqual([{ dot_number: '9' }]);
   });
 
+  it('tries again after a 503 from the site, and gives the 503 back when it stays', async () => {
+    setSocrataGate({ retries: 0, errorRetries: 2, baseMs: 2, gapMs: 0 });
+    const busy = { ok: false, status: 503, json: async () => ({ message: 'Service unavailable' }) };
+    let calls = 0;
+    expect((await socrataGate(async () => (++calls < 3 ? busy : ok([1])))).status).toBe(200);
+    expect(calls).toBe(3);
+    calls = 0;
+    expect((await socrataGate(async () => { calls++; return busy; })).status).toBe(503);
+    expect(calls).toBe(3);
+  });
+
   it('a census query gets through a short 429 without an error', async () => {
     setSocrataGate({ retries: 3, baseMs: 5, maxWaitMs: 20, gapMs: 0 });
     let calls = 0;

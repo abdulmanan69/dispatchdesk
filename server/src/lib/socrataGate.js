@@ -6,7 +6,7 @@ import { config } from '../config.js';
  *   - at most `concurrency` requests run at once in this process, and they start at least `gapMs` apart;
  *   - a 429 answer is retried up to `retries` times, after the Retry-After the site names or a short growing wait;
  *   - while one request waits for a Retry-After the site named, no other request starts (they would be refused too).
- *   - a request that fails with no answer (a timeout, a dropped connection) is tried again up to `errorRetries` times.
+ *   - a request that fails with no answer (a timeout, a dropped connection) or with a 502, 503 or 504 is tried again up to `errorRetries` times.
  * The caller still gets the last answer, so a 429 that outlasts every retry is handled as before.
  * Tests run with no retries and no gap unless they ask for them (setSocrataGate).
  *
@@ -72,6 +72,13 @@ export async function socrataGate(run) {
         if (failures >= opts.errorRetries) throw err;
         failures += 1;
         attempt -= 1;
+        continue;
+      }
+      // The site's own "try later" answers (502, 503, 504) are tried again like a failure with no answer.
+      if ([502, 503, 504].includes(res?.status) && failures < opts.errorRetries) {
+        failures += 1;
+        attempt -= 1;
+        await sleep(opts.baseMs * (0.75 + Math.random() * 0.5));
         continue;
       }
       if (res?.status !== 429 || attempt >= opts.retries) return res;

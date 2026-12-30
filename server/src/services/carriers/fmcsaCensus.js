@@ -214,10 +214,11 @@ const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_ROWS = 5000;
 // Short on purpose: the census refuses requests at random (see lib/socrataGate.js), so a long lock would turn one
 // unlucky query into failures for every user of this worker.
-const RATE_LIMIT_BACKOFF_MS = 5_000;
+const RATE_LIMIT_BACKOFF_MS = 2_000;
 const RATE_LIMIT_MESSAGE = 'FMCSA Census is busy and refused the request. Try again in a few seconds.';
-// One try. A slow answer is cut here and asked again (lib/socrataGate.js): three tries stay under 40 seconds.
-const CENSUS_TIMEOUT_MS = 12_000;
+// One try. A slow answer is cut here and asked again (lib/socrataGate.js): three tries stay under 50 seconds.
+const CENSUS_TIMEOUT_MS = 15_000;
+const STALE_MAX_MS = 24 * 3600_000;
 const cache = new Map(); // url -> { at, ttl, rows }
 const inflight = new Map(); // url -> Promise<rows>
 let cachedRows = 0;
@@ -234,8 +235,15 @@ export function clearCensusCache() {
 function cacheGet(key, now = Date.now()) {
   const hit = cache.get(key);
   if (!hit) return null;
-  if (now - hit.at > hit.ttl) { cache.delete(key); cachedRows -= hit.rows.length; return null; }
+  // An answer past its time stays until the cache needs the room: it is served only when FMCSA cannot answer.
+  if (now - hit.at > hit.ttl) return null;
   return hit.rows;
+}
+
+/** The last answer for this query, however old (at most a day), for when FMCSA refuses or does not answer. */
+function cacheStale(key, now = Date.now()) {
+  const hit = cache.get(key);
+  return hit && now - hit.at < STALE_MAX_MS ? hit.rows : null;
 }
 
 function cacheSet(key, rows, ttl) {
@@ -292,9 +300,14 @@ export async function query(params, fetchImpl = globalThis.fetch, { cacheMs = 0 
   if (hit) return hit;
   const pending = inflight.get(key);
   if (pending) return pending;
-  if (limited()) throw new HttpError(429, RATE_LIMIT_MESSAGE);
+  // FMCSA refuses or is slow at random; a caller that accepts cached data gets the last answer instead of an error.
+  const stale = cacheStale(key);
+  if (limited()) {
+    if (stale) return stale;
+    throw new HttpError(429, RATE_LIMIT_MESSAGE);
+  }
   const p = fetchRows(url, fetchImpl)
-    .then((rows) => { cacheSet(key, rows, cacheMs); return rows; })
+    .then((rows) => { cacheSet(key, rows, cacheMs); return rows; }, (err) => { if (stale) return stale; throw err; })
     .finally(() => inflight.delete(key));
   inflight.set(key, p);
   return p;
