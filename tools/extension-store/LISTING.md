@@ -44,7 +44,7 @@ Call panel
 A side panel shows the next carrier in your call queue with its local time, your call script, the ten call outcomes on keys 1 to 9 and 0, notes and a follow-up time. Save and move to the next carrier without leaving the page.
 
 Workspace
-Open workspace (Alt+Shift+D) puts the DispatchDesk power dialer on the left of the screen and your web dialer on the right. It works with Google Voice and Microsoft Teams, and with an 8x8 Work, RingCentral, Dialpad or Zoom tab that is already open.
+Open workspace (Alt+Shift+D) puts the DispatchDesk power dialer on the left of the screen and your web calling app on the right, so you work both without switching windows.
 
 Time zones and map
 The popup shows the time in every US time zone and a map of the states. Dim states are outside calling hours, weekdays 8 AM to 7 PM local time.
